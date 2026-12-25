@@ -14,13 +14,13 @@
 
 | Field | Value |
 |---|---|
-| Written on | 2026-12-26 (end of session 1) |
-| Exact next step | **P2b step 2b.2**: bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), each tagged with a CWE and a campaign, plus the `DEMOBANK_HARDENED` toggle and tests for both modes. Q6 (hypervisor) and Q7 (guest OS) are needed by 2b.6. P3 then starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3, C5, C6, structuring and scenario C (I7). Tune on development campaigns only: C2 and C4 are held out, so P3.7 needs a new structuring campaign. |
-| Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (39 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
-| Files changed this session | Committed: `d872dca` (P0: `deploy/windows/pg-local.ps1`, `seed.py` and models fix, `requirements.lock`, setup and CI fixes), `3fc4953` (P2.6, P2.8: `lab/runner.py`, `lab/run_campaigns.py`, tests), `4a45b53` (P1.2, P1.9: `eval/fetch_public.py`, `build_public.py`, `build_corpus.py`, `run_eval.py`, public data, licences, tests). Uncommitted: `improvement/PROGRESS.md` and `ROADMAP.md` (this log). |
-| Half-finished work | `Makefile` and the `.sh` scripts untested (Linux). P2b: only the skeleton (2b.1); `deploy/linux/` not written; `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). |
-| Needs from the user | Decide: VM hypervisor (Q6) and guest OS (Q7) before P2b; deadline (Q1); GeoIP source (Q3); design doc (Q5). Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
-| Warnings | Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
+| Written on | 2026-12-26 (end of session 2) |
+| Exact next step | **P2b step 2b.2** in `demobank/`: login, accounts, balance, transfer, statement search, statement download, admin user list, password reset. Weaknesses, each tagged with a CWE and a campaign: SQL injection, no login rate limit, path traversal, IDOR, no transfer limits, predictable reset token. Add `DEMOBANK_HARDENED=true` to switch them off, with tests for both modes. Then 2b.3 (event middleware) and 2b.4 (ingestion token). |
+| Commands to run first | PowerShell, repo root. After a reboot, start the database: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (25 pass). Other tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (40 pass). Demo bank: `backend\.venv-win\Scripts\python -m demobank`, then `http://127.0.0.1:8100/health` (database already created and seeded on this PC). |
+| Files changed this session | Pushed: `f493661` (CI uses the lockfile), `1b8aa09` (tracker), `c3260a9` (setup hang fix I12, README and `docs/02`), `025ceee` (P2.12: `lab/multiseed.py`, `lab/holdout.py`, baseline results), `2200101` (2b.1: `demobank/`, `pg-local.ps1 demobank`, more tests in CI, which failed, see I14). Not yet committed at the time of writing: the I14 fix (`eval/hashing.py`) and this handoff. Tag `baseline-v0` is on `f493661`. |
+| Half-finished work | P2b: skeleton only, no bank endpoints. `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). `deploy/linux/` not written (2b.6). `Makefile` and the `.sh` scripts untested; `setup_backend_venv.sh` imports `passlib`, which is not installed (I13). |
+| Needs from the user | Deadline (Q1): decides whether P2b, P6 and P7 fit. Hypervisor (Q6) and guest OS (Q7) before 2b.6. GeoIP source (Q3) before P3. Design doc (Q5) before P4. Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
+| Warnings | From 2b.2 on the demo bank is exploitable: on the host run only its own tests, and keep it on 127.0.0.1. The GitHub repo is public. C2 and C4 are held out: never tune on them. Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
 ---
 
@@ -30,7 +30,7 @@
 |---|---|
 | Current phase | **P2b Demo bank and live red team**. P0, P1 and P2 are done |
 | Current step | 2b.1 done. Next: 2b.2 |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab, eval and demo bank 39/39 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab, eval and demo bank 40/40 |
 | Next action | Build the bank endpoints and the hardened toggle (2b.2). Decide Q6 and Q7 before 2b.6 |
 | Blocked? | No |
 
@@ -82,9 +82,9 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 | ID | Date | Phase | Issue | Impact | Status | Resolution |
 |---|---|---|---|---|---|---|
-| I1 | 2026-12-26 | P0 | Windows shell has only the Microsoft Store `python` stub, and no `psql` or `node` | Cannot run tests or the app on Windows yet | Open | Install via winget (see I3) |
+| I1 | 2026-12-26 | P0 | Windows shell has only the Microsoft Store `python` stub, and no `psql` or `node` | Cannot run tests or the app on Windows yet | Resolved | Python 3.12, Node and PostgreSQL are installed |
 | I2 | 2026-12-26 | P0 | `backend/.venv` is a Linux venv created in WSL (`/home/alok/Project`) | Unusable on Windows | Workaround | New venv at `backend\.venv-win` (git-ignored) |
-| I3 | 2026-12-26 | P0 | `winget install Python.Python.3.12` was blocked by auto mode | 0.1 blocked | Open | Needs user approval, or the user installs it |
+| I3 | 2026-12-26 | P0 | `winget install Python.Python.3.12` was blocked by auto mode | 0.1 blocked | Resolved | Python 3.12 is installed; setup passed from a fresh clone |
 | I5 | 2026-12-26 | P0 | Silent winget install of PostgreSQL set an unknown superuser password (server on port 5433, listening on 0.0.0.0); Windows blocks uninstall; PowerShell execution policy blocks scripts | Could not use the system server | Resolved | `deploy/windows/pg-local.ps1` creates a private cluster in `.pgdata` on 127.0.0.1:5440 with a generated password (git-ignored); `backend/.env` uses port 5440. Run scripts with `powershell -ExecutionPolicy Bypass -File`. The old system server is unused; stop its service to close the 0.0.0.0 exposure |
 | I8 | 2026-12-26 | P0 | `seed.py` and `app/models/__init__.py` never registered `BlockedIP`, so a fresh DB lacked `blocked_ips` (3 IPS/privilege tests failed) | README test claim only true on an older DB | Resolved | Exported `BlockedIP`, imported in `seed.py`; 25/25 pass |
 | I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Open | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
@@ -93,6 +93,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I10 | 2026-12-26 | P0 | P0 re-check found: `setup.ps1` required `psql` on PATH (not set by the installer) and never seeded the DB; CI never seeded the DB; `npm audit` reports 3 vulnerabilities (axios, follow-redirects, vite: 2 high, 1 critical) | Fresh clone and CI would fail; frontend deps vulnerable | Setup and CI fixed; npm Open | Update frontend deps in P6 and re-run `npm audit` |
 | I11 | 2026-12-26 | P2 | `ips_service.evaluate_auto_quarantine` builds `IncidentNote(author_username=...)`, a field that does not exist (model needs `author_id`, a non-null FK). The IP is still quarantined, but the SOAR containment note is never written (9 failures in the live run) | Incident audit trail loses the auto-mitigation entry; warning in logs | Open | Needs a decision on a system author (seeded system user or nullable author). Fix in P3 or P6 |
 | I12 | 2026-12-26 | P0 | Fresh-clone check: `setup.ps1` hangs forever after `initdb`, because `pg-local.ps1` used `Start-Process -Wait`, which also waits for the PostgreSQL server | Setup never finishes on a new Windows machine (hidden when the cluster is already running) | Resolved | Wait only for `pg_ctl` (`-PassThru` and `WaitForExit`). Second fresh clone: setup 84 s with cached pip packages, 25/25 and 26/26 tests, lint and build pass. `baseline-v0` still has the bug |
+| I13 | 2026-12-26 | P2b | `scripts/setup_backend_venv.sh` checks for `passlib`, which is not in the requirements (found by reading, not run) | Ubuntu setup will probably fail at that check | Open | Replaced by `deploy/linux/setup.sh` in 2b.6 |
+| I14 | 2026-12-26 | P1 | First CI run of the eval tests failed (`2200101`): the frozen split hashes were taken from CRLF files, and Linux checks them out with LF | `verify_frozen` and `run_eval` would refuse to run on Linux; data unchanged | Fixed locally (passes with LF and CRLF checkouts); confirm with a green CI run | `eval/hashing.py` normalises newlines before hashing. The recorded hashes were not changed |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Workaround (2026-12-26: scripts now use repo-relative paths and bind 127.0.0.1, via `scripts/_common.sh`; untested) | Replace with `deploy/` scripts bound to 127.0.0.1 (P2b) |
 
 Status values: Open, Workaround, Resolved.
@@ -108,7 +110,7 @@ Status values: Open, Workaround, Resolved.
 |---|---|---|---|---|
 | G1 | ~~Tests and simulations not run~~ Resolved 2026-12-26: 25/25 tests, 5 simulations run (A to D do not assert, I9) | Checked | P0 | Done |
 | G2 | Dependencies frozen (`requirements.lock`); CI installs from the lockfile and the first run is green (2026-12-26). CI also runs the lab, eval and demo bank tests | Checked | P0 | Done |
-| G3 | No labeled data or detection metrics | Checked | P1 | High |
+| G3 | ~~No labeled data or detection metrics~~ Resolved in P1 and P2: 806-sample corpus, 10-seed lab baseline | Checked | P1 | Done |
 | G4 | Detectors are independent, with no correlation across events | Checked | P4 | High |
 | G5 | Regex rules likely bypassable by encoding | Reported (not tested) | P3 | High |
 | G6 | Risk is per event. Weights 40/25/20/15 and thresholds 60/85 are unjustified | Checked | P5 | High |
@@ -187,6 +189,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | Handoff | CI on `2200101` failed on the frozen-split hash check (I14); reproduced with an LF clone and fixed. Next-session brief rewritten. | |
 | 2026-12-26 | P2b 2b.1 | Demo bank skeleton: app, config guards, models, seed (62 users, 61 accounts, 600 transactions, names match the lab), `pg-local.ps1 demobank`, 8 tests. Ran on the real cluster; BankShield data unchanged. CI now also runs the lab, eval and demo bank tests. | |
 | 2026-12-26 | P2 2.12 | `lab/multiseed.py` and `lab/holdout.py` with 5 new tests. 60 offline runs (10 seeds, 3 speeds, 2 streams). C3 fast is 20.6% on average, so the single-seed 12% was low. Every detection still becomes its own incident (2,241 of each). P2 done. | |
 | 2026-12-26 | P0 exit check | Fresh-clone check on Windows (clone used port 5441, own DB untouched): first run hung (I12), passed after the fix. `start.ps1`, `stop.ps1`, health checks and all 5 simulations also ran in the clone. New detections from the simulations only: A 2, B 3, C 0 (I7), D 3, E 1 with block and release. Not yet tested: the pushed version unmodified on port 5440. README and `docs/02` setup steps rewritten. P0 done. | |
