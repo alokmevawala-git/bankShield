@@ -1,0 +1,44 @@
+"""Held-out campaigns (P2.12). Do not tune rules, windows, weights or thresholds on them.
+
+They run only with an explicit flag, always as their own stream: mixing them into the development stream would
+change the random draws (IPs, victims, timing) of every other campaign.
+"""
+import hashlib
+import json
+
+from lab.actors import SCENARIO_DIR, all_scenario_ids
+
+HELD_OUT = ("C2", "C4")
+HASH_FILE = SCENARIO_DIR / "HELD_OUT.json"
+
+
+def development_ids():
+    return [c for c in all_scenario_ids() if c not in HELD_OUT]
+
+
+def current_hashes():
+    """SHA-256 of each held-out scenario, with newlines normalised so Windows and Linux checkouts agree."""
+    out = {}
+    for cid in HELD_OUT:
+        (path,) = SCENARIO_DIR.glob(f"{cid}_*.yaml")
+        out[path.name] = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return out
+
+
+def verify_frozen():
+    if json.loads(HASH_FILE.read_text(encoding="utf-8"))["sha256"] != current_hashes():
+        raise RuntimeError("A held-out scenario changed since it was frozen (see lab/scenarios/HELD_OUT.json).")
+
+
+def resolve(requested, include_held_out=False):
+    """CLI campaign list -> ids. 'all' means the development set; held-out ids need the flag and run alone."""
+    if requested == ["all"]:
+        return development_ids()
+    held = [c for c in requested if c in HELD_OUT]
+    if held and not include_held_out:
+        raise ValueError(f"{', '.join(held)} held out from tuning. Pass --include-held-out only for a baseline or final run.")
+    if held and len(held) != len(requested):
+        raise ValueError("Run held-out campaigns on their own, not mixed with development campaigns.")
+    if held:
+        verify_frozen()
+    return list(requested)

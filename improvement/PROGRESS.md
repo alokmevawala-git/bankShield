@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 2 of 11 phases done (P0, P1). P2 nearly done (extras left). P2b not started.
+**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b not started.
 
 ---
 
@@ -15,10 +15,10 @@
 | Field | Value |
 |---|---|
 | Written on | 2026-12-26 (end of session 1) |
-| Exact next step | **P2 extras**, then P2b. (1) Run the lab on 10 seeds at three speeds and report detection rates with 95% confidence intervals (no plan step number yet; add it to ROADMAP as 2.12). (2) Hold out 1 or 2 campaigns for later tuning, as the plan says. (3) Fix I6 only if it blocks a lab result (the fuzzing rule uses `datetime.now()`), otherwise leave it for P3. Then P2b (demo bank) once Q6 and Q7 are decided. P3 starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3 to C6 and scenario C (I7). |
-| Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q` (26 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
+| Exact next step | **P2b (demo bank), step 2b.1**, once Q6 (hypervisor) and Q7 (guest OS) are decided. Steps 2b.1 to 2b.5 can be written on Windows before the VM exists. P3 then starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3, C5, C6, structuring and scenario C (I7). Tune on development campaigns only: C2 and C4 are held out, so P3.7 needs a new structuring campaign. |
+| Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q` (31 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
 | Files changed this session | Committed: `d872dca` (P0: `deploy/windows/pg-local.ps1`, `seed.py` and models fix, `requirements.lock`, setup and CI fixes), `3fc4953` (P2.6, P2.8: `lab/runner.py`, `lab/run_campaigns.py`, tests), `4a45b53` (P1.2, P1.9: `eval/fetch_public.py`, `build_public.py`, `build_corpus.py`, `run_eval.py`, public data, licences, tests). Uncommitted: `improvement/PROGRESS.md` and `ROADMAP.md` (this log). |
-| Half-finished work | `Makefile` and the `.sh` scripts untested (Linux). P2: single seed only; held-out campaigns not set. P2b: not started; `deploy/linux/` not written. |
+| Half-finished work | `Makefile` and the `.sh` scripts untested (Linux). P2b: not started; `deploy/linux/` not written. |
 | Needs from the user | Decide: VM hypervisor (Q6) and guest OS (Q7) before P2b; deadline (Q1); GeoIP source (Q3); design doc (Q5). Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
 | Warnings | Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
@@ -28,10 +28,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P2 Event-level red-team lab** (extras), with P0 and P1 closed out |
-| Current step | P2 extras: 10 seeds with confidence intervals and held-out campaigns (not started) |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.11 done. Backend 25/25 tests, lab and eval 26/26 |
-| Next action | Run the lab on 10 seeds at three speeds, report intervals; then decide Q6 and Q7 and start P2b |
+| Current phase | **P2b Demo bank and live red team** (not started). P0, P1 and P2 are done |
+| Current step | P2.12 done. Next: 2b.1 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab and eval 31/31 |
+| Next action | Decide Q6 and Q7, then start P2b |
 | Blocked? | No |
 
 ---
@@ -44,7 +44,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 |---|---|---|---|---|---|
 | P0 Baseline and hygiene | M | Done | 2026-12-26 | 2026-12-26 | 0.1 to 0.8 done; 0.1 to 0.6 re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Exit check passed: fresh clone on Windows (after the I12 fix) and CI on Linux |
 | P1 Evaluation foundation | M | Done | 2026-12-26 | 2026-12-26 | 806 samples (270 author-written, 536 public), frozen split, runner with author vs public breakdown, baseline on train+val. Gaps: benign set is author-written only (G18). |
-| P2 Event-level red-team lab | M | In progress | 2026-12-26 | | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. Left: more seeds with confidence intervals, held-out campaigns. |
+| P2 Event-level red-team lab | M | Done | 2026-12-26 | 2026-12-26 | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. 10-seed baseline with intervals; C2 and C4 held out. |
 | P2b Demo bank and live red team (VM) | M for live tests | Not started | | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
 | P3 Detections and hardening | M | Not started | | | |
 | P4 Correlation engine | M | Not started | | | |
@@ -150,13 +150,13 @@ Status values: Open, Workaround, Resolved.
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | 0.257 (author 0.857, public 0.071) / 0.031 | |
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | 0.444 (author 0.815, public 0.306) / 0.000 | |
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | 0.411 (56 samples) | |
-| Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | | |
+| Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
 | Alerts per incident (with correlation) | | | |
 | Chain precision / recall | | | |
 | Low-and-slow detection rate (per-event) | | | |
 | Low-and-slow detection rate (accumulated risk) | | | |
-| Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | | |
+| Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24% | |
 | Ingestion throughput (events/s) | | | |
 | Detection latency p95 (ms) | | | |
 
@@ -176,6 +176,8 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | Add a public payload corpus (SecLists, PayloadsAllTheThings, OWASP CRS) with rule-independent filters; keep the author-written set; report both. | User approved. Measures the "author wrote both sides" bias, which turned out large (command injection recall 0.86 vs 0.07). |
 | 2026-12-26 | Near-duplicates are forced into the train split; the test split is frozen after the public merge. | Prevents leakage; the test split had never been evaluated, so re-splitting was safe. |
 | 2026-12-26 | Keep the GitHub repo public, including plans and evaluation data. CI installs from `requirements.lock`. | User choice; CI then tests the same versions as development. |
+| 2026-12-26 | Hold out C2 (detected fully today) and C4 (missed fully today). They run as a separate stream behind `--include-held-out`; `all` now excludes them. | User approved. One easy and one hard case. Weak hold-out, because the author wrote them and has seen their baseline. |
+| 2026-12-26 | Lab intervals use the seed as the sampling unit (t interval), never pooled events. | Events within a campaign are not independent, so pooling would give intervals that are too narrow. |
 | 2026-12-26 | Do not fix I11 (auto-quarantine note author) yet. | Needs a decision on a system author; deferred to P3 or P6 so the baseline stays comparable. |
 
 ---
@@ -184,6 +186,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P2 2.12 | `lab/multiseed.py` and `lab/holdout.py` with 5 new tests. 60 offline runs (10 seeds, 3 speeds, 2 streams). C3 fast is 20.6% on average, so the single-seed 12% was low. Every detection still becomes its own incident (2,241 of each). P2 done. | |
 | 2026-12-26 | P0 exit check | Fresh-clone check on Windows (clone used port 5441, own DB untouched): first run hung (I12), passed after the fix. `start.ps1`, `stop.ps1`, health checks and all 5 simulations also ran in the clone. New detections from the simulations only: A 2, B 3, C 0 (I7), D 3, E 1 with block and release. Not yet tested: the pushed version unmodified on port 5440. README and `docs/02` setup steps rewritten. P0 done. | |
 | 2026-12-26 | P0 0.7, 0.8 | Tagged `baseline-v0` on `f493661`. CI switched to `requirements.lock`, `main` pushed to the public GitHub repo, first CI run green for backend and frontend ([run](https://github.com/alokmevawala-git/bankShield/actions/runs/51862096536)). Commit `f493661`. | |
 | 2026-12-26 | P1 1.2, 1.9 | Downloaded 139 public text files (user approved), built the public corpus with rule-independent filters, re-split, new baseline; test caught a dedupe bug before use. Found the author-written corpus overstated recall (cmdi 0.86 vs 0.07 on public). Commit `4a45b53`. | |

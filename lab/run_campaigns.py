@@ -1,5 +1,5 @@
 """Entry point.  Examples (from the repo root):
-  backend\\.venv-win\\Scripts\\python -m lab.run_campaigns --campaigns C1 C2 C3 C4 C5 C6 --speed fast --seed 1 --replay offline
+  backend\\.venv-win\\Scripts\\python -m lab.run_campaigns --campaigns C1 C3 C5 C6 --speed fast --seed 1 --replay offline
   backend\\.venv-win\\Scripts\\python -m lab.run_campaigns --campaigns all --speed low-and-slow --noise-ratio 10 --seed 2
   backend\\.venv-win\\Scripts\\python -m lab.run_campaigns --campaigns S1 S2 --replay live --token <jwt>   (backend must run)
 Output goes to lab/out/<run_id>/ : events.jsonl, labels.json, manifest.json, and (if replayed) detections.json, coverage.json, coverage.md.
@@ -10,16 +10,17 @@ from pathlib import Path
 
 from lab import coverage as cov
 from lab import labels as lbl
-from lab import runner
+from lab import holdout, runner
 from lab.clock import PROFILES
-from lab.generate import all_scenario_ids, build_stream
+from lab.generate import build_stream
 
 OUT = Path(__file__).resolve().parent / "out"
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--campaigns", nargs="+", default=["all"], help="ids like C1 S2, or 'all'")
+    ap.add_argument("--campaigns", nargs="+", default=["all"], help="ids like C1 S2, or 'all' (every campaign except the held-out ones)")
+    ap.add_argument("--include-held-out", action="store_true", help="allow C2 and C4: baseline or final run only, never while tuning")
     ap.add_argument("--speed", choices=sorted(PROFILES), default="fast")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--noise-ratio", type=float, default=5.0, help="benign events per attack event")
@@ -31,7 +32,10 @@ def main(argv=None):
     ap.add_argument("--run-id", default=None)
     a = ap.parse_args(argv)
 
-    camps = all_scenario_ids() if a.campaigns == ["all"] else a.campaigns
+    try:
+        camps = holdout.resolve(a.campaigns, a.include_held_out)
+    except ValueError as e:
+        ap.error(str(e))
     events, labels = build_stream(camps, a.speed, a.seed, a.noise_ratio, a.instances)
     run_id = a.run_id or f"{'-'.join(camps) if len(camps) < 4 else 'set'}_{a.speed}_seed{a.seed}"
     out_dir = OUT / run_id

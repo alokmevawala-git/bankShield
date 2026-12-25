@@ -60,7 +60,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2.9 Tests: replay order, same seed gives identical output, different seed differs, labels never leak (14 lab tests pass). 2026-12-26.
 - [x] 2.10 Coverage report per campaign step at 3 speeds (`lab/results/coverage_*_seed1.md`). 2026-12-26.
 - [x] 2.11 Limitations section in `lab/README.md`. 2026-12-26.
-- [ ] 2.12 Run 10 seeds at three speeds, report detection rates with 95% confidence intervals, and hold out 1 or 2 campaigns for later tuning checks.
+- [x] 2.12 10 seeds at three speeds with 95% confidence intervals (`lab/multiseed.py`, `lab/results/multiseed_baseline.md`). C2 and C4 held out, with a flag guard and frozen hashes (`lab/holdout.py`). 2026-12-26.
 
 ### P2b: Demo bank and live red team (VM)
 - [ ] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank`, seed data, health endpoint, 127.0.0.1 binding, banner.
@@ -79,7 +79,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [ ] 3.4 Add tactic and technique tags to the 7 existing rules.
 - [ ] 3.5 Impossible-travel rule (offline GeoIP, per-user last location) plus tests and lab campaign C5.
 - [ ] 3.6 Password-spraying rule plus tests and lab campaign C3.
-- [ ] 3.7 Structuring rule plus tests and lab campaign C4.
+- [ ] 3.7 Structuring rule plus tests and a new development campaign for it (C4 is held out: do not tune on it).
 - [ ] 3.8 Insider bulk-access rule plus tests and lab campaign C6.
 - [ ] 3.9 Re-run P1 and P2 evaluations and record the deltas.
 

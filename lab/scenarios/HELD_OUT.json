@@ -1,0 +1,12 @@
+{
+  "campaigns": [
+    "C2",
+    "C4"
+  ],
+  "frozen": "2026-12-26",
+  "rule": "No tuning on these campaigns. Newlines are normalised to LF before hashing.",
+  "sha256": {
+    "C2_web_exploitation.yaml": "eebda5a60212c3a82801a887fd0fcc878496cc0cb16ea4daa47304fb6d370ab1",
+    "C4_structuring.yaml": "aa015af58a714fbce36fdfd073236344241840c45f0d70c6444b8f4ad3ecd8fa"
+  }
+}

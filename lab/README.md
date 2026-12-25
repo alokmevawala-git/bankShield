@@ -8,6 +8,14 @@ backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fa
 .\tasks.ps1 lab          # same, via the task runner (make lab on Linux)
 backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q
 ```
+`all` means every campaign except the held-out ones (see below).
+
+Many seeds with confidence intervals (about 45 s for 10 seeds at 3 speeds):
+```powershell
+backend\.venv-win\Scripts\python -m lab.multiseed --name my_run
+```
+It writes `lab/results/multiseed_<name>.json` and `.md`. The baseline of the original rules is `multiseed_baseline.md`. Do not reuse the name `baseline`: it would overwrite that file.
+
 `--replay offline` runs the real detection engine and risk scoring in-process on an in-memory SQLite database: no server and no PostgreSQL. `--replay live` POSTs to a running backend (needs PostgreSQL and, after P6, a service token). `--replay none` only writes the dataset.
 
 Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `events.jsonl`, `labels.json` (ground truth per event), `manifest.json` (args, git sha, Python version, SHA-256 of the events), and with replay `detections.json`, `coverage.json`, `coverage.md`.
@@ -23,6 +31,11 @@ Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `ev
 
 ## Ground truth
 Every event has a label in `labels.json`: `attack` plus `campaign_id`, `instance`, `step_id`, `tactic`, `technique` (benign: `kind` = benign, typo, hard-negative or analyst-work). Labels are never placed inside events; events carry only an opaque `lab_id` in `metadata`.
+
+## Held-out campaigns (P2.12)
+**C2 and C4 are held out.** Do not tune rules, windows, weights or thresholds on them. They are refused unless `--include-held-out` is given (baseline or final run only), and they run as their own stream. `scenarios/HELD_OUT.json` stores their hashes, and a test fails if they change. For tuning a structuring rule (P3.7), write a new development campaign.
+
+This is a weak hold-out: the author wrote C2 and C4 and has seen the baseline results on them. S2 and S5 (development) also use techniques that appear in C2. Campaigns written after the detectors are frozen (P8) are the stronger test.
 
 ## Determinism and isolation
 Same arguments give byte-identical output (tested). Replay order is checked before every run. Offline mode uses a fresh in-memory database each time. For live mode, use a separate test database and reset it between runs. All IPs come from the RFC 5737 documentation ranges.
