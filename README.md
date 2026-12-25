@@ -3,7 +3,7 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **planned (phase P2b), not built yet**. Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
+> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **in progress (phase P2b)**: only its skeleton exists, see [`demobank/README.md`](demobank/README.md). Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 

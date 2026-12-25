@@ -85,8 +85,8 @@ The scripts use paths relative to the repo. They will be replaced by a single id
 ```
 backend/     BankShield API (FastAPI, SQLAlchemy, PostgreSQL)
 frontend/    React + Vite SOC console
-demobank/    PLANNED (P2b): vulnerable demo bank with its own database
-lab/         PLANNED (P2): event-level red-team lab
+demobank/    IN PROGRESS (P2b): vulnerable demo bank with its own database
+lab/         event-level red-team lab
 attacks/     PLANNED (P2b): live attack scripts
 deploy/      windows\ (setup, start, stop); linux\ planned (P2b)
 scripts/     original Linux helpers and the 5 simulation scripts

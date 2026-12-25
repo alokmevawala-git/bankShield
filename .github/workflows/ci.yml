@@ -23,6 +23,8 @@ jobs:
         working-directory: backend
       - run: python -m pytest tests/ -v
         working-directory: backend
+      - name: Lab, eval and demo bank tests (repo root, no database needed)
+        run: python -m pytest lab/tests eval/tests demobank/tests -v
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }

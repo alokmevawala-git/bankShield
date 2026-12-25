@@ -1,0 +1,42 @@
+"""Settings, read from demobank/.env or DEMOBANK_* environment variables."""
+import ipaddress
+from pathlib import Path
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
+
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+
+
+class Settings(BaseSettings):
+    LISTEN_HOST: str = "127.0.0.1"
+    LISTEN_PORT: int = 8100
+    POSTGRES_SERVER: str = "127.0.0.1"
+    POSTGRES_PORT: int = 5440
+    POSTGRES_USER: str = "demobank_user"
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DB: str = "demobank"
+
+    model_config = SettingsConfigDict(env_file=ENV_FILE, env_prefix="DEMOBANK_", extra="ignore")
+
+    @field_validator("LISTEN_HOST")
+    @classmethod
+    def _never_all_interfaces(cls, v):
+        """The app is vulnerable on purpose: allow loopback or one private (host-only) address, nothing wider."""
+        ip = ipaddress.ip_address("127.0.0.1" if v == "localhost" else v)
+        if ip.is_unspecified or not (ip.is_loopback or ip.is_private):
+            raise ValueError("must be loopback or the VM's private host-only address, never 0.0.0.0 or a public address")
+        return str(ip)
+
+    @field_validator("POSTGRES_DB")
+    @classmethod
+    def _own_database_only(cls, v):
+        if v != "demobank":  # seed --reset drops tables, so it must never point at the BankShield database
+            raise ValueError("must be 'demobank'")
+        return v
+
+    @property
+    def database_url(self):
+        return URL.create("postgresql+psycopg2", self.POSTGRES_USER, self.POSTGRES_PASSWORD,
+                          self.POSTGRES_SERVER, self.POSTGRES_PORT, self.POSTGRES_DB)

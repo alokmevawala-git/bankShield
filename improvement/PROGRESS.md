@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b not started.
+**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 done).
 
 ---
 
@@ -15,10 +15,10 @@
 | Field | Value |
 |---|---|
 | Written on | 2026-12-26 (end of session 1) |
-| Exact next step | **P2b (demo bank), step 2b.1**, once Q6 (hypervisor) and Q7 (guest OS) are decided. Steps 2b.1 to 2b.5 can be written on Windows before the VM exists. P3 then starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3, C5, C6, structuring and scenario C (I7). Tune on development campaigns only: C2 and C4 are held out, so P3.7 needs a new structuring campaign. |
-| Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q` (31 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
+| Exact next step | **P2b step 2b.2**: bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), each tagged with a CWE and a campaign, plus the `DEMOBANK_HARDENED` toggle and tests for both modes. Q6 (hypervisor) and Q7 (guest OS) are needed by 2b.6. P3 then starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3, C5, C6, structuring and scenario C (I7). Tune on development campaigns only: C2 and C4 are held out, so P3.7 needs a new structuring campaign. |
+| Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (39 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
 | Files changed this session | Committed: `d872dca` (P0: `deploy/windows/pg-local.ps1`, `seed.py` and models fix, `requirements.lock`, setup and CI fixes), `3fc4953` (P2.6, P2.8: `lab/runner.py`, `lab/run_campaigns.py`, tests), `4a45b53` (P1.2, P1.9: `eval/fetch_public.py`, `build_public.py`, `build_corpus.py`, `run_eval.py`, public data, licences, tests). Uncommitted: `improvement/PROGRESS.md` and `ROADMAP.md` (this log). |
-| Half-finished work | `Makefile` and the `.sh` scripts untested (Linux). P2b: not started; `deploy/linux/` not written. |
+| Half-finished work | `Makefile` and the `.sh` scripts untested (Linux). P2b: only the skeleton (2b.1); `deploy/linux/` not written; `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). |
 | Needs from the user | Decide: VM hypervisor (Q6) and guest OS (Q7) before P2b; deadline (Q1); GeoIP source (Q3); design doc (Q5). Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
 | Warnings | Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
@@ -28,10 +28,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P2b Demo bank and live red team** (not started). P0, P1 and P2 are done |
-| Current step | P2.12 done. Next: 2b.1 |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab and eval 31/31 |
-| Next action | Decide Q6 and Q7, then start P2b |
+| Current phase | **P2b Demo bank and live red team**. P0, P1 and P2 are done |
+| Current step | 2b.1 done. Next: 2b.2 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab, eval and demo bank 39/39 |
+| Next action | Build the bank endpoints and the hardened toggle (2b.2). Decide Q6 and Q7 before 2b.6 |
 | Blocked? | No |
 
 ---
@@ -45,7 +45,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P0 Baseline and hygiene | M | Done | 2026-12-26 | 2026-12-26 | 0.1 to 0.8 done; 0.1 to 0.6 re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Exit check passed: fresh clone on Windows (after the I12 fix) and CI on Linux |
 | P1 Evaluation foundation | M | Done | 2026-12-26 | 2026-12-26 | 806 samples (270 author-written, 536 public), frozen split, runner with author vs public breakdown, baseline on train+val. Gaps: benign set is author-written only (G18). |
 | P2 Event-level red-team lab | M | Done | 2026-12-26 | 2026-12-26 | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. 10-seed baseline with intervals; C2 and C4 held out. |
-| P2b Demo bank and live red team (VM) | M for live tests | Not started | | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
+| P2b Demo bank and live red team (VM) | M for live tests | In progress | 2026-12-26 | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
 | P3 Detections and hardening | M | Not started | | | |
 | P4 Correlation engine | M | Not started | | | |
 | P5 Risk-based alerting | M | Not started | | | |
@@ -107,7 +107,7 @@ Status values: Open, Workaround, Resolved.
 | ID | Gap | Source | Phase | Priority |
 |---|---|---|---|---|
 | G1 | ~~Tests and simulations not run~~ Resolved 2026-12-26: 25/25 tests, 5 simulations run (A to D do not assert, I9) | Checked | P0 | Done |
-| G2 | Dependencies frozen (`requirements.lock`); CI installs from the lockfile and the first run is green (2026-12-26). CI does not run the lab and eval tests | Checked | P0 | Done |
+| G2 | Dependencies frozen (`requirements.lock`); CI installs from the lockfile and the first run is green (2026-12-26). CI also runs the lab, eval and demo bank tests | Checked | P0 | Done |
 | G3 | No labeled data or detection metrics | Checked | P1 | High |
 | G4 | Detectors are independent, with no correlation across events | Checked | P4 | High |
 | G5 | Regex rules likely bypassable by encoding | Reported (not tested) | P3 | High |
@@ -177,6 +177,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | Near-duplicates are forced into the train split; the test split is frozen after the public merge. | Prevents leakage; the test split had never been evaluated, so re-splitting was safe. |
 | 2026-12-26 | Keep the GitHub repo public, including plans and evaluation data. CI installs from `requirements.lock`. | User choice; CI then tests the same versions as development. |
 | 2026-12-26 | Hold out C2 (detected fully today) and C4 (missed fully today). They run as a separate stream behind `--include-held-out`; `all` now excludes them. | User approved. One easy and one hard case. Weak hold-out, because the author wrote them and has seen their baseline. |
+| 2026-12-26 | The demo bank uses its own PostgreSQL login with no rights on BankShield's tables, and refuses to listen on 0.0.0.0 or a public address. | SQL injection against it must not reach the monitoring data. Checked: `permission denied for table users`. |
 | 2026-12-26 | Lab intervals use the seed as the sampling unit (t interval), never pooled events. | Events within a campaign are not independent, so pooling would give intervals that are too narrow. |
 | 2026-12-26 | Do not fix I11 (auto-quarantine note author) yet. | Needs a decision on a system author; deferred to P3 or P6 so the baseline stays comparable. |
 
@@ -186,6 +187,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P2b 2b.1 | Demo bank skeleton: app, config guards, models, seed (62 users, 61 accounts, 600 transactions, names match the lab), `pg-local.ps1 demobank`, 8 tests. Ran on the real cluster; BankShield data unchanged. CI now also runs the lab, eval and demo bank tests. | |
 | 2026-12-26 | P2 2.12 | `lab/multiseed.py` and `lab/holdout.py` with 5 new tests. 60 offline runs (10 seeds, 3 speeds, 2 streams). C3 fast is 20.6% on average, so the single-seed 12% was low. Every detection still becomes its own incident (2,241 of each). P2 done. | |
 | 2026-12-26 | P0 exit check | Fresh-clone check on Windows (clone used port 5441, own DB untouched): first run hung (I12), passed after the fix. `start.ps1`, `stop.ps1`, health checks and all 5 simulations also ran in the clone. New detections from the simulations only: A 2, B 3, C 0 (I7), D 3, E 1 with block and release. Not yet tested: the pushed version unmodified on port 5440. README and `docs/02` setup steps rewritten. P0 done. | |
 | 2026-12-26 | P0 0.7, 0.8 | Tagged `baseline-v0` on `f493661`. CI switched to `requirements.lock`, `main` pushed to the public GitHub repo, first CI run green for backend and frontend ([run](https://github.com/alokmevawala-git/bankShield/actions/runs/51862096536)). Commit `f493661`. | |

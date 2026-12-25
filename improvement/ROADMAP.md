@@ -63,7 +63,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2.12 10 seeds at three speeds with 95% confidence intervals (`lab/multiseed.py`, `lab/results/multiseed_baseline.md`). C2 and C4 held out, with a flag guard and frozen hashes (`lab/holdout.py`). 2026-12-26.
 
 ### P2b: Demo bank and live red team (VM)
-- [ ] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank`, seed data, health endpoint, 127.0.0.1 binding, banner.
+- [x] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank` with its own login, seed data, health endpoint, 127.0.0.1 binding (0.0.0.0 refused), banner, 8 tests. Database made by `pg-local.ps1 demobank`. 2026-12-26.
 - [ ] 2b.2 Bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), plus the `DEMOBANK_HARDENED` toggle and tests for both modes.
 - [ ] 2b.3 Event middleware: every request posts an event to BankShield.
 - [ ] 2b.4 Ingestion service token on `/api/v1/events` (moved from P6.3), and update the lab client.

@@ -1,8 +1,9 @@
 # BankShield private PostgreSQL cluster (no admin rights, no system service, no Docker).
-# Usage (repo root):  .\deploy\windows\pg-local.ps1 [init|start|stop|status]   (default: init, which also starts)
+# Usage (repo root):  .\deploy\windows\pg-local.ps1 [init|start|stop|status|demobank]   (default: init, which also starts)
+# demobank: adds the demo bank's own role and database to this cluster and writes demobank\.env (P2b).
 # Data lives in .\.pgdata (git-ignored), listens on 127.0.0.1:5440 only, scram-sha-256 auth.
 # Uses the PostgreSQL binaries you already installed; it never touches the system server on 5433.
-param([ValidateSet("init","start","stop","status")][string]$Action = "init")
+param([ValidateSet("init","start","stop","status","demobank")][string]$Action = "init")
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $Root
@@ -41,7 +42,31 @@ function Start-Cluster {
     throw "Cluster did not start; see $Data\server.log"
 }
 
+function Initialize-DemoBank {
+    if (-not (Test-Path $PwFile)) { throw "No private cluster yet. Run .\deploy\windows\setup.ps1 first." }
+    Start-Cluster
+    $envFile = Join-Path $Root "demobank\.env"
+    if (-not (Test-Path $envFile)) {
+        $bytes = New-Object byte[] 24; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+        $pw = -join ($bytes | ForEach-Object { $_.ToString("x2") })
+        Set-Content -Path $envFile -Encoding ascii -Value @("DEMOBANK_POSTGRES_PORT=$Port", "DEMOBANK_POSTGRES_PASSWORD=$pw", "DEMOBANK_LISTEN_HOST=127.0.0.1")
+        Write-Host "[+] Created demobank\.env with a random password"
+    }
+    $pw = (Select-String -Path $envFile -Pattern '^DEMOBANK_POSTGRES_PASSWORD=([0-9a-f]{48})$').Matches[0].Groups[1].Value
+    $env:PGPASSWORD = (Get-Content $PwFile -Raw).Trim()
+    try {
+        $run = { param($sql) $r = & $psql -h 127.0.0.1 -p $Port -U postgres -w -v ON_ERROR_STOP=1 -tAc $sql; if ($LASTEXITCODE -ne 0) { throw "psql failed" }; $r }
+        # A separate login without extra rights: SQL injection in the demo bank must not reach BankShield's tables.
+        if (-not (& $run "SELECT 1 FROM pg_roles WHERE rolname='demobank_user'")) { & $run "CREATE ROLE demobank_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE" | Out-Null; Write-Host "[+] Created role demobank_user" }
+        & $run "ALTER ROLE demobank_user PASSWORD '$pw'" | Out-Null
+        if (-not (& $run "SELECT 1 FROM pg_database WHERE datname='demobank'")) { & $run "CREATE DATABASE demobank OWNER demobank_user" | Out-Null; Write-Host "[+] Created database demobank" }
+        & $run "REVOKE ALL ON DATABASE demobank FROM PUBLIC" | Out-Null
+    } finally { Remove-Item Env:PGPASSWORD }
+    Write-Host "[+] Demo bank database ready on 127.0.0.1:$Port. Next: backend\.venv-win\Scripts\python -m demobank.seed" -ForegroundColor Green
+}
+
 switch ($Action) {
+    "demobank" { Initialize-DemoBank; return }
     "stop"   { & $pgctl -D $Data -m fast stop; return }
     "status" { & $pgctl -D $Data status; return }
     "start"  { Start-Cluster; return }
