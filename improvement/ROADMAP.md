@@ -34,19 +34,19 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 0.4 `backend/requirements.lock` written (50 pins from `.venv-win`). 2026-12-26.
 - [x] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only). `.env` is ignored and untracked; `.venv-win/` added. Demo-credential wording added to README and `.env.example`. 2026-12-26.
 - [x] 0.6 Task runner: `tasks.ps1` verified 2026-12-26 (test, eval, lab, lint-frontend, build-frontend all exit 0; `start.ps1`, `stop.ps1`, `setup.ps1` also run end to end). `Makefile` still untested (Linux).
-- [~] 0.7 GitHub Actions in `.github/workflows/ci.yml`: re-checked 2026-12-26 and added the missing `python seed.py` step (an empty CI database would have failed). Never run; needs a GitHub remote (Q8).
+- [~] 0.7 GitHub Actions in `.github/workflows/ci.yml`: re-checked 2026-12-26 and added the missing `python seed.py` step (an empty CI database would have failed). Now installs from `requirements.lock`. Pushed to `origin`; first run result to be confirmed.
 - [ ] 0.8 Tag `baseline-v0` (only after the user approves a commit).
 
 ### P1: Evaluation foundation
 - [x] 1.1 Create `eval/` layout (`data/`, `metrics.py`, `run_eval.py`). 2026-12-26.
-- [~] 1.2 Malicious payloads per rule: author-written set done (`build_corpus.py`); a public corpus still to add with license check and user approval for download. `eval/DATA_SOURCES.md` written.
+- [x] 1.2 Malicious payloads per rule: 270 author-written plus 536 public samples from SecLists, PayloadsAllTheThings and OWASP CRS (139 files, pinned commits, licences in `eval/external/licenses/`). `fetch_public.py`, `build_public.py`, `THIRD_PARTY_NOTICES.md`. 2026-12-26. Labels on the public part are source-asserted.
 - [x] 1.3 Benign set with hard negatives (120 samples). 2026-12-26.
 - [x] 1.4 Everything labeled (`id, text, field, label, category, technique, source, note`). 2026-12-26.
 - [x] 1.5 60/20/20 stratified split, seed 1337, committed files and SHA256 hashes. 2026-12-26.
 - [x] 1.6 Runner feeds samples through the real rule functions (payload rules are stateless, no DB). 2026-12-26.
 - [x] 1.7 Metrics: precision, recall, F1, FPR, Wilson 95% CI, per rule and plain vs evasion. 2026-12-26.
 - [x] 1.8 `eval/results/baseline.json` (train+val only) and an error list. 2026-12-26.
-- [~] 1.9 Test split frozen by hash and refused without `--final`; not yet evaluated. Freeze is final once the public corpus is added.
+- [x] 1.9 Test split frozen by hash (`eval/data/splits/SHA256SUMS.json`) after the public corpus was merged; runner refuses it without `--final`; never evaluated. Near-duplicates are kept out of the test split (tested). 2026-12-26.
 
 ### P2: Event-level red-team lab
 - [x] 2.1 Scenario YAML schema (campaign, steps, tactic, technique, offsets, jitter, value specs). 2026-12-26.
@@ -54,12 +54,13 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2.3 `actors.py`: campaign compiler and benign generator (daily patterns, typos, transfers, analyst work, hard negatives). 2026-12-26.
 - [x] 2.4 S1 to S5 wrapped as single-step campaigns. 2026-12-26.
 - [x] 2.5 Campaigns C1 to C6 in YAML. 2026-12-26.
-- [~] 2.6 `runner.py`: strict-order replay; offline (SQLite) works and is tested; live (HTTP) written but untested (needs PostgreSQL).
+- [x] 2.6 `runner.py`: strict-order replay. Offline (SQLite) and live (HTTP to PostgreSQL) both produce detections, incidents and coverage. Verified 2026-12-26: all campaigns, fast, seed 1 give identical results (89 detections, 89 incidents, same event and rule pairs).
 - [x] 2.7 Labels per event and `manifest.json` (args, git sha, versions, events hash). 2026-12-26.
-- [~] 2.8 Offline replay uses a fresh in-memory DB each run; live DB reset still to do. Documentation IP ranges verified by test.
+- [x] 2.8 Offline replay uses a fresh in-memory DB each run. Live replay truncates only the event-derived tables (keeps users and seed data) and refuses any DB that is not local `bankshield` (tested). Documentation IP ranges verified by test. 2026-12-26.
 - [x] 2.9 Tests: replay order, same seed gives identical output, different seed differs, labels never leak (14 lab tests pass). 2026-12-26.
 - [x] 2.10 Coverage report per campaign step at 3 speeds (`lab/results/coverage_*_seed1.md`). 2026-12-26.
 - [x] 2.11 Limitations section in `lab/README.md`. 2026-12-26.
+- [ ] 2.12 Run 10 seeds at three speeds, report detection rates with 95% confidence intervals, and hold out 1 or 2 campaigns for later tuning checks.
 
 ### P2b: Demo bank and live red team (VM)
 - [ ] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank`, seed data, health endpoint, 127.0.0.1 binding, banner.
