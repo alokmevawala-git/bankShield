@@ -9,7 +9,6 @@ The frozen test split is refused unless --final is given. Never tune rules on it
 The four payload rules are stateless, so no database is needed.
 """
 import argparse
-import hashlib
 import json
 import subprocess
 import sys
@@ -24,6 +23,7 @@ from app.detection.rules.sql_injection import evaluate_sql_injection  # noqa: E4
 from app.detection.rules.rule_command_injection import evaluate_command_injection  # noqa: E402
 from app.detection.rules.rule_path_traversal import evaluate_path_traversal  # noqa: E402
 from app.detection.rules.rule_network_recon import evaluate_network_recon  # noqa: E402
+from eval.hashing import split_sha256  # noqa: E402
 from eval.metrics import summarize  # noqa: E402
 
 DATA = ROOT / "eval" / "data" / "splits"
@@ -45,7 +45,7 @@ def load(split):
 def verify_frozen():
     sums = json.loads((DATA / "SHA256SUMS.json").read_text())["sha256"]
     for s, expected in sums.items():
-        got = hashlib.sha256((DATA / f"{s}.jsonl").read_bytes()).hexdigest()
+        got = split_sha256(DATA / f"{s}.jsonl")
         if got != expected:
             raise SystemExit(f"Split '{s}' changed since it was frozen (hash mismatch). Rebuild or restore it.")
 

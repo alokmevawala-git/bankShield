@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from eval import run_eval
+from eval.hashing import split_sha256
 from eval.metrics import summarize, wilson
 
 SPLITS = Path(run_eval.DATA)
@@ -30,6 +31,12 @@ def test_split_ratio_close_to_60_20_20():
 
 def test_frozen_hashes_match():
     run_eval.verify_frozen()
+
+
+def test_hash_ignores_line_endings_but_not_content(tmp_path):
+    for name, data in (("lf", b"a\nb\n"), ("crlf", b"a\r\nb\r\n"), ("changed", b"a\nc\n")):
+        (tmp_path / name).write_bytes(data)
+    assert split_sha256(tmp_path / "lf") == split_sha256(tmp_path / "crlf") != split_sha256(tmp_path / "changed")
 
 
 def test_every_malicious_category_present_in_every_split():

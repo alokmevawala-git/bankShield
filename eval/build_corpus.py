@@ -7,10 +7,11 @@ Samples are text only. They are fed to detection rules as strings and never exec
 
 Run:  python -m eval.build_corpus     (deterministic; rewrites eval/data/*)
 """
-import hashlib
 import json
 import random
 from pathlib import Path
+
+from eval.hashing import split_sha256
 
 SEED = 1337
 DATA = Path(__file__).parent / "data"
@@ -212,7 +213,7 @@ def write(rows):
     for s in ("train", "val", "test"):
         items = [r for r in rows if r["split"] == s]
         dump(SPLITS / f"{s}.jsonl", items)
-        hashes[s] = hashlib.sha256((SPLITS / f"{s}.jsonl").read_bytes()).hexdigest()
+        hashes[s] = split_sha256(SPLITS / f"{s}.jsonl")
     (SPLITS / "SHA256SUMS.json").write_text(json.dumps({"seed": SEED, "sha256": hashes}, indent=2) + "\n")
     return hashes
 
