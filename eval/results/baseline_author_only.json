@@ -1,0 +1,276 @@
+{
+  "n_samples": 216,
+  "n_malicious": 119,
+  "n_benign": 97,
+  "rules": {
+    "SQL_INJECTION_INDICATOR": {
+      "all": {
+        "tp": 23,
+        "fp": 15,
+        "fn": 13,
+        "tn": 82,
+        "precision": 0.6053,
+        "recall": 0.6389,
+        "f1": 0.6216,
+        "false_positive_rate": 0.1546,
+        "recall_ci95": [
+          0.4757,
+          0.7752
+        ],
+        "fpr_ci95": [
+          0.096,
+          0.2396
+        ]
+      },
+      "plain": {
+        "tp": 21,
+        "fp": 15,
+        "fn": 7,
+        "tn": 82,
+        "precision": 0.5833,
+        "recall": 0.75,
+        "f1": 0.6562,
+        "false_positive_rate": 0.1546,
+        "recall_ci95": [
+          0.5664,
+          0.8732
+        ],
+        "fpr_ci95": [
+          0.096,
+          0.2396
+        ]
+      },
+      "evasion": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "recall_ci95": [
+          0.0715,
+          0.5907
+        ]
+      }
+    },
+    "COMMAND_INJECTION_EXPLOIT": {
+      "all": {
+        "tp": 27,
+        "fp": 3,
+        "fn": 7,
+        "tn": 94,
+        "precision": 0.9,
+        "recall": 0.7941,
+        "f1": 0.8437,
+        "false_positive_rate": 0.0309,
+        "recall_ci95": [
+          0.632,
+          0.8965
+        ],
+        "fpr_ci95": [
+          0.0106,
+          0.087
+        ]
+      },
+      "plain": {
+        "tp": 27,
+        "fp": 3,
+        "fn": 0,
+        "tn": 94,
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1": 0.9474,
+        "false_positive_rate": 0.0309,
+        "recall_ci95": [
+          0.8754,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.0106,
+          0.087
+        ]
+      },
+      "evasion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "recall_ci95": [
+          0.0,
+          0.3543
+        ]
+      }
+    },
+    "PATH_TRAVERSAL_INDICATOR": {
+      "all": {
+        "tp": 23,
+        "fp": 0,
+        "fn": 6,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.7931,
+        "f1": 0.8846,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.6161,
+          0.9015
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "plain": {
+        "tp": 21,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.8454,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "evasion": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "recall_ci95": [
+          0.0715,
+          0.5907
+        ]
+      }
+    },
+    "NETWORK_RECON_SCANNER": {
+      "all": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 4,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.584,
+          0.9193
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "plain": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.8064,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "evasion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "recall_ci95": [
+          0.0,
+          0.4899
+        ]
+      }
+    }
+  },
+  "any_rule": {
+    "all": {
+      "tp": 92,
+      "fp": 18,
+      "fn": 27,
+      "tn": 79,
+      "precision": 0.8364,
+      "recall": 0.7731,
+      "f1": 0.8035,
+      "false_positive_rate": 0.1856,
+      "recall_ci95": [
+        0.69,
+        0.8391
+      ],
+      "fpr_ci95": [
+        0.1207,
+        0.2744
+      ]
+    },
+    "plain": {
+      "tp": 85,
+      "fp": 18,
+      "fn": 7,
+      "tn": 79,
+      "precision": 0.8252,
+      "recall": 0.9239,
+      "f1": 0.8718,
+      "false_positive_rate": 0.1856,
+      "recall_ci95": [
+        0.8512,
+        0.9627
+      ],
+      "fpr_ci95": [
+        0.1207,
+        0.2744
+      ]
+    },
+    "evasion": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 20,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 0.2593,
+      "f1": 0.4118,
+      "recall_ci95": [
+        0.1317,
+        0.4468
+      ]
+    }
+  },
+  "meta": {
+    "splits": [
+      "train",
+      "val"
+    ],
+    "git_sha": "557c76b",
+    "python": "3.12.10",
+    "split_sha256": {
+      "train": "04bc26e2ca71a0c9b7c9e2ef7f741f0836396c7e9ccd23342f632aa8389b0490",
+      "val": "d53bb60d9d36bc74923c01e62d1e30f6e0c124a629d639aaf26f419ee240b3ca",
+      "test": "a35e4fb188bd6b1485572be932670646d372b84030fc078345b2aca5631807ab"
+    },
+    "note": "Rules evaluated directly (stateless payload rules, no database). Corpus is author-written; see DATA_SOURCES.md."
+  }
+}

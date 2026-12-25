@@ -78,3 +78,6 @@ lab/out/
 # Local PostgreSQL cluster (deploy/windows/pg-local.ps1)
 .pgdata/
 .pgdata.superuser.pw
+
+# Third-party payload files (re-created by eval/fetch_public.py; manifest.json is tracked)
+eval/external/raw/

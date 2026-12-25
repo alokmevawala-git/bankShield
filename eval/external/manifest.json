@@ -1,0 +1,718 @@
+{
+ "seclists": {
+  "repo": "danielmiessler/SecLists",
+  "commit": "2a00d9c9a9aa4055e66d7dd0998dde87bad58e96",
+  "license": "MIT",
+  "files": [
+   {
+    "path": "Fuzzing/Databases/SQLi/Generic-SQLi.txt",
+    "bytes": 5383,
+    "sha256": "09e5930609e4ce0663505168432796881f493ec0e63643300166d36ed57d40ec"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/Generic-BlindSQLi.fuzzdb.txt",
+    "bytes": 1189,
+    "sha256": "22ba3d13dfb64307ecf34aa1c572840774ecd1f84fdd86b44998b0a16d76069a"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/quick-SQLi.txt",
+    "bytes": 1180,
+    "sha256": "99301faba9413833c02cf9d74a5a32a06482aea5b373f8e843edbca3ca2b0b7e"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/SQLi-Polyglots.txt",
+    "bytes": 354,
+    "sha256": "098c986d85783cf01dfdcec6d4d2b839d234c36a1f2e0dc2a130d7b3de4ba9a3"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/sqli.auth.bypass.txt",
+    "bytes": 1774,
+    "sha256": "07887121de5aeab2d5541c6b40142797addea4e1eaf808f43d236d3a7be2bc82"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt",
+    "bytes": 373,
+    "sha256": "d8c4b6064db3b477226cef44acf3ad325bb3ae7f372c21512bb73f66f2680308"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/MSSQL.fuzzdb.txt",
+    "bytes": 1058,
+    "sha256": "294c2b98fcb89c911c2d0bb33ce789a1cbd03b06c3c5876712f4d0ca70a3f709"
+   },
+   {
+    "path": "Fuzzing/Databases/SQLi/Oracle.fuzzdb.txt",
+    "bytes": 7873,
+    "sha256": "5f0329bfa5aa8b7559841c6fd7b4ca36f8558750c958f07132b1844335a0b859"
+   },
+   {
+    "path": "Fuzzing/LFI/LFI-Jhaddix.txt",
+    "bytes": 32631,
+    "sha256": "2fe4a8e45cb25ced4cd21344744c7821acdf050ce07bf3299d7ef3529cacf1a3"
+   },
+   {
+    "path": "Fuzzing/LFI/LFI-LFISuite-pathtotest.txt",
+    "bytes": 22238,
+    "sha256": "aa19c81e1048550749dadc4b6fee70816be9e33a84587eb5e9eea5d95b1a40e8"
+   },
+   {
+    "path": "Fuzzing/LFI/LFI-linux-and-windows_by-1N3@CrowdShield.txt",
+    "bytes": 31921,
+    "sha256": "38e9eb759bf08b675f18791e248b46f4940e838e38aea2d134d29d475b415da6"
+   },
+   {
+    "path": "Fuzzing/command-injection-commix.txt",
+    "bytes": 940100,
+    "sha256": "e8a3d8e9251ecea011d58994856fb7aae8c9ef9c074d97b3868afbe1240769af"
+   }
+  ]
+ },
+ "payloadsallthethings": {
+  "repo": "swisskyrepo/PayloadsAllTheThings",
+  "commit": "22a2a5f0a3016efd5ecf83d77512d5db2d01ce0a",
+  "license": "MIT",
+  "files": [
+   {
+    "path": "SQL Injection/Intruder/Auth_Bypass.txt",
+    "bytes": 1202,
+    "sha256": "37c699933b6985816b53235d21efbcd89a6c3fa7538abab913bc6796ca481d9e"
+   },
+   {
+    "path": "SQL Injection/Intruder/Auth_Bypass2.txt",
+    "bytes": 1873,
+    "sha256": "40f2e77d466ae55f782440a8b625df8930800f7599afe5f3bb4ac648794b9291"
+   },
+   {
+    "path": "SQL Injection/Intruder/Generic_ErrorBased.txt",
+    "bytes": 2928,
+    "sha256": "0db851ce365ffa9042b0609f692abc5e06e39c1af175503f12a9ae58e2459b32"
+   },
+   {
+    "path": "SQL Injection/Intruder/Generic_TimeBased.txt",
+    "bytes": 2529,
+    "sha256": "5151d74486f125e2cea74c5a4883036680892f36df2bd9aaa40fa42ecacda810"
+   },
+   {
+    "path": "SQL Injection/Intruder/Generic_UnionSelect.txt",
+    "bytes": 37386,
+    "sha256": "97c0c29b5a7dd86522968f697aa945c99279a46bcfdc23abc91380b5843ddf10"
+   },
+   {
+    "path": "SQL Injection/Intruder/SQLi_Polyglots.txt",
+    "bytes": 348,
+    "sha256": "06891d333220a7094ff6623a3d03224738c672fc3977b6d4a9f8de91c77c4bdf"
+   },
+   {
+    "path": "Directory Traversal/Intruder/directory_traversal.txt",
+    "bytes": 8767,
+    "sha256": "9e97863bdb5ded069a1df215888aaa4feb2d000e067d2eefaafd1b37586fb204"
+   },
+   {
+    "path": "Directory Traversal/Intruder/deep_traversal.txt",
+    "bytes": 69869,
+    "sha256": "b730e8b2e7fbf7bec7da7b34a2d3dd7e46fc4c199370f3e4fd766ff1419ce3d8"
+   },
+   {
+    "path": "Directory Traversal/Intruder/traversals-8-deep-exotic-encoding.txt",
+    "bytes": 69843,
+    "sha256": "264bba03f964e6570087e6b3cfeea910bf751b968124c9018c6b1cb3661b5569"
+   },
+   {
+    "path": "Command Injection/Intruder/command-execution-unix.txt",
+    "bytes": 1210,
+    "sha256": "93d437305481bcf88f2adb742cba0de8c447a0e62377b9acb481e82c887aa5d4"
+   },
+   {
+    "path": "Command Injection/Intruder/command_exec.txt",
+    "bytes": 20289,
+    "sha256": "e67a624f363af20b3c35b0016445454a7a36cfe85f9e4ce996b91755e602cf33"
+   }
+  ]
+ },
+ "coreruleset": {
+  "repo": "coreruleset/coreruleset",
+  "commit": "f6d2825d3195a7498a22e1e6f78e42d2fc143a1c",
+  "license": "Apache-2.0",
+  "files": [
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942100.yaml",
+    "bytes": 9363,
+    "sha256": "f447a2d4afe9cf91d854c304c6f6e07f55bd82b726e3aad8ba4ac9414632b881"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942101.yaml",
+    "bytes": 5958,
+    "sha256": "cff3e0e92c0258fdb68c354d2cf746a1d281f4491932a6344beddc04c6d6711b"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942120.yaml",
+    "bytes": 24943,
+    "sha256": "3879a0db59aefafa0665a812852cf8e9b6d71a0e7ad8089b406a11574ff97e24"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942133.yaml",
+    "bytes": 10567,
+    "sha256": "ce2f97db93c54ba41972b85eafab4e76c8addff4836c0ec8ce45ef22130aa1ea"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942134.yaml",
+    "bytes": 13726,
+    "sha256": "ea6ab67cfc77fad59904fb87db0ef92ad6abc9d44a8997fbcf5b09983a79ba38"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942140.yaml",
+    "bytes": 9688,
+    "sha256": "5df5f75e7e6666b97cf4ea127e4d7d3a30354b8085dcf4a711b18eaf42a628fa"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942150.yaml",
+    "bytes": 11270,
+    "sha256": "475eb026b47ea88b0af7b550d35e4f621a6437be0eb1e1c98a585bf570b3bb14"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942151.yaml",
+    "bytes": 40053,
+    "sha256": "34ed6bcee75676a3762138e4d495e970e57b6e72e8ec20fb5572b6fbabc9e64f"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942152.yaml",
+    "bytes": 1727,
+    "sha256": "5aadab223062cf8bad8a27a173f818f56b66f49b7c3f5bc42ddaf64e412640fd"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942160.yaml",
+    "bytes": 16238,
+    "sha256": "1ca1e8ab7951f4ff362506fed7b60f10d0645647ca622d788244c4b90a0f2bba"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942170.yaml",
+    "bytes": 2923,
+    "sha256": "762be2329555d550b4cbaad75cf6ba13eef120e60b91801f42f55add39deef25"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942180.yaml",
+    "bytes": 4875,
+    "sha256": "76ceab5fc65ffad287a337656f0d17f4a4e27a692f1dd1297ad92708d175b581"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942190.yaml",
+    "bytes": 31498,
+    "sha256": "9d7683daf98e48b24668da61ecf9bd52b999cb5bdf12b1745ce4830fe8a76182"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942200.yaml",
+    "bytes": 16945,
+    "sha256": "7e69e22adb003508da2bc7cfa66bdd6617db5f0a023fdfd873411b5d3a96462f"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942210.yaml",
+    "bytes": 45308,
+    "sha256": "f3da9880aaba35c38e16b40bc6ce82cfd29429b25f212191b39b49c0e3d41e78"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942220.yaml",
+    "bytes": 2251,
+    "sha256": "1bb037abea9e0b0064de4f525a89a091bdbb6eb854495f85386a29e211559f07"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942230.yaml",
+    "bytes": 6955,
+    "sha256": "1a349ccd30f8e814533929b603bb136bf60c2c4dec68f3d02d4e84a132cf592b"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942240.yaml",
+    "bytes": 6933,
+    "sha256": "f31e3c000e6ff8ae0fe1a4e8dbcd2a8156d556e6709af2685ba8f06cfb3dc5ee"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942250.yaml",
+    "bytes": 1146,
+    "sha256": "105f25ec91760cea5d39fa9729d7fe0233e152fce7de0b40b75b952a4c50550f"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942251.yaml",
+    "bytes": 1709,
+    "sha256": "44c7d786249fb35b828195c2aff052dc67258f747947f9ba9b301585ddb86b76"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942260.yaml",
+    "bytes": 2431,
+    "sha256": "6251be20bd5bfe8308a96cf3498cfc4f8661fd8a01212d9746b8b2ebcc06515e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942270.yaml",
+    "bytes": 1760,
+    "sha256": "4db3b09e588b7fb0a84265f95bdfa557d4bc68b87a8179c188025605ea7d4e65"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942280.yaml",
+    "bytes": 2973,
+    "sha256": "4b970b532f23fe988371ef843c312a62d00b2b6b6b97609fd38cd2193c082c87"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942290.yaml",
+    "bytes": 6681,
+    "sha256": "6e290fe035fae7567c1180c069c949fff9f4ea2753e3b69e4d6e7702aa5b71f8"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942300.yaml",
+    "bytes": 2304,
+    "sha256": "d67dc5232d46cb25dd45ae669244878a05183f667a68f79c4efe147d655806dd"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942310.yaml",
+    "bytes": 2860,
+    "sha256": "0e5e6391204bc4073e0e93e999910c282e12268debc72ed3579f1f36438ce533"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942320.yaml",
+    "bytes": 7912,
+    "sha256": "cdb5b46c7a09d2149359887d6622b707479c728d06f16738b5a8974be5c4106e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942321.yaml",
+    "bytes": 1153,
+    "sha256": "c05d2685846e7e3fe28787fc9e5bbb44f9267ec00c6f10c3e3fa38cb4f341379"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942330.yaml",
+    "bytes": 4827,
+    "sha256": "c8ab3cb38e557114cf5873e18ab20aed6ff611e6bcee559334306522fb08c818"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942340.yaml",
+    "bytes": 8868,
+    "sha256": "c2288fb630f47b636bdc96c6197de24dcad1447128413448420aa3552106c461"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942350.yaml",
+    "bytes": 6166,
+    "sha256": "5a68113dd7bed02fc7f691f7468e98a8dc5230e14ca8a9f40231505be976c162"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942360.yaml",
+    "bytes": 23332,
+    "sha256": "fd3f2ad6b769228abc3c0f8272a53a5d7362ff9e72b12bad3926e4f5972288fe"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942361.yaml",
+    "bytes": 5926,
+    "sha256": "48b763a0cf27f69cf561970ba279e12a608fca41ca4f6b46eef410f5d623015e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942362.yaml",
+    "bytes": 21853,
+    "sha256": "aade50a05eeaf87312128b2ea80a8937fc6261860ae6b4552bdd3c0f821e7c48"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942370.yaml",
+    "bytes": 9358,
+    "sha256": "dc86eec7e7dd2a3aef40b0654f72067448f69f393004b8d09c015e2f317ea086"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942380.yaml",
+    "bytes": 26266,
+    "sha256": "9686b45f6710c56086feb75b7271740b7916e3b16f61d1748c94b461b5817b25"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942390.yaml",
+    "bytes": 13783,
+    "sha256": "8921fe2e0393eac4cf165acf700ed29f315569884703785b8e764f12f8a2d880"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942400.yaml",
+    "bytes": 1781,
+    "sha256": "3fa3c24f50a2c93f09ebb66eb2b3d1433cd4709c21bbafa9c0c93f1edc6eb770"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942410.yaml",
+    "bytes": 35170,
+    "sha256": "484b6556f95230f651d24ba6ea41069dd9b5755e67862dbcf386fc7dc9a6294e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942420.yaml",
+    "bytes": 6464,
+    "sha256": "ba761a2d737ba5e19e1afd9f70dcacf4b31b4e7a9bfed19bea7874c717719aae"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942421.yaml",
+    "bytes": 4111,
+    "sha256": "3989ec9dfa1d013f588d1704b7f0b0f5e90fb757d4a8063811d700250df62227"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942430.yaml",
+    "bytes": 10786,
+    "sha256": "295883a48de8d128314a661c082b07a48a3ac36925a4e19c2c32c546a840b6dd"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942431.yaml",
+    "bytes": 5884,
+    "sha256": "3db1ccd317b7990b14aacb74788bf9848f9a72d44e1edc884dce4fa46634a93e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942432.yaml",
+    "bytes": 5674,
+    "sha256": "c14172487afb23e48c5818c597eaa5dd9b93acb3f9c3288bb14c24f3dd31b292"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942440.yaml",
+    "bytes": 17669,
+    "sha256": "aeb6fbf33789404bd45166a11dba9caea9eba098770cb8997313c7bf6b5929be"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942450.yaml",
+    "bytes": 6706,
+    "sha256": "e1a6a612b0006903e111bff3962110522b47869341689a9654a4940a6b468028"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942460.yaml",
+    "bytes": 1139,
+    "sha256": "c567afa010b2fd9724840b1450bd55fe7ee269502292dfc263f6ab0bc248bc4d"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942470.yaml",
+    "bytes": 6233,
+    "sha256": "44703bf34d453fe36ddf5b43fac954b0e8d9cd3befd2fcff17bcec92269338b8"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942480.yaml",
+    "bytes": 7404,
+    "sha256": "9477675a44c601a2116e0f3374166efc59949e6146492d9f26569441e57d9c60"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942490.yaml",
+    "bytes": 12149,
+    "sha256": "70a5e037a7a711aef9ca73d035181fad8a01184a408c0e330fffc89250aa969f"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942500.yaml",
+    "bytes": 3692,
+    "sha256": "6c22086da1ee694d9515fad3c9144d59027747861d02190eddf874c7c2e237b2"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942510.yaml",
+    "bytes": 1594,
+    "sha256": "c53b16f46ef2e0dd4e3d622f0449e47e86a230d13404b6eab1388fd9a7d50051"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942511.yaml",
+    "bytes": 1583,
+    "sha256": "38f998772a9f96b41e8f4c8a19e39e553fff165cfe4ac91675bb08e6cf5a6b48"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942520.yaml",
+    "bytes": 12440,
+    "sha256": "80e68a0635a0e417493dd944c8114be7864c1db1a54abf9412338c505a67c0ad"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942521.yaml",
+    "bytes": 34087,
+    "sha256": "d9277ec038caf472933dab5934c570bfe2d225ad9d0fba86785c189b142c0766"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942522.yaml",
+    "bytes": 10762,
+    "sha256": "7ad81d4f79fd0f2deb778b3924b25ab3099982c1277539c4611e2617371d01d9"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942530.yaml",
+    "bytes": 1220,
+    "sha256": "94fcb51d437c39b9880932bed024328c55f205f7b3396f058b9dccbe81f2749b"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942540.yaml",
+    "bytes": 4862,
+    "sha256": "63e00914a19372840da31546beef8a4e16c4b5a212bc4411c95ae965c5c12b69"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942550.yaml",
+    "bytes": 32224,
+    "sha256": "b4a6ca264f50e54c9fb7d601265e72ebdb2036103241f6cf70edab989b598205"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942560.yaml",
+    "bytes": 2580,
+    "sha256": "468c081dc1ac389e78f16782c16deea876afbec7eef0cd42026c556999d622d3"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-942-APPLICATION-ATTACK-SQLI/942570.yaml",
+    "bytes": 17395,
+    "sha256": "f6c5be7649ebe89bd43041454913d6e2cc1e06dfd923d985b208405ffd0c2b52"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932120.yaml",
+    "bytes": 6069,
+    "sha256": "628782fc86f3ba0184ad5c598b2443e4c328a69600c2a9e729c7f3aaeeddb58e"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932125.yaml",
+    "bytes": 6299,
+    "sha256": "75ecbd016419dd29811ea83766ca360c463f5e7e14243d3af7c21f52fdb84b49"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932130.yaml",
+    "bytes": 20926,
+    "sha256": "59098dd7c6aa7ffa527b78c28b3d0561987187e2c7e7e69c5e35c0354254ef71"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932131.yaml",
+    "bytes": 1098,
+    "sha256": "727bbddb92fd02f5fd72ed411f051436b5d65c238b0c93b2868bd0ec3f227d61"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932140.yaml",
+    "bytes": 86260,
+    "sha256": "c6f015e9cb72f13eb26af4344eafdf7593b81bc5251b6cc4dd1cc7ffc9c0c143"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932160.yaml",
+    "bytes": 8189,
+    "sha256": "38f9e0bf73eb2d382d369a2730aed4b2739a956f0013d2cc53cc06fa26f14957"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932161.yaml",
+    "bytes": 7101,
+    "sha256": "9d617771ccdcfe310ed1c11af9403d38f4c28c94df1ffdbaf29030fe9da402ce"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932170.yaml",
+    "bytes": 1285,
+    "sha256": "079705c2aeb151888fd833cf0746e85101fc673995960835ac9392aa68b73e57"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932171.yaml",
+    "bytes": 2499,
+    "sha256": "73cf6846a58c3242036562b9a6a5c81356107e4763f403b4317db27b9026605c"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932175.yaml",
+    "bytes": 9666,
+    "sha256": "ebb37b73be030519cc25de39d22f4cc1e0df706f86901531fb44359a05c74762"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932180.yaml",
+    "bytes": 25775,
+    "sha256": "72537a665bce0a7dcaa74b6df2b854c383a90d0ee7a6fe3bdd3c3e62356a9255"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932190.yaml",
+    "bytes": 6603,
+    "sha256": "07f7ba22de47d86a60e0f5effca5eeece29c75413036fecaacd431747cb586c4"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932200.yaml",
+    "bytes": 11744,
+    "sha256": "3492a5e83ee181c67f1fd5f365d93beca0693f933c3aecf3b95184aded0e36f7"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932205.yaml",
+    "bytes": 4362,
+    "sha256": "7da7999de1a1bffcbca15172165d830e150194239b5641423b61ea6dc6ba2961"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932206.yaml",
+    "bytes": 1757,
+    "sha256": "2c17dc8960ee2955309677f0fa5e95599f00f133e7e8372b20fdc6365cdae186"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932207.yaml",
+    "bytes": 4452,
+    "sha256": "45038afef1f0a6477214294b99ee48f111099410638eddc26a74103cd5b02254"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932210.yaml",
+    "bytes": 5085,
+    "sha256": "059b23e1495b9f0e1b6d625e13c4d9d64a7757c05dbc878075ba27caf48e7f43"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932220.yaml",
+    "bytes": 13952,
+    "sha256": "a4e52811f4c17ede9fa9f46274c3ff8fe9d756be857cd3a19a078c297ed13142"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932230.yaml",
+    "bytes": 49294,
+    "sha256": "c38073c708f7edc49ccb4ed19f21e17ac167d063f07619e3e1316302653da999"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932231.yaml",
+    "bytes": 2441,
+    "sha256": "09e6334f6051511757781f6f5aa9e330c98dcaa61656d084517251f5261514d0"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932232.yaml",
+    "bytes": 7723,
+    "sha256": "7276fa09256439c0c3c5030b6ffb706b071a1a301ce1c80a713c7330551d5c26"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932235.yaml",
+    "bytes": 50176,
+    "sha256": "7fba01eaac5abd0a351308a709f75217b7c93b498498d7a00fc2de4b960fef53"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932236.yaml",
+    "bytes": 72750,
+    "sha256": "530a5da3bcfaa404cdc0b31876933d42326d8161aba656977b25ba9e24604e50"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932237.yaml",
+    "bytes": 19880,
+    "sha256": "f07c779f9939fe59d77c18fa8030000675187e8fd9550cea283b66b6ae4e891a"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932238.yaml",
+    "bytes": 6586,
+    "sha256": "cee39b1f3fbc9a3552d167e2d5d50d049360db32179dddb6d3e08e32e82f5186"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932239.yaml",
+    "bytes": 37332,
+    "sha256": "85bc08dc95e4313de7ce424359b72f7e8cba207ba6f7304a3f04846e552972f4"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932240.yaml",
+    "bytes": 13679,
+    "sha256": "35a13190bff0d56c86b8b66019d473d593a5a65fec50ece6f02c2089e9000ee5"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932250.yaml",
+    "bytes": 17504,
+    "sha256": "a8375dc717c216a44fb439b5e140d40ca403e63ce1cd4546eeae41579de49d22"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932260.yaml",
+    "bytes": 35068,
+    "sha256": "fba09b393a00388625ccba0c56840bc3c70c7213e9b54d4fc0fdadc6cbbdff79"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932270.yaml",
+    "bytes": 16649,
+    "sha256": "659f23c6743d31ebcb50e6d2b29016009e3fbf3a8a57c2de117263378af3a9e2"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932271.yaml",
+    "bytes": 3688,
+    "sha256": "c9971c2ba20f5a8d9fccf59f6996339e1dc2815761de6b5e58e4f7eaa5607b99"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932280.yaml",
+    "bytes": 5009,
+    "sha256": "48beb20c47ae99f4d47b4acd101eedf2ee7fc4be27f6a19fa6461569fa53361a"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932281.yaml",
+    "bytes": 5823,
+    "sha256": "19f2122e9dea2afa89665c3d9180548d1786e72a3ee33f33bd3e1fa35b225533"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932290.yaml",
+    "bytes": 5443,
+    "sha256": "47dd6bf93842b60bc0b0d7a319d0ae24d481435e78d2d09995e6e8be3d5d8670"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932300.yaml",
+    "bytes": 7439,
+    "sha256": "e9cef110d310c7b43ae164e6e8335220e68c6874dc31f60271792b7fdf4dca9f"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932301.yaml",
+    "bytes": 4424,
+    "sha256": "ac39c29546aa282dadd9a28024dd0ff48551a2400e5e71593c612f224edb53fd"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932310.yaml",
+    "bytes": 5733,
+    "sha256": "27d78a50608b51003d75e5a7c6b7ec0ea0e21f41c94d275801f40488d50210df"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932311.yaml",
+    "bytes": 7469,
+    "sha256": "f53b50429a160564ea2f775bdee146423a7816972c65ac227b54c28e7fb894cb"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932320.yaml",
+    "bytes": 6360,
+    "sha256": "35b5357a515cf4df4f565fd3ef1663878471de2d8d5948b50fca854a9a253f0c"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932321.yaml",
+    "bytes": 3436,
+    "sha256": "ac5a03dc1405305e75af65994100327f2a73646fd6b3b5b3515fd98f7f678720"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932330.yaml",
+    "bytes": 2328,
+    "sha256": "e402a91cc018c3418c32b63e2189250a1fc9c186b883b326f927eb4dce2d1628"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932331.yaml",
+    "bytes": 2849,
+    "sha256": "f8d5bc9d9090bc9f6e4bb31f13f8f1e19a6ea2d77190f0de995a40cd999c547b"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932340.yaml",
+    "bytes": 17787,
+    "sha256": "fc9a52b5c0bb24b0dcce73b7c04212ccd7bc5f3cfcff0528428dacce7cc35f61"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932350.yaml",
+    "bytes": 8413,
+    "sha256": "f603c36db3b9fce32a8c9ceed5a9b5591fa306cc6e28de03a03d226020be13c1"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932370.yaml",
+    "bytes": 6186,
+    "sha256": "073ee95dc51cf5a488f5b6fd78fead8b6b796dbab6a757502a045ab7b497630b"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932371.yaml",
+    "bytes": 2436,
+    "sha256": "53fd48e785380de2b65ba6e89fc64f42c396cd0a899888ee6bb060aea86d6955"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932380.yaml",
+    "bytes": 17334,
+    "sha256": "203fa4af4fb838683ddd5369b85c47a5306e5074dd3382721aa90bd2483d941c"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932390.yaml",
+    "bytes": 8479,
+    "sha256": "6485a6c3bdb8ce41286a233e28c1804161a534e9306ad37918456a1223916e29"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-932-APPLICATION-ATTACK-RCE/932400.yaml",
+    "bytes": 1508,
+    "sha256": "62d3cedf40dfee471c3e633ad865d4e955c18951f03b179864af02787dc01bde"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930100.yaml",
+    "bytes": 2908,
+    "sha256": "ba821dc9e205e932da60af2f5e9a9afe69597e8d2a07820ed264aba4bd1baa10"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930110.yaml",
+    "bytes": 7941,
+    "sha256": "d53c1f718a044bf5773b9efa77fd7d01f6b0c94ef152d9398df2aeb2762329f8"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930120.yaml",
+    "bytes": 10535,
+    "sha256": "333adb7b8264897893d6ce58ee46f5c8ab7e44fbde5dbb21f933dc27589abdd3"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930121.yaml",
+    "bytes": 7815,
+    "sha256": "20b5333a18e12ed709ee2ceba90505ac6e46263ce55bfe5fe09739cdff78f94c"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930130.yaml",
+    "bytes": 6986,
+    "sha256": "c53f64345e25bae63d6550dee6a3a50cb0ba25299ed791d73614787cf3f67e62"
+   },
+   {
+    "path": "tests/regression/tests/REQUEST-930-APPLICATION-ATTACK-LFI/930140.yaml",
+    "bytes": 10943,
+    "sha256": "64b242178f97b05246497f9f116e1fc12e0c93bd38afedde64b8df24aa11851f"
+   }
+  ]
+ }
+}

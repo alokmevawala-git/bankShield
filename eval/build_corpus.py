@@ -1,7 +1,8 @@
 """Build the labeled payload corpus and the fixed-seed 60/20/20 split.
 
-All samples are AUTHOR-WRITTEN (textbook attack strings re-created from public technique
-descriptions, e.g. OWASP cheat sheets), not copied from third-party lists. See DATA_SOURCES.md.
+Samples are AUTHOR-WRITTEN (textbook attack strings, ids S....) plus PUBLIC payloads from SecLists,
+PayloadsAllTheThings and the OWASP CRS tests (ids P...., from data/public_samples.jsonl, built by build_public.py).
+See DATA_SOURCES.md for sources, licences and limits.
 Samples are text only. They are fed to detection rules as strings and never executed.
 
 Run:  python -m eval.build_corpus     (deterministic; rewrites eval/data/*)
@@ -167,7 +168,12 @@ def build():
         n += 1
         rows.append(make_sample(n, text, "user_agent", "benign", "benign", "hard-negative", note="resembles scanner"))
 
-    # stratified 60/20/20 split by (label, category), fixed seed
+    # public samples (eval/build_public.py output), merged before the split so they are split the same way
+    pub = DATA / "public_samples.jsonl"
+    if pub.exists():
+        rows += [json.loads(l) for l in pub.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    # stratified 60/20/20 split by (label, category, evasion), fixed seed
     groups = {}
     for r in rows:
         groups.setdefault((r["label"], r["category"], r["technique"] == "evasion"), []).append(r)
@@ -177,6 +183,19 @@ def build():
         n_train, n_val = round(len(g) * 0.6), round(len(g) * 0.2)
         for i, r in enumerate(g):
             r["split"] = "train" if i < n_train else ("val" if i < n_train + n_val else "test")
+    # near-duplicates (same skeleton) must never straddle splits: move the whole group into train
+    from eval.build_public import skeleton, unwrap
+    by_skel = {}
+    for r in rows:
+        if r["label"] == "malicious":
+            by_skel.setdefault(skeleton(unwrap(r["text"], r["field"])), []).append(r)
+    moved = 0
+    for grp in by_skel.values():
+        if len({r["split"] for r in grp}) > 1:
+            for r in grp:
+                moved += r["split"] != "train"
+                r["split"] = "train"
+    print(f"[corpus] near-duplicate groups merged into train: {moved} samples moved")
     rows.sort(key=lambda r: r["id"])
     return rows
 

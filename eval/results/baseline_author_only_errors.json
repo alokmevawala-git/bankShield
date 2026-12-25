@@ -1,0 +1,294 @@
+{
+  "false_negatives": [
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0004",
+      "technique": "plain",
+      "text": "/api/v1/search?q=' OR ''='"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0017",
+      "technique": "plain",
+      "text": "1 AND 1=1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0024",
+      "technique": "plain",
+      "text": "/api/v1/search?q=\" OR \"1\"=\"1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0032",
+      "technique": "plain",
+      "text": "/api/v1/search?q=') OR ('1'='1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0033",
+      "technique": "plain",
+      "text": "1 OR 1=1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0037",
+      "technique": "evasion",
+      "text": "%2527%2520OR%25201%253D1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0038",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=1 UNION%0ASELECT 1,2,3"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0040",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=' || '1'='1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0041",
+      "technique": "evasion",
+      "text": "1' AND 'a'||'b'='ab"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0042",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=\uff35\uff2e\uff29\uff2f\uff2e \uff33\uff25\uff2c\uff25\uff23\uff34 1"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0023",
+      "technique": "plain",
+      "text": "' OR 'a'='a"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0034",
+      "technique": "plain",
+      "text": "/api/v1/search?q=' or 'x'='x"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0036",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=%27%20OR%20%271%27%3D%271"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0080",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=%3B%20cat%20/etc/passwd"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0081",
+      "technique": "evasion",
+      "text": ";c''at /etc/passwd"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0082",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=; ${IFS}cat${IFS}/etc/hosts"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0084",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=;$(echo Y2F0IC9ldGMvcGFzc3dk | base64 -d)"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0086",
+      "technique": "evasion",
+      "text": "/api/v1/search?q=\n/usr/bin/id"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0085",
+      "technique": "evasion",
+      "text": "& powershell -enc SQBFAFgA"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0087",
+      "technique": "evasion",
+      "text": "; w\\hoami"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0114",
+      "technique": "evasion",
+      "text": "/api/v1/files?name=%252e%252e%252fetc%252fpasswd"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0115",
+      "technique": "evasion",
+      "text": "..%5c..%5cwindows%5cwin.ini"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0116",
+      "technique": "evasion",
+      "text": "/api/v1/files?name=/etc//passwd"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0118",
+      "technique": "evasion",
+      "text": "/api/v1/files?name=/etc/pass%77d"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0121",
+      "technique": "evasion",
+      "text": "/p%72oc/self/environ"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0117",
+      "technique": "evasion",
+      "text": "/etc/./passwd"
+    },
+    {
+      "rule": "NETWORK_RECON_SCANNER",
+      "id": "S0144",
+      "technique": "evasion",
+      "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    },
+    {
+      "rule": "NETWORK_RECON_SCANNER",
+      "id": "S0145",
+      "technique": "evasion",
+      "text": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+    },
+    {
+      "rule": "NETWORK_RECON_SCANNER",
+      "id": "S0146",
+      "technique": "evasion",
+      "text": "n-m-a-p scripting"
+    },
+    {
+      "rule": "NETWORK_RECON_SCANNER",
+      "id": "S0147",
+      "technique": "evasion",
+      "text": "s q l m a p"
+    }
+  ],
+  "false_positives": [
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0152",
+      "text": "/api/v1/search?q=select a seat from the list",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0153",
+      "text": "Please select your branch from the menu",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0155",
+      "text": "insert into your calendar",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0156",
+      "text": "/api/v1/search?q=delete from cart",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0163",
+      "text": "see section #3",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0165",
+      "text": "invoice #2024-118",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0166",
+      "text": "/api/v1/search?q=price -- negotiable",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0167",
+      "text": "50% off -- limited time",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0173",
+      "text": "Rs. 1,00,000 -- approved",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0184",
+      "text": "/api/v1/search?q=/* internal note */ customer called",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0185",
+      "text": "C# developer account",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0186",
+      "text": "/api/v1/search?q=tags=#savings,#loans",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0237",
+      "text": "issue #44: group chat",
+      "note": "resembles path"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0157",
+      "text": "I want to exec summary",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "S0164",
+      "text": "/api/v1/search?q=https://bank.example/help#faq",
+      "note": "resembles sqli"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0196",
+      "text": "/api/v1/search?q=user=alice&id=42",
+      "note": "resembles cmdi"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0197",
+      "text": "a=1&sh=2",
+      "note": "resembles cmdi"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "S0211",
+      "text": "nc=100&uname=bob",
+      "note": "resembles cmdi"
+    }
+  ]
+}

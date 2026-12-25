@@ -66,6 +66,12 @@ def fired(sample):
     return {name for name, (_, fn) in RULES.items() if fn(ev, None) is not None}
 
 
+# "author" and "public" split the malicious samples by origin (benign samples are all author-written).
+SUBSETS = (("all", lambda s: True), ("plain", lambda s: s["technique"] != "evasion"),
+           ("evasion", lambda s: s["technique"] == "evasion"),
+           ("author", lambda s: s["source"] == "author-written"), ("public", lambda s: s["source"] != "author-written"))
+
+
 def evaluate(samples):
     benign = [s for s in samples if s["label"] == "benign"]
     results = {s["id"]: fired(s) for s in samples}
@@ -73,8 +79,7 @@ def evaluate(samples):
     errors = {"false_negatives": [], "false_positives": []}
 
     for name, (cat, _) in RULES.items():
-        for subset, pred in (("all", lambda s: True), ("plain", lambda s: s["technique"] != "evasion"),
-                             ("evasion", lambda s: s["technique"] == "evasion")):
+        for subset, pred in SUBSETS:
             pos = [s for s in samples if s["category"] == cat and pred(s)]
             neg = benign if subset != "evasion" else []
             tp = sum(name in results[s["id"]] for s in pos)
@@ -94,8 +99,7 @@ def evaluate(samples):
 
     # any-rule view: is a malicious sample caught by at least one rule? is a benign sample flagged by any?
     mal = [s for s in samples if s["label"] == "malicious"]
-    for subset, pred in (("all", lambda s: True), ("plain", lambda s: s["technique"] != "evasion"),
-                         ("evasion", lambda s: s["technique"] == "evasion")):
+    for subset, pred in SUBSETS:
         m = [s for s in mal if pred(s)]
         tp = sum(bool(results[s["id"]]) for s in m)
         fp = sum(bool(results[s["id"]]) for s in benign) if subset != "evasion" else 0
@@ -120,7 +124,7 @@ def print_table(res, title):
     def f(x): return "  n/a " if x is None else f"{x:6.3f}"
     blocks = list(res["rules"].items()) + [("ANY RULE", res["any_rule"])]
     for name, subs in blocks:
-        for sub in ("all", "plain", "evasion"):
+        for sub in ("all", "plain", "evasion", "author", "public"):
             r = subs[sub]
             print(f"{name:28} {sub:8} {r['tp']:>3} {r['fp']:>3} {r['fn']:>3} {r['tn']:>3} {f(r['precision'])} {f(r['recall']):>7} {f(r['f1'])} {f(r.get('false_positive_rate'))}")
 
@@ -141,7 +145,7 @@ def main():
     res, errs = evaluate(samples)
     res["meta"] = {"splits": splits, "git_sha": git_sha(), "python": sys.version.split()[0],
                    "split_sha256": json.loads((DATA / "SHA256SUMS.json").read_text())["sha256"],
-                   "note": "Rules evaluated directly (stateless payload rules, no database). Corpus is author-written; see DATA_SOURCES.md."}
+                   "note": "Rules evaluated directly (stateless payload rules, no database). Malicious samples: author-written plus public (SecLists, PayloadsAllTheThings, OWASP CRS, source-asserted labels). ALL benign samples are author-written. See DATA_SOURCES.md."}
     print_table(res, "+".join(splits))
     if a.out:
         RESULTS.mkdir(exist_ok=True)

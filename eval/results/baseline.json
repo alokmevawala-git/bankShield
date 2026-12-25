@@ -1,21 +1,21 @@
 {
-  "n_samples": 216,
-  "n_malicious": 119,
+  "n_samples": 645,
+  "n_malicious": 548,
   "n_benign": 97,
   "rules": {
     "SQL_INJECTION_INDICATOR": {
       "all": {
-        "tp": 23,
+        "tp": 167,
         "fp": 15,
-        "fn": 13,
+        "fn": 114,
         "tn": 82,
-        "precision": 0.6053,
-        "recall": 0.6389,
-        "f1": 0.6216,
+        "precision": 0.9176,
+        "recall": 0.5943,
+        "f1": 0.7214,
         "false_positive_rate": 0.1546,
         "recall_ci95": [
-          0.4757,
-          0.7752
+          0.536,
+          0.6501
         ],
         "fpr_ci95": [
           0.096,
@@ -23,17 +23,17 @@
         ]
       },
       "plain": {
-        "tp": 21,
+        "tp": 156,
         "fp": 15,
-        "fn": 7,
+        "fn": 105,
         "tn": 82,
-        "precision": 0.5833,
-        "recall": 0.75,
-        "f1": 0.6562,
+        "precision": 0.9123,
+        "recall": 0.5977,
+        "f1": 0.7222,
         "false_positive_rate": 0.1546,
         "recall_ci95": [
-          0.5664,
-          0.8732
+          0.5372,
+          0.6554
         ],
         "fpr_ci95": [
           0.096,
@@ -41,32 +41,68 @@
         ]
       },
       "evasion": {
-        "tp": 2,
+        "tp": 11,
         "fp": 0,
-        "fn": 6,
+        "fn": 9,
         "tn": 0,
         "precision": 1.0,
-        "recall": 0.25,
-        "f1": 0.4,
+        "recall": 0.55,
+        "f1": 0.7097,
         "recall_ci95": [
-          0.0715,
-          0.5907
+          0.3421,
+          0.7418
+        ]
+      },
+      "author": {
+        "tp": 27,
+        "fp": 15,
+        "fn": 13,
+        "tn": 82,
+        "precision": 0.6429,
+        "recall": 0.675,
+        "f1": 0.6586,
+        "false_positive_rate": 0.1546,
+        "recall_ci95": [
+          0.5202,
+          0.7992
+        ],
+        "fpr_ci95": [
+          0.096,
+          0.2396
+        ]
+      },
+      "public": {
+        "tp": 140,
+        "fp": 15,
+        "fn": 101,
+        "tn": 82,
+        "precision": 0.9032,
+        "recall": 0.5809,
+        "f1": 0.7071,
+        "false_positive_rate": 0.1546,
+        "recall_ci95": [
+          0.5178,
+          0.6415
+        ],
+        "fpr_ci95": [
+          0.096,
+          0.2396
         ]
       }
     },
     "COMMAND_INJECTION_EXPLOIT": {
       "all": {
-        "tp": 27,
+        "tp": 38,
         "fp": 3,
-        "fn": 7,
+        "fn": 110,
         "tn": 94,
-        "precision": 0.9,
-        "recall": 0.7941,
-        "f1": 0.8437,
+        "precision": 0.9268,
+        "recall": 0.2568,
+        "f1": 0.4022,
         "false_positive_rate": 0.0309,
         "recall_ci95": [
-          0.632,
-          0.8965
+          0.1932,
+          0.3327
         ],
         "fpr_ci95": [
           0.0106,
@@ -74,17 +110,17 @@
         ]
       },
       "plain": {
-        "tp": 27,
+        "tp": 38,
         "fp": 3,
-        "fn": 0,
+        "fn": 101,
         "tn": 94,
-        "precision": 0.9,
-        "recall": 1.0,
-        "f1": 0.9474,
+        "precision": 0.9268,
+        "recall": 0.2734,
+        "f1": 0.4222,
         "false_positive_rate": 0.0309,
         "recall_ci95": [
-          0.8754,
-          1.0
+          0.2061,
+          0.3528
         ],
         "fpr_ci95": [
           0.0106,
@@ -94,30 +130,66 @@
       "evasion": {
         "tp": 0,
         "fp": 0,
-        "fn": 7,
+        "fn": 9,
         "tn": 0,
         "precision": null,
         "recall": 0.0,
         "f1": null,
         "recall_ci95": [
           0.0,
-          0.3543
+          0.2992
+        ]
+      },
+      "author": {
+        "tp": 30,
+        "fp": 3,
+        "fn": 5,
+        "tn": 94,
+        "precision": 0.9091,
+        "recall": 0.8571,
+        "f1": 0.8823,
+        "false_positive_rate": 0.0309,
+        "recall_ci95": [
+          0.7062,
+          0.9374
+        ],
+        "fpr_ci95": [
+          0.0106,
+          0.087
+        ]
+      },
+      "public": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 105,
+        "tn": 94,
+        "precision": 0.7273,
+        "recall": 0.0708,
+        "f1": 0.129,
+        "false_positive_rate": 0.0309,
+        "recall_ci95": [
+          0.0363,
+          0.1335
+        ],
+        "fpr_ci95": [
+          0.0106,
+          0.087
         ]
       }
     },
     "PATH_TRAVERSAL_INDICATOR": {
       "all": {
-        "tp": 23,
+        "tp": 44,
         "fp": 0,
-        "fn": 6,
+        "fn": 55,
         "tn": 97,
         "precision": 1.0,
-        "recall": 0.7931,
-        "f1": 0.8846,
+        "recall": 0.4444,
+        "f1": 0.6153,
         "false_positive_rate": 0.0,
         "recall_ci95": [
-          0.6161,
-          0.9015
+          0.3505,
+          0.5426
         ],
         "fpr_ci95": [
           0.0,
@@ -125,17 +197,17 @@
         ]
       },
       "plain": {
-        "tp": 21,
+        "tp": 33,
         "fp": 0,
-        "fn": 0,
+        "fn": 43,
         "tn": 97,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.4342,
+        "f1": 0.6055,
         "false_positive_rate": 0.0,
         "recall_ci95": [
-          0.8454,
-          1.0
+          0.3286,
+          0.5461
         ],
         "fpr_ci95": [
           0.0,
@@ -143,16 +215,52 @@
         ]
       },
       "evasion": {
-        "tp": 2,
+        "tp": 11,
         "fp": 0,
-        "fn": 6,
+        "fn": 12,
         "tn": 0,
         "precision": 1.0,
-        "recall": 0.25,
-        "f1": 0.4,
+        "recall": 0.4783,
+        "f1": 0.6471,
         "recall_ci95": [
-          0.0715,
-          0.5907
+          0.2924,
+          0.6704
+        ]
+      },
+      "author": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 5,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.8148,
+        "f1": 0.898,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.633,
+          0.9182
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "public": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 50,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.3056,
+        "f1": 0.4681,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.2113,
+          0.4195
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
         ]
       }
     },
@@ -205,22 +313,58 @@
           0.0,
           0.4899
         ]
+      },
+      "author": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 4,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.584,
+          0.9193
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "public": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          null,
+          null
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
       }
     }
   },
   "any_rule": {
     "all": {
-      "tp": 92,
+      "tp": 276,
       "fp": 18,
-      "fn": 27,
+      "fn": 272,
       "tn": 79,
-      "precision": 0.8364,
-      "recall": 0.7731,
-      "f1": 0.8035,
+      "precision": 0.9388,
+      "recall": 0.5036,
+      "f1": 0.6555,
       "false_positive_rate": 0.1856,
       "recall_ci95": [
-        0.69,
-        0.8391
+        0.4619,
+        0.5453
       ],
       "fpr_ci95": [
         0.1207,
@@ -228,17 +372,17 @@
       ]
     },
     "plain": {
-      "tp": 85,
+      "tp": 253,
       "fp": 18,
-      "fn": 7,
+      "fn": 239,
       "tn": 79,
-      "precision": 0.8252,
-      "recall": 0.9239,
-      "f1": 0.8718,
+      "precision": 0.9336,
+      "recall": 0.5142,
+      "f1": 0.6632,
       "false_positive_rate": 0.1856,
       "recall_ci95": [
-        0.8512,
-        0.9627
+        0.4701,
+        0.5581
       ],
       "fpr_ci95": [
         0.1207,
@@ -246,16 +390,52 @@
       ]
     },
     "evasion": {
-      "tp": 7,
+      "tp": 23,
       "fp": 0,
-      "fn": 20,
+      "fn": 33,
       "tn": 0,
       "precision": 1.0,
-      "recall": 0.2593,
-      "f1": 0.4118,
+      "recall": 0.4107,
+      "f1": 0.5823,
       "recall_ci95": [
-        0.1317,
-        0.4468
+        0.2917,
+        0.5412
+      ]
+    },
+    "author": {
+      "tp": 96,
+      "fp": 18,
+      "fn": 26,
+      "tn": 79,
+      "precision": 0.8421,
+      "recall": 0.7869,
+      "f1": 0.8136,
+      "false_positive_rate": 0.1856,
+      "recall_ci95": [
+        0.706,
+        0.8502
+      ],
+      "fpr_ci95": [
+        0.1207,
+        0.2744
+      ]
+    },
+    "public": {
+      "tp": 180,
+      "fp": 18,
+      "fn": 246,
+      "tn": 79,
+      "precision": 0.9091,
+      "recall": 0.4225,
+      "f1": 0.5769,
+      "false_positive_rate": 0.1856,
+      "recall_ci95": [
+        0.3765,
+        0.4699
+      ],
+      "fpr_ci95": [
+        0.1207,
+        0.2744
       ]
     }
   },
@@ -264,13 +444,13 @@
       "train",
       "val"
     ],
-    "git_sha": "557c76b",
+    "git_sha": "d872dca",
     "python": "3.12.10",
     "split_sha256": {
-      "train": "04bc26e2ca71a0c9b7c9e2ef7f741f0836396c7e9ccd23342f632aa8389b0490",
-      "val": "d53bb60d9d36bc74923c01e62d1e30f6e0c124a629d639aaf26f419ee240b3ca",
-      "test": "a35e4fb188bd6b1485572be932670646d372b84030fc078345b2aca5631807ab"
+      "train": "665cc6f3560ca4d27f6ceb3fe18af4d1ff0e317d3a95a1a466f055bcbbf1dc5c",
+      "val": "bd66fd8d41ce02991436c43704a1830ad373c3830849ac9fd1355e22f4c19750",
+      "test": "0b8e245cf1f12956765f5acc638db646a8891b10a49040f5b2cc933c0f28d72f"
     },
-    "note": "Rules evaluated directly (stateless payload rules, no database). Corpus is author-written; see DATA_SOURCES.md."
+    "note": "Rules evaluated directly (stateless payload rules, no database). Malicious samples: author-written plus public (SecLists, PayloadsAllTheThings, OWASP CRS, source-asserted labels). ALL benign samples are author-written. See DATA_SOURCES.md."
   }
 }
