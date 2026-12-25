@@ -1,0 +1,105 @@
+import ipaddress
+import json
+
+import pytest
+
+from lab import labels as lbl
+from lab import runner
+from lab.actors import all_scenario_ids, load_scenario
+from lab.clock import PROFILES, SimClock, parse_duration
+from lab.generate import build_stream
+
+DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
+ALL = all_scenario_ids()
+
+
+def _bytes(events):
+    return json.dumps([lbl._ser(e) for e in events], sort_keys=True)
+
+
+def test_scenarios_present_and_valid():
+    assert {"C1", "C2", "C3", "C4", "C5", "C6", "S1", "S2", "S3", "S4", "S5"} <= set(ALL)
+    for sid in ALL:
+        scn = load_scenario(sid)
+        assert scn["steps"], sid
+
+
+def test_duration_parsing():
+    assert parse_duration("30s") == 30 and parse_duration("5m") == 300 and parse_duration("2h") == 7200
+    assert parse_duration("1d") == 86400 and parse_duration(12) == 12.0
+    with pytest.raises(ValueError):
+        parse_duration("soon")
+
+
+def test_unknown_speed_rejected():
+    with pytest.raises(ValueError):
+        SimClock(profile="warp")
+
+
+@pytest.mark.parametrize("speed", sorted(PROFILES))
+def test_replay_order_is_strictly_by_timestamp(speed):
+    events, _ = build_stream(ALL, speed=speed, seed=3, noise_ratio=2)
+    ts = [e["timestamp"] for e in events]
+    assert ts == sorted(ts)
+    runner.assert_ordered(events)  # must not raise
+    assert [e["lab_id"] for e in events] == [f"E{i:06d}" for i in range(1, len(events) + 1)]
+
+
+def test_same_seed_gives_identical_output():
+    a, la = build_stream(ALL, "normal", seed=11, noise_ratio=3)
+    b, lb_ = build_stream(ALL, "normal", seed=11, noise_ratio=3)
+    assert _bytes(a) == _bytes(b) and la == lb_
+
+
+def test_different_seed_differs():
+    a, _ = build_stream(["C1", "C3"], "fast", seed=1)
+    b, _ = build_stream(["C1", "C3"], "fast", seed=2)
+    assert _bytes(a) != _bytes(b)
+
+
+def test_every_event_has_a_label_and_labels_never_leak_into_events():
+    events, labels = build_stream(ALL, "fast", seed=5, noise_ratio=2)
+    assert set(labels) == {e["lab_id"] for e in events}
+    for e in events:
+        assert set(e["metadata"]).isdisjoint({"campaign_id", "step_id", "tactic", "technique", "attack", "label"})
+    attack = [v for v in labels.values() if v["attack"]]
+    assert attack and all({"campaign_id", "step_id", "tactic", "technique"} <= set(v) for v in attack)
+
+
+def test_attacker_and_benign_ips_use_documentation_ranges_only():
+    events, _ = build_stream(ALL, "fast", seed=5, noise_ratio=2)
+    for e in events:
+        ip = ipaddress.ip_address(e["source_ip"])
+        assert any(ip in n for n in DOC_NETS), e["source_ip"]
+
+
+def test_speed_profiles_stretch_the_campaign():
+    spans = {}
+    for sp in PROFILES:
+        ev, lb = build_stream(["C1"], sp, seed=7, noise_ratio=0)
+        ts = [e["timestamp"] for e in ev]
+        spans[sp] = (max(ts) - min(ts)).total_seconds()
+    assert spans["fast"] < spans["normal"] < spans["low-and-slow"]
+    assert spans["fast"] < 3600 and spans["low-and-slow"] > 86400
+
+
+def test_noise_ratio_controls_benign_volume():
+    ev, lb = build_stream(["C2"], "fast", seed=4, noise_ratio=10)
+    n_attack = sum(v["attack"] for v in lb.values())
+    n_benign = len(ev) - n_attack
+    assert abs(n_benign - 10 * n_attack) <= 2
+
+
+def test_write_and_read_roundtrip_with_manifest(tmp_path):
+    ev, lb = build_stream(["S2"], "fast", seed=1, noise_ratio=1)
+    man = lbl.write_run(tmp_path / "r", ev, lb, {"seed": 1})
+    ev2, lb2 = lbl.read_run(tmp_path / "r")
+    assert _bytes(ev) == _bytes(ev2) and lb == lb2
+    assert man["n_events"] == len(ev) and len(man["events_sha256"]) == 64
+
+
+def test_offline_replay_detects_sqli_regression_scenario():
+    ev, lb = build_stream(["S2"], "fast", seed=1, noise_ratio=0)
+    dets, _ = runner.replay_offline(ev)
+    assert {d["rule_name"] for d in dets} == {"SQL_INJECTION_INDICATOR"}
+    assert len(dets) == 3

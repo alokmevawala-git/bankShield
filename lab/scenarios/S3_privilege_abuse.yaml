@@ -1,0 +1,14 @@
+id: S3
+name: S3 Privileged access abuse (regression)
+description: Existing scenario C.
+actor: {ip_count: 1, ip_net: 192.0.2.240/28}
+insider: {username: analyst}
+steps:
+  - id: privilege_abuse
+    tactic: privilege-escalation
+    technique: T1548
+    at: 0s
+    count: 1
+    source_ip: attacker
+    username: insider
+    event: {source: api, event_type: unauthorized_access_attempt, severity: high, resource: /api/v1/audit}

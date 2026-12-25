@@ -1,0 +1,28 @@
+{
+  "args": {
+    "campaigns": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "instances": 1,
+    "noise_ratio": 5.0,
+    "seed": 1,
+    "speed": "normal"
+  },
+  "events_sha256": "57e50c34332946f9e2997c4594eddc893612bf53732ca37fc14c94f15cf1f119",
+  "git_sha": "557c76b",
+  "n_attack_events": 198,
+  "n_benign_events": 990,
+  "n_events": 1188,
+  "note": "Event-level lab: generates labeled events only. It is not an attack on a live bank application.",
+  "python": "3.12.10"
+}

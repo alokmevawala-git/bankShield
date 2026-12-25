@@ -1,0 +1,34 @@
+id: C5
+name: Impossible-travel takeover
+description: Same user logs in from two distant places minutes apart, then moves money.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+victim: {kind: roster}
+steps:
+  - id: home_login
+    tactic: initial-access
+    technique: T1078
+    at: 0s
+    count: 1
+    source_ip: victim_home
+    username: victim
+    event: {source: web, event_type: login_success, severity: info, resource: /api/v1/auth/login,
+            metadata: {geo: {country: IN, city: Pune, lat: 18.52, lon: 73.86}}}
+  - id: remote_login
+    tactic: initial-access
+    technique: T1078
+    at: 20m
+    count: 1
+    source_ip: attacker
+    username: victim
+    event: {source: web, event_type: login_success, severity: info, resource: /api/v1/auth/login,
+            metadata: {geo: {country: RO, city: Bucharest, lat: 44.43, lon: 26.10}}}
+  - id: transfer
+    tactic: impact
+    technique: T1657
+    at: 25m
+    count: 2
+    every: {value: 3m, jitter: 0.2}
+    source_ip: attacker
+    username: victim
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [4000, 8000]}, source_account: "{victim_account}", destination_account: "ACC-MULE-7100"}}

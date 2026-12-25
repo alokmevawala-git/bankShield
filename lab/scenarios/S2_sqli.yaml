@@ -1,0 +1,14 @@
+id: S2
+name: S2 SQL injection (regression)
+description: Existing scenario B.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+steps:
+  - id: sqli
+    tactic: initial-access
+    technique: T1190
+    at: 0s
+    count: 3
+    every: {value: 5s, jitter: 0.2}
+    source_ip: attacker
+    event: {source: web, event_type: web_request, severity: high, resource: /api/v1/search, payload_field: param,
+            payloads: ["' UNION SELECT username,password FROM users--", "' OR '1'='1", "1; DROP TABLE users--"]}

@@ -1,0 +1,50 @@
+id: C1
+name: Account takeover and fraud
+description: Recon, credential stuffing against one victim, successful login, admin probing, large transfer.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+victim: {kind: roster}
+steps:
+  - id: recon
+    tactic: reconnaissance
+    technique: T1595
+    at: 0s
+    count: 4
+    every: {value: 6s, jitter: 0.3}
+    source_ip: attacker
+    event: {source: web, event_type: web_request, severity: low, resource: "/api/v1/{probe}",
+            probes: [.env, admin.php, actuator, swagger], metadata: {user_agent: "gobuster/3.5"}}
+  - id: credential_stuffing
+    tactic: credential-access
+    technique: T1110.004
+    at: 1m
+    count: 12
+    every: {value: 4s, jitter: 0.3}
+    source_ip: attacker
+    username: victim
+    event: {source: web, event_type: login_failed, severity: medium, resource: /api/v1/auth/login}
+  - id: successful_login
+    tactic: initial-access
+    technique: T1078
+    at: 2m
+    count: 1
+    source_ip: attacker
+    username: victim
+    event: {source: web, event_type: login_success, severity: info, resource: /api/v1/auth/login}
+  - id: privilege_abuse
+    tactic: privilege-escalation
+    technique: T1548
+    at: 3m
+    count: 2
+    every: {value: 10s, jitter: 0.2}
+    source_ip: attacker
+    username: victim
+    event: {source: api, event_type: unauthorized_access_attempt, severity: high, resource: /api/v1/admin/users}
+  - id: large_transfer
+    tactic: impact
+    technique: T1657
+    at: 5m
+    count: 1
+    source_ip: attacker
+    username: victim
+    event: {source: api, event_type: funds_transferred, severity: medium, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [18000, 40000]}, source_account: "{victim_account}", destination_account: "ACC-MULE-9001"}}

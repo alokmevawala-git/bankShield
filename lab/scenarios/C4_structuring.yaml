@@ -1,0 +1,16 @@
+id: C4
+name: Structuring (smurfing)
+description: Many transfers just under the 10,000 limit from several accounts into one mule account.
+actor: {ip_count: 3, ip_net: 198.51.100.0/24}
+targets: {count: 6}
+steps:
+  - id: structured_transfers
+    tactic: impact
+    technique: T1657
+    at: 0s
+    count: 24
+    every: {value: 90s, jitter: 0.3}
+    source_ip: pool
+    username: target
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [9000, 9900]}, source_account: "{user_account}", destination_account: "ACC-MULE-4400"}}

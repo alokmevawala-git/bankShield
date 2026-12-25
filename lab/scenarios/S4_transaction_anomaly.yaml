@@ -1,0 +1,16 @@
+id: S4
+name: S4 Transaction anomaly (regression)
+description: Existing scenario D, a burst of high-value transfers.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+victim: {kind: roster}
+steps:
+  - id: txn_burst
+    tactic: impact
+    technique: T1657
+    at: 0s
+    count: 6
+    every: {value: 5s, jitter: 0.2}
+    source_ip: attacker
+    username: victim
+    event: {source: api, event_type: funds_transferred, severity: medium, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [12000, 30000]}, source_account: "{victim_account}", destination_account: "ACC-MULE-9001"}}

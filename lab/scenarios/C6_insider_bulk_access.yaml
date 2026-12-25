@@ -1,0 +1,33 @@
+id: C6
+name: Insider bulk access
+description: A privileged account pulls many customer records off-hours.
+actor: {ip_count: 1, ip_net: 192.0.2.240/28}
+insider: {username: analyst}
+steps:
+  - id: off_hours_login
+    tactic: initial-access
+    technique: T1078
+    at: 0s
+    count: 1
+    source_ip: attacker
+    username: insider
+    event: {source: web, event_type: login_success, severity: info, resource: /api/v1/auth/login}
+  - id: bulk_access
+    tactic: collection
+    technique: T1530
+    at: 2m
+    count: 30
+    every: {value: 15s, jitter: 0.3}
+    source_ip: attacker
+    username: insider
+    event: {source: api, event_type: data_access, severity: low, resource: "/api/v1/audit/customers/{i}",
+            metadata: {records: {uniform: [200, 900]}}}
+  - id: export
+    tactic: exfiltration
+    technique: T1567
+    at: 12m
+    count: 1
+    source_ip: attacker
+    username: insider
+    event: {source: api, event_type: data_export, severity: medium, resource: /api/v1/audit/export,
+            metadata: {records: 12000, format: csv}}

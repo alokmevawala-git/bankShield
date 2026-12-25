@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-cd /home/alok/Project/backend
+source "$(dirname "$0")/_common.sh"
+cd "$ROOT/backend"
 
 if [ ! -d ".venv" ]; then
     echo "[*] Creating Python virtual environment in backend/.venv..."

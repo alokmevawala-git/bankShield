@@ -1,0 +1,14 @@
+id: S5
+name: S5 Command injection and quarantine (regression)
+description: Existing scenario E.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+steps:
+  - id: rce
+    tactic: execution
+    technique: T1059
+    at: 0s
+    count: 2
+    every: {value: 5s, jitter: 0.2}
+    source_ip: attacker
+    event: {source: web, event_type: web_request, severity: critical, resource: /api/v1/export, payload_field: param,
+            payloads: ["; cat /etc/passwd", "$(whoami)"]}

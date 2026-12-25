@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-cd /home/alok/Project
+source "$(dirname "$0")/_common.sh"
+cd "$ROOT"
 
 if [ ! -d "frontend" ]; then
     echo "[*] Scaffolding React + Vite in frontend/..."

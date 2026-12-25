@@ -1,0 +1,15 @@
+id: S1
+name: S1 Brute force (regression)
+description: Existing scenario A as a single-step campaign.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+victim: {kind: roster}
+steps:
+  - id: brute_force
+    tactic: credential-access
+    technique: T1110
+    at: 0s
+    count: 8
+    every: {value: 5s, jitter: 0.2}
+    source_ip: attacker
+    username: victim
+    event: {source: web, event_type: login_failed, severity: medium, resource: /api/v1/auth/login}
