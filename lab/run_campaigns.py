@@ -27,6 +27,7 @@ def main(argv=None):
     ap.add_argument("--replay", choices=["none", "offline", "live"], default="none")
     ap.add_argument("--api", default="http://127.0.0.1:8000/api/v1")
     ap.add_argument("--token", default=None)
+    ap.add_argument("--no-reset", action="store_true", help="live only: keep existing rows (default is to reset event tables first)")
     ap.add_argument("--run-id", default=None)
     a = ap.parse_args(argv)
 
@@ -38,18 +39,21 @@ def main(argv=None):
     manifest = lbl.write_run(out_dir, events, labels, args)
     print(f"[lab] {manifest['n_events']} events ({manifest['n_attack_events']} attack, {manifest['n_benign_events']} benign) -> {out_dir}")
 
-    if a.replay == "offline":
-        dets, incidents = runner.replay_offline(events)
+    if a.replay in ("offline", "live"):
+        if a.replay == "offline":
+            dets, incidents = runner.replay_offline(events)
+        else:
+            if not a.no_reset:
+                runner.reset_live_db()
+                print("[lab] live database reset (event-derived tables only; users and seed data kept)")
+            dets, incidents = runner.replay_live(events, a.api, a.token)
         (out_dir / "detections.json").write_text(json.dumps({"detections": dets, "incidents": incidents}, indent=1) + "\n")
         c = cov.coverage(events, labels, dets)
         (out_dir / "coverage.json").write_text(json.dumps(c, indent=1) + "\n")
         md = cov.to_markdown(c, a.speed)
         (out_dir / "coverage.md").write_text(md, encoding="utf-8")
-        print(f"[lab] offline replay: {len(dets)} detections, {incidents} incidents\n")
+        print(f"[lab] {a.replay} replay: {len(dets)} detections, {incidents} incidents\n")
         print(md)
-    elif a.replay == "live":
-        counts = runner.replay_live(events, a.api, a.token)
-        print(f"[lab] live replay done: {sum(counts.values())} detections triggered on {len(counts)} events")
 
 
 if __name__ == "__main__":

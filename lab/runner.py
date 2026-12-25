@@ -50,17 +50,59 @@ def replay_offline(events):
     return dets, incidents
 
 
+def _live_engine():
+    """Engine for the lab's own use, built from backend/.env (the backend reads .env relative to its CWD, the lab may not run there)."""
+    from dotenv import dotenv_values
+    from sqlalchemy import create_engine
+    cfg = dotenv_values(ROOT / "backend" / ".env")
+    host, db = cfg.get("POSTGRES_SERVER", "localhost"), cfg.get("POSTGRES_DB", "bankshield")
+    if host not in ("localhost", "127.0.0.1") or db != "bankshield":
+        raise RuntimeError(f"Refusing live reset: only the local 'bankshield' database is allowed (got {db}@{host}).")
+    url = (f"postgresql+psycopg2://{cfg['POSTGRES_USER']}:{cfg['POSTGRES_PASSWORD']}"
+           f"@{host}:{cfg.get('POSTGRES_PORT', '5432')}/{db}")
+    return create_engine(url)
+
+
+# Event-derived tables only. Users, accounts, controls (the seed data) are kept.
+RESET_TABLES = ["risk_scores", "incident_notes", "incidents", "detections", "blocked_ips", "security_events"]
+
+
+def reset_live_db():
+    """Empty the event-derived tables of the local bankshield database and restart their ids."""
+    from sqlalchemy import text
+    eng = _live_engine()
+    with eng.begin() as c:
+        c.execute(text("TRUNCATE " + ", ".join(RESET_TABLES) + " RESTART IDENTITY CASCADE"))
+    eng.dispose()
+
+
 def replay_live(events, base_url="http://127.0.0.1:8000/api/v1", token=None):
-    """POST each event in order. Requires a running backend. Returns detections_triggered counts per lab_id."""
+    """POST each event in order to a running backend, then read the result back from PostgreSQL.
+    Returns (detections, incidents), the same shape as replay_offline. Call reset_live_db() first for a clean run."""
     import httpx
+    from sqlalchemy import text
     assert_ordered(events)
     headers = {"Authorization": f"Bearer {token}"} if token else {}
-    counts = {}
+    by_event_id = {}
     with httpx.Client(timeout=10.0, headers=headers) as c:
         for e in events:
             body = {k: e[k] for k in ("source", "event_type", "username", "source_ip", "resource", "severity", "metadata")}
             body["timestamp"] = e["timestamp"].isoformat()
             r = c.post(f"{base_url}/events", json=body)
             r.raise_for_status()
-            counts[e["lab_id"]] = r.json().get("detections_triggered", 0)
-    return counts
+            by_event_id[r.json()["event_id"]] = e
+    eng = _live_engine()
+    with eng.connect() as c:
+        rows = c.execute(text(
+            "SELECT d.event_id, d.rule_name, d.severity, r.composite_score "
+            "FROM detections d LEFT JOIN risk_scores r ON r.detection_id = d.id ORDER BY d.id")).all()
+        incidents = c.execute(text("SELECT count(*) FROM incidents")).scalar()
+    eng.dispose()
+    dets = []
+    for event_id, rule, sev, risk in rows:
+        e = by_event_id.get(event_id)
+        if e is None:
+            continue
+        dets.append({"lab_id": e["lab_id"], "timestamp": e["timestamp"].isoformat(), "rule_name": rule,
+                     "severity": sev, "risk": float(risk) if risk is not None else None})
+    return dets, incidents

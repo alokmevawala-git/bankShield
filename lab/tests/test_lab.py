@@ -103,3 +103,23 @@ def test_offline_replay_detects_sqli_regression_scenario():
     dets, _ = runner.replay_offline(ev)
     assert {d["rule_name"] for d in dets} == {"SQL_INJECTION_INDICATOR"}
     assert len(dets) == 3
+
+
+# ---- live replay safety (2.6 / 2.8) ----
+def test_live_reset_refuses_non_local_database(monkeypatch):
+    import pytest
+    from lab import runner
+    import dotenv
+    base = {"POSTGRES_USER": "u", "POSTGRES_PASSWORD": "p", "POSTGRES_PORT": "5432"}
+    monkeypatch.setattr(dotenv, "dotenv_values", lambda *_: {**base, "POSTGRES_SERVER": "db.example.com", "POSTGRES_DB": "bankshield"})
+    with pytest.raises(RuntimeError, match="Refusing live reset"):
+        runner._live_engine()
+    monkeypatch.setattr(dotenv, "dotenv_values", lambda *_: {**base, "POSTGRES_SERVER": "localhost", "POSTGRES_DB": "production"})
+    with pytest.raises(RuntimeError, match="Refusing live reset"):
+        runner._live_engine()
+
+
+def test_live_reset_keeps_seed_tables():
+    from lab import runner
+    for keep in ("users", "accounts", "controls", "audit_logs"):
+        assert keep not in runner.RESET_TABLES
