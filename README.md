@@ -3,7 +3,7 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The Windows setup scripts and the vulnerable demo bank described below are **planned (phases P0 and P2b), not built yet**. Test counts in this file are unverified until P0 finishes.
+> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The Windows setup scripts and the vulnerable demo bank described below are **planned (phases P0 and P2b), not built yet**. Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
@@ -54,6 +54,8 @@ The planned demo bank is **intentionally vulnerable**. Run live attacks only ins
 | **SOC Manager** | `manager` | `ManagerPass123!` | Approve ticket containment & resolution (`RESOLVED` $\rightarrow$ `CLOSED`), manage GRC controls |
 | **Administrator** | `admin` | `AdminPass123!` | Full unrestricted administrative access and system configuration |
 | **Customer** | `demo_user` | `UserPass123!` | Standard retail banking user (demonstrates RBAC restrictions) |
+
+> **Demo credentials only.** These accounts exist so the lab and simulations can log in. They are created by `backend/seed.py` on a local, throwaway database. Never reuse them, never deploy them, and never expose the platform to a network with them in place. Change every password and the `SECRET_KEY` in `backend/.env` for anything beyond a local demo.
 
 ---
 

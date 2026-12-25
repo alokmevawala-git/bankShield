@@ -14,7 +14,7 @@ function Need($cmd, $wingetId) {
 
 $ok = $true
 $ok = (Need "py" "Python.Python.3.12") -and $ok
-$ok = (Need "psql" "PostgreSQL.PostgreSQL.16") -and $ok
+# PostgreSQL binaries are located by pg-local.ps1 (PATH or Program Files); it stops with an install hint if missing.
 $ok = (Need "node" "OpenJS.NodeJS.LTS") -and $ok
 if (-not $ok) { throw "Install the missing tools above, open a new PowerShell, and run this script again." }
 
@@ -33,20 +33,13 @@ if (-not (Test-Path "backend\.env")) {
     Write-Host "[*] Created backend\.env from .env.example (demo values)."
 }
 
-# PostgreSQL role and database. Needs the postgres superuser password you chose at install.
-$pgPass = $env:PGPASSWORD
-if (-not $pgPass) {
-    $sec = Read-Host "PostgreSQL 'postgres' superuser password" -AsSecureString
-    $pgPass = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
-}
-$env:PGPASSWORD = $pgPass
-$dbUser = "bankshield_user"; $dbName = "bankshield"
-$dbPass = (Select-String -Path backend\.env -Pattern '^POSTGRES_PASSWORD="?([^"]*)"?' | ForEach-Object { $_.Matches[0].Groups[1].Value })
-$exists = psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='$dbUser'"
-if (-not $exists) { psql -h 127.0.0.1 -U postgres -c "CREATE USER $dbUser WITH PASSWORD '$dbPass';" }
-$exists = psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$dbName'"
-if (-not $exists) { psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE $dbName OWNER $dbUser;" }
-Remove-Item Env:PGPASSWORD
+# PostgreSQL: private cluster in .pgdata on 127.0.0.1:5440 (no superuser password prompt, no admin rights)
+& (Join-Path $PSScriptRoot "pg-local.ps1") init
+
+# Tables and demo users (idempotent). Tests and simulations need them.
+Push-Location backend
+& .\.venv-win\Scripts\python.exe seed.py
+Pop-Location
 
 # Frontend
 Push-Location frontend

@@ -28,13 +28,13 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 ## Step checklists
 
 ### P0: Baseline and hygiene
-- [~] 0.1 Windows toolchain (`deploy/windows/setup.ps1` written, not yet run): Python 3.12, PostgreSQL 16, Node 22 via `winget`. Venv at `backend\.venv-win`, install dependencies, start PostgreSQL. (Waiting for install approval.)
-- [ ] 0.2 Run `pytest` and record pass/fail.
-- [ ] 0.3 Run `scripts/run_all_simulations.py` and record each scenario's result.
-- [ ] 0.4 Freeze dependency versions (`backend/requirements.lock`).
-- [~] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only). `.env` is ignored and untracked; `.venv-win/` added. Demo-credential wording still to do.
-- [x] 0.6 Task runner: `Makefile` (Linux and CI) and `tasks.ps1` (Windows) written, not yet run.
-- [~] 0.7 GitHub Actions drafted in `.github/workflows/ci.yml`, not yet run.
+- [x] 0.1 Windows toolchain: Python 3.12, Node, venv `backend\.venv-win`, and a private PostgreSQL cluster via `deploy/windows/pg-local.ps1` (port 5440). 2026-12-26. (`setup.ps1` as a whole not yet re-run end to end.)
+- [x] 0.2 `pytest`: 25/25 pass after fixing the missing `blocked_ips` table (I8). 2026-12-26.
+- [x] 0.3 Simulations run on a clean DB, 2026-12-26: A brute force 2 detections, B SQLi 3, C privilege abuse **0** (I7 confirmed), D transaction 1, E IPS block and unblock OK. Only E asserts; A to D print counts. `requests` was missing from requirements (fixed).
+- [x] 0.4 `backend/requirements.lock` written (50 pins from `.venv-win`). 2026-12-26.
+- [x] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only). `.env` is ignored and untracked; `.venv-win/` added. Demo-credential wording added to README and `.env.example`. 2026-12-26.
+- [x] 0.6 Task runner: `tasks.ps1` verified 2026-12-26 (test, eval, lab, lint-frontend, build-frontend all exit 0; `start.ps1`, `stop.ps1`, `setup.ps1` also run end to end). `Makefile` still untested (Linux).
+- [~] 0.7 GitHub Actions in `.github/workflows/ci.yml`: re-checked 2026-12-26 and added the missing `python seed.py` step (an empty CI database would have failed). Never run; needs a GitHub remote (Q8).
 - [ ] 0.8 Tag `baseline-v0` (only after the user approves a commit).
 
 ### P1: Evaluation foundation

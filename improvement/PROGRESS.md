@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 0 of 11 phases done. In progress: P0 (blocked on PostgreSQL), P1 (mostly), P2 (mostly). P2b not started.
+**Overall progress:** 0 of 11 phases done. P0 nearly done (0.7 and 0.8 left), P1 mostly (public corpus pending), P2 mostly. P2b not started.
 
 ---
 
@@ -30,9 +30,9 @@
 |---|---|
 | Current phase | **P0 Baseline and hygiene** (blocked); P1 and P2 advanced in parallel without a database |
 | Current step | 0.1 Windows toolchain: Python, Node, venv and packages done; PostgreSQL installed but unusable |
-| Status | Blocked on PostgreSQL (I5). P1 steps 1.1 to 1.8 and P2 steps 2.1 to 2.11 largely done |
+| Status | PostgreSQL fixed (I5). P0 0.1 to 0.5 done; P1 and P2 largely done |
 | Next action | Resolve PostgreSQL, run `setup.ps1`, then `.\tasks.ps1 test` and `.\tasks.ps1 sim` to record the real baseline |
-| Blocked? | Yes: needs a working PostgreSQL and its password (user action) |
+| Blocked? | No. Remaining P0 steps need a GitHub remote (0.7) and commit approval (0.8) |
 
 ---
 
@@ -42,7 +42,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 | Phase | Priority | Status | Started | Finished | Notes |
 |---|---|---|---|---|---|
-| P0 Baseline and hygiene | M | In progress | 2026-12-26 | | Windows-native toolchain; blocked on winget approval |
+| P0 Baseline and hygiene | M | In progress | 2026-12-26 | | 0.1 to 0.6 done and re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Left: 0.7 CI run (needs GitHub remote), 0.8 tag `baseline-v0` (needs commit approval) |
 | P1 Evaluation foundation | M | In progress | 2026-12-26 | | Corpus, split, runner, baseline done (270 author-written samples). Public corpus and test freeze pending. |
 | P2 Event-level red-team lab | M | In progress | 2026-12-26 | | Generator, clock, benign model, offline replay, coverage done. Live replay and DB reset untested (need PostgreSQL). Single seed so far. |
 | P2b Demo bank and live red team (VM) | M for live tests | Not started | | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
@@ -84,9 +84,12 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I1 | 2026-12-26 | P0 | Windows shell has only the Microsoft Store `python` stub, and no `psql` or `node` | Cannot run tests or the app on Windows yet | Open | Install via winget (see I3) |
 | I2 | 2026-12-26 | P0 | `backend/.venv` is a Linux venv created in WSL (`/home/alok/Project`) | Unusable on Windows | Workaround | New venv at `backend\.venv-win` (git-ignored) |
 | I3 | 2026-12-26 | P0 | `winget install Python.Python.3.12` was blocked by auto mode | 0.1 blocked | Open | Needs user approval, or the user installs it |
-| I5 | 2026-12-26 | P0 | Windows blocks PostgreSQL install and uninstall (Application Control policy); `setup.ps1` blocked by PowerShell execution policy | Postgres unusable (password unknown), tests and simulations cannot run | Open | User to remove and reinstall PostgreSQL; run `Set-ExecutionPolicy -Scope Process Bypass` for scripts |
+| I5 | 2026-12-26 | P0 | Silent winget install of PostgreSQL set an unknown superuser password (server on port 5433, listening on 0.0.0.0); Windows blocks uninstall; PowerShell execution policy blocks scripts | Could not use the system server | Resolved | `deploy/windows/pg-local.ps1` creates a private cluster in `.pgdata` on 127.0.0.1:5440 with a generated password (git-ignored); `backend/.env` uses port 5440. Run scripts with `powershell -ExecutionPolicy Bypass -File`. The old system server is unused; stop its service to close the 0.0.0.0 exposure |
+| I8 | 2026-12-26 | P0 | `seed.py` and `app/models/__init__.py` never registered `BlockedIP`, so a fresh DB lacked `blocked_ips` (3 IPS/privilege tests failed) | README test claim only true on an older DB | Resolved | Exported `BlockedIP`, imported in `seed.py`; 25/25 pass |
 | I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Open | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
-| I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim unverified or wrong | Open | Confirm in P0 with the live backend, then fix the rule or the scenario |
+| I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim wrong | Open (confirmed 2026-12-26: 0 detections on a clean DB) | Fix the rule or the scenario in P3 |
+| I9 | 2026-12-26 | P0 | Simulation harness prints SUCCESS regardless; only scenario E asserts. Counts also accumulate across runs and pytest. `requests` was missing from requirements | A to D cannot fail | Partly fixed (`requests` added) | Add assertions and a clean-DB reset to the harness (P6) |
+| I10 | 2026-12-26 | P0 | P0 re-check found: `setup.ps1` required `psql` on PATH (not set by the installer) and never seeded the DB; CI never seeded the DB; `npm audit` reports 3 vulnerabilities (axios, follow-redirects, vite: 2 high, 1 critical) | Fresh clone and CI would fail; frontend deps vulnerable | Setup and CI fixed; npm Open | Update frontend deps in P6 and re-run `npm audit` |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Workaround (2026-12-26: scripts now use repo-relative paths and bind 127.0.0.1, via `scripts/_common.sh`; untested) | Replace with `deploy/` scripts bound to 127.0.0.1 (P2b) |
 
 Status values: Open, Workaround, Resolved.
@@ -136,8 +139,8 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | | 25 / 25 |
-| Simulation scenarios passing | ? / 5 | | 5 / 5 |
+| pytest passed / total | ? / 25 | 25 / 25 (2026-12-26, after I8 fix) | 25 / 25 |
+| Simulation scenarios passing | ? / 5 | 4 / 5 produce a detection; C gives 0 (2026-12-26, clean DB) | 5 / 5 |
 | SQLi recall / FPR (train+val, plain; test not yet run) | 0.750 / 0.155 | | |
 | Command injection recall / FPR (train+val, plain) | 1.000 / 0.031 | | |
 | Path traversal recall / FPR (train+val, plain) | 1.000 / 0.000 | | |
@@ -172,6 +175,7 @@ Status values: Open, Workaround, Resolved.
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
 | 2026-12-26 | Planning | Review, research, plan v2 with event-level lab | |
+| 2026-12-26 | P0 0.1 to 0.5 | Private PostgreSQL cluster (`pg-local.ps1`), fixed missing `blocked_ips` table (25/25 tests), ran simulations on a clean DB, froze dependencies, added demo-credential wording. | |
 | 2026-12-26 | P0 (blocked), P1, P2 | Windows toolchain installed (Python 3.12, Node, PostgreSQL 16 with unknown password), P1 corpus and baseline, P2 lab with offline replay and coverage at three speeds, docs and scripts moved to Windows-first. 20 lab and eval tests pass. Nothing committed. | |
 | 2026-12-26 | P1 (mostly) | Built eval corpus, split, runner, tests; measured baseline on train+val | |
 | 2026-12-26 | P0 (partial), scope change | Drafted Makefile, CI, `.gitignore`; found Windows has no Python, Postgres or Node; moved to Windows-native; added the demo bank and P2b; revised this tracker. Nothing run yet. | |

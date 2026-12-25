@@ -4,13 +4,13 @@ from app.core.security import get_password_hash
 from app.models import (
     User, Account, Transaction, SecurityEvent,
     Detection, RiskScore, Incident, IncidentNote,
-    AuditLog, SecurityControl, Vulnerability
+    AuditLog, SecurityControl, Vulnerability, BlockedIP
 )
 
 def init_db():
     print("[*] Creating all database tables in PostgreSQL...")
     Base.metadata.create_all(bind=engine)
-    print("[+] All 10 tables registered and created successfully.")
+    print("[+] All 11 tables registered and created successfully.")
 
     db = SessionLocal()
     try:

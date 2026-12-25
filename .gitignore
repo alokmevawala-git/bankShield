@@ -74,3 +74,7 @@ run/
 
 # Generated lab runs (reproducible from seed; summaries are kept in lab/results/)
 lab/out/
+
+# Local PostgreSQL cluster (deploy/windows/pg-local.ps1)
+.pgdata/
+.pgdata.superuser.pw
