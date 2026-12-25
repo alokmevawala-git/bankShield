@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 08: React + Vite SOC Analyst Dashboard
 
 > **Milestone**: Construct the dark-mode SOC analyst dashboard using React, Vite, and Tailwind CSS in WSL Ubuntu, featuring all 9 core operational views, real-time polling, and interactive incident triage.  

@@ -33,7 +33,8 @@ When the user says anything like "set up for next session", "wrap up", "I'm done
 
 ## Facts to keep in mind
 - Do not trust README claims (for example "25 tests pass") until P0 has verified them.
-- No Docker. The project runs natively on Ubuntu 24.04 (WSL2 or VMware).
-- The lab only generates events. It is not a real attack on a bank app. Say so wherever results are reported.
-- Attack tooling targets the local stack only, and uses documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+- No Docker. Development runs natively on the Windows 11 host with PowerShell (WSL is optional, not required). Keep new code OS-neutral (`pathlib`, no shell-specific calls). The GitHub repo ships setup scripts (`deploy/linux` for Ubuntu 24.04, `deploy/windows`) so one clone and one script set up a VM.
+- The event-level lab (P2) only generates events. It is not a real attack on a bank app. Say so wherever its results are reported.
+- P2b adds a deliberately vulnerable **demo bank** (`demobank/`, own FastAPI app and database) as a live attack target. Live attacks run only inside an isolated VM (host-only network, snapshots, no shared folders) and only against the demo bank. Never attack anything else.
+- Lab tooling uses documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). The old `backend/.venv` is a Linux venv from WSL; on Windows use `backend\.venv-win`.
 - Items marked **[verify]** in `RESEARCH_AND_ADDONS.md` have not been confirmed from a primary source.

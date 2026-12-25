@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # BankShield — Phase-by-Phase Implementation Plan (WSL Ubuntu Edition)
 
 > **Cybersecurity Monitoring, Detection, Risk & Incident Response Platform**  
@@ -63,17 +65,17 @@ The project is structured into **10 progressive, tightly coupled implementation 
 
 | Phase | Plan Document | Primary Focus | Key Deliverables |
 | :---: | :--- | :--- | :--- |
-| **01** | [`01-wsl-environment-and-toolchain.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\01-wsl-environment-and-toolchain.md) | **WSL Foundation & Environment** | WSL systemd, apt packages, PostgreSQL database setup, Python virtual environment, Node.js toolchain. |
-| **02** | [`02-database-and-backend-foundation.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\02-database-and-backend-foundation.md) | **Database Schema & FastAPI Scaffold** | 10 core tables in SQLAlchemy, Alembic/schema init, seed data, FastAPI base router, `/health` endpoint. |
-| **03** | [`03-authentication-and-rbac.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\03-authentication-and-rbac.md) | **JWT Authentication & RBAC** | bcrypt password hashing, JWT bearer tokens, role dependencies (`analyst`, `manager`, `administrator`), audit integration. |
-| **04** | [`04-telemetry-and-event-ingestion.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\04-telemetry-and-event-ingestion.md) | **Telemetry Ingestion Pipeline** | Normalized JSON schema, `POST /api/v1/events` endpoint, event filtering & persistence, real-time logging. |
-| **05** | [`05-detection-engine-and-rules.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\05-detection-engine-and-rules.md) | **Deterministic Detection Engine** | 4 core heuristics: Brute Force ($k \ge 5$ in 2m), SQL Injection markers, Privilege Abuse, Transaction Anomalies. |
-| **06** | [`06-risk-scoring-and-incident-management.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\06-risk-scoring-and-incident-management.md) | **Explainable Risk & Incident State Machine** | Multi-factor risk formula (0–100), automated incident escalation ($\ge 60$), 6-state lifecycle, analyst notes. |
-| **07** | [`07-audit-logging-and-grc-mapping.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\07-audit-logging-and-grc-mapping.md) | **Immutable Audit & GRC Compliance** | Audit logging interceptors, zero-credential enforcement, NIST CSF & PCI-DSS control matrix. |
-| **08** | [`08-react-soc-dashboard.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\08-react-soc-dashboard.md) | **React SOC Analyst Dashboard** | Vite + React + Tailwind frontend, 9 SOC views, real-time event feeds, incident triage workflow, metrics. |
-| **09** | [`09-security-simulation-and-evidence.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\09-security-simulation-and-evidence.md) | **Controlled Attack Testing & Evidence** | Scenarios A–D simulation scripts, attack validation, automated evidence generation (`evidence/` outputs). |
-| **10** | [`10-qa-verification-and-deployment.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\10-qa-verification-and-deployment.md) | **Testing, Runbook & Portfolio Packaging** | Automated Pytest suite, full end-to-end QA checklist, startup scripts, resume & interview demonstration notes. |
-| **11** | [`11-ids-ips-active-defense-engine.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\11-ids-ips-active-defense-engine.md) | **Intrusion Detection & Prevention (IDS/IPS)** | ASGI firewall middleware, Path Traversal & Command Injection heuristics, auto-quarantine (Score $\ge 85$), React blocklist controls. |
+| **01** | [`01-wsl-environment-and-toolchain.md`](./01-wsl-environment-and-toolchain.md) | **WSL Foundation & Environment** | WSL systemd, apt packages, PostgreSQL database setup, Python virtual environment, Node.js toolchain. |
+| **02** | [`02-database-and-backend-foundation.md`](./02-database-and-backend-foundation.md) | **Database Schema & FastAPI Scaffold** | 10 core tables in SQLAlchemy, Alembic/schema init, seed data, FastAPI base router, `/health` endpoint. |
+| **03** | [`03-authentication-and-rbac.md`](./03-authentication-and-rbac.md) | **JWT Authentication & RBAC** | bcrypt password hashing, JWT bearer tokens, role dependencies (`analyst`, `manager`, `administrator`), audit integration. |
+| **04** | [`04-telemetry-and-event-ingestion.md`](./04-telemetry-and-event-ingestion.md) | **Telemetry Ingestion Pipeline** | Normalized JSON schema, `POST /api/v1/events` endpoint, event filtering & persistence, real-time logging. |
+| **05** | [`05-detection-engine-and-rules.md`](./05-detection-engine-and-rules.md) | **Deterministic Detection Engine** | 4 core heuristics: Brute Force ($k \ge 5$ in 2m), SQL Injection markers, Privilege Abuse, Transaction Anomalies. |
+| **06** | [`06-risk-scoring-and-incident-management.md`](./06-risk-scoring-and-incident-management.md) | **Explainable Risk & Incident State Machine** | Multi-factor risk formula (0–100), automated incident escalation ($\ge 60$), 6-state lifecycle, analyst notes. |
+| **07** | [`07-audit-logging-and-grc-mapping.md`](./07-audit-logging-and-grc-mapping.md) | **Immutable Audit & GRC Compliance** | Audit logging interceptors, zero-credential enforcement, NIST CSF & PCI-DSS control matrix. |
+| **08** | [`08-react-soc-dashboard.md`](./08-react-soc-dashboard.md) | **React SOC Analyst Dashboard** | Vite + React + Tailwind frontend, 9 SOC views, real-time event feeds, incident triage workflow, metrics. |
+| **09** | [`09-security-simulation-and-evidence.md`](./09-security-simulation-and-evidence.md) | **Controlled Attack Testing & Evidence** | Scenarios A–D simulation scripts, attack validation, automated evidence generation (`evidence/` outputs). |
+| **10** | [`10-qa-verification-and-deployment.md`](./10-qa-verification-and-deployment.md) | **Testing, Runbook & Portfolio Packaging** | Automated Pytest suite, full end-to-end QA checklist, startup scripts, resume & interview demonstration notes. |
+| **11** | [`11-ids-ips-active-defense-engine.md`](./11-ids-ips-active-defense-engine.md) | **Intrusion Detection & Prevention (IDS/IPS)** | ASGI firewall middleware, Path Traversal & Command Injection heuristics, auto-quarantine (Score $\ge 85$), React blocklist controls. |
 
 ---
 

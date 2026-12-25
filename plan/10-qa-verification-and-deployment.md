@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 10: Testing, QA Checklist & Portfolio Packaging
 
 > **Milestone**: Build the automated Pytest suite, configure single-command startup scripts, perform full end-to-end verification, and prepare technical interview talking points.  

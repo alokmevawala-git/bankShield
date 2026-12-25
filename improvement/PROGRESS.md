@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 0 of 10 phases done
+**Overall progress:** 0 of 11 phases done. In progress: P0 (blocked on PostgreSQL), P1 (mostly), P2 (mostly). P2b not started.
 
 ---
 
@@ -15,12 +15,12 @@
 | Field | Value |
 |---|---|
 | Written on | 2026-12-26 |
-| Exact next step | P0 step 0.1: set up the environment (PostgreSQL, Python venv, Node) and run `pytest` |
-| Commands to run first | In WSL: `cd backend && .venv/bin/pytest tests/ -v`, then `python scripts/run_all_simulations.py` (see the README) |
-| Files changed last session | `improvement/*`, `CLAUDE.md` (no code changes yet) |
-| Half-finished work | None |
-| Needs from the user | Submission deadline (Q1), GeoIP choice (Q3), the temporal-correlation design document (Q5) |
-| Warnings | README claims (25 tests pass) are unverified. Do not tune on the frozen test split once it exists. The Windows shell here has no Python, so run project commands in WSL. |
+| Exact next step | Fix PostgreSQL first (issue I5), then run `.\deploy\windows\setup.ps1`, `.\tasks.ps1 test`, `.\tasks.ps1 sim` to finish P0 0.1 to 0.4 and confirm I7. If PostgreSQL stays blocked, continue without it: P2 extras (10 seeds with confidence intervals, held-out campaigns) then P3 (normalizer, evasion suite, new detectors for C3 to C6). |
+| Commands to run first | PowerShell, repo root. Tests that work now: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q` (20 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. After PostgreSQL is fixed: `Set-ExecutionPolicy -Scope Process Bypass`, `.\deploy\windows\setup.ps1`, `.\tasks.ps1 test`, `.\deploy\windows\start.ps1`, `.\tasks.ps1 sim`. |
+| Files changed last session | New: `eval/` (corpus, split, runner, tests, baseline), `lab/` (scenarios, clock, actors, generator, runner, coverage, tests, results), `tasks.ps1`, `deploy/windows/*.ps1`, `scripts/_common.sh`, `Makefile`, `.github/workflows/ci.yml`. Edited: `backend/requirements.txt` (+pyyaml), `.gitignore`, `scripts/*.sh`, `docs/02-*`, README, CLAUDE.md, `improvement/*`, banners on `plan/*.md`. All uncommitted. |
+| Half-finished work | P0: PostgreSQL 16 is installed and running but its `postgres` password is unknown and Windows blocks uninstalling it; `bankshield` role and database not created; `setup.ps1`, `start.ps1`, `.sh` scripts and `ci.yml` untested. P1: public corpus not added, test freeze not final. P2: live replay and live DB reset untested; one seed only. `deploy/linux/` not written (P2b). |
+| Needs from the user | Remove and reinstall PostgreSQL yourself (Settings, Apps; may need Smart App Control off) and tell me the new `postgres` password, or pick another route (hosted DB, reset via pg_hba). Approve downloading a public payload corpus. Decide: VM hypervisor (Q6), guest OS (Q7), GitHub remote (Q8), deadline (Q1), GeoIP (Q3), design doc (Q5). Say if I should commit. |
+| Warnings | README claims (25 tests, 5 scenarios) are still unverified. Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (use `--final` only then). Lab results are event-level only, from rules the author wrote. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Windows Application Control blocks some installers: do not try to bypass it. Live attacks only in the isolated VM against the demo bank. |
 
 ---
 
@@ -28,11 +28,11 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P0: Baseline and hygiene** |
-| Current step | 0.1 Set up the environment |
-| Status | Not started |
-| Next action | Start PostgreSQL, install dependencies, run `pytest` and record the real baseline |
-| Blocked? | No |
+| Current phase | **P0 Baseline and hygiene** (blocked); P1 and P2 advanced in parallel without a database |
+| Current step | 0.1 Windows toolchain: Python, Node, venv and packages done; PostgreSQL installed but unusable |
+| Status | Blocked on PostgreSQL (I5). P1 steps 1.1 to 1.8 and P2 steps 2.1 to 2.11 largely done |
+| Next action | Resolve PostgreSQL, run `setup.ps1`, then `.\tasks.ps1 test` and `.\tasks.ps1 sim` to record the real baseline |
+| Blocked? | Yes: needs a working PostgreSQL and its password (user action) |
 
 ---
 
@@ -42,9 +42,10 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 | Phase | Priority | Status | Started | Finished | Notes |
 |---|---|---|---|---|---|
-| P0 Baseline and hygiene | M | Not started | | | |
-| P1 Evaluation foundation | M | Not started | | | |
-| P2 Event-level red-team lab | M | Not started | | | |
+| P0 Baseline and hygiene | M | In progress | 2026-12-26 | | Windows-native toolchain; blocked on winget approval |
+| P1 Evaluation foundation | M | In progress | 2026-12-26 | | Corpus, split, runner, baseline done (270 author-written samples). Public corpus and test freeze pending. |
+| P2 Event-level red-team lab | M | In progress | 2026-12-26 | | Generator, clock, benign model, offline replay, coverage done. Live replay and DB reset untested (need PostgreSQL). Single seed so far. |
+| P2b Demo bank and live red team (VM) | M for live tests | Not started | | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
 | P3 Detections and hardening | M | Not started | | | |
 | P4 Correlation engine | M | Not started | | | |
 | P5 Risk-based alerting | M | Not started | | | |
@@ -67,6 +68,11 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: Project review, research, plan v1, then plan v2 (correlation, risk-based alerting, event-level lab).
 - [x] 2026-12-26: Code check: events accept client timestamps and rules use `event.timestamp`, so a simulated clock works.
 
+- [x] 2026-12-26: P1.1 to P1.8 done (1.2 and 1.9 partly): `eval/` with a 270-sample author-written corpus, hash-frozen 60/20/20 split, runner, metrics with Wilson CIs, 6 passing tests, and `eval/results/baseline.json` (train+val only). Baseline findings: the SQLi rule has a 15.5% false-positive rate on benign text (it fires on `#`, `--` and "select ... from"), and misses quote-based boolean forms (plain recall 0.75). Command injection has false positives on query strings such as `&id=42`. Evasion recall is only 0.26 overall; every command-injection and scanner evasion was missed.
+- [x] 2026-12-26: P2.1 to P2.11 mostly done (2.6 and 2.8 partial): `lab/` generator with 6 campaigns plus 5 regression scenarios, simulated clock, benign model, in-process offline replay on SQLite, coverage reports, 14 lab tests (20 lab+eval tests pass). Findings (seed 1, existing rules only): C3 spraying is only 12% caught when fast and 0% when slow; C4 structuring, C5 impossible travel and C6 insider bulk access are 0% at every speed; C1 falls from 75% to 35% when slowed; S1 brute force drops from 50% to 0%. Every detection becomes its own incident (89 detections, 89 incidents), which is the no-correlation baseline for RQ1. Scenario S3 (the original privilege-abuse simulation) yields no detection, because `/api/v1/audit` is not in `ADMIN_RESOURCES`, so the README's claim for scenario C looks wrong (to confirm with PostgreSQL in P0).
+- [~] 2026-12-26: P0.5, P0.6, P0.7 drafted, uncommitted and not run: hygiene checked (`backend/.env` is git-ignored and untracked, only `.env.example` is tracked), `Makefile`, `.github/workflows/ci.yml`, `.venv-win/` added to `.gitignore`.
+- [x] 2026-12-26: Read the 5 `scripts/sim_*.py`: they only send HTTP to 127.0.0.1:8000, with no `subprocess`, sockets or file deletion.
+
 *(Add one line per finished step: `P2.5 [date]: what was done, result file or commit.`)*
 
 ---
@@ -75,7 +81,13 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 | ID | Date | Phase | Issue | Impact | Status | Resolution |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| I1 | 2026-12-26 | P0 | Windows shell has only the Microsoft Store `python` stub, and no `psql` or `node` | Cannot run tests or the app on Windows yet | Open | Install via winget (see I3) |
+| I2 | 2026-12-26 | P0 | `backend/.venv` is a Linux venv created in WSL (`/home/alok/Project`) | Unusable on Windows | Workaround | New venv at `backend\.venv-win` (git-ignored) |
+| I3 | 2026-12-26 | P0 | `winget install Python.Python.3.12` was blocked by auto mode | 0.1 blocked | Open | Needs user approval, or the user installs it |
+| I5 | 2026-12-26 | P0 | Windows blocks PostgreSQL install and uninstall (Application Control policy); `setup.ps1` blocked by PowerShell execution policy | Postgres unusable (password unknown), tests and simulations cannot run | Open | User to remove and reinstall PostgreSQL; run `Set-ExecutionPolicy -Scope Process Bypass` for scripts |
+| I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Open | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
+| I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim unverified or wrong | Open | Confirm in P0 with the live backend, then fix the rule or the scenario |
+| I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Workaround (2026-12-26: scripts now use repo-relative paths and bind 127.0.0.1, via `scripts/_common.sh`; untested) | Replace with `deploy/` scripts bound to 127.0.0.1 (P2b) |
 
 Status values: Open, Workaround, Resolved.
 
@@ -97,21 +109,26 @@ Status values: Open, Workaround, Resolved.
 | G7 | `/events` ingestion has no authentication dependency | Checked | P6 | High |
 | G8 | `X-Forwarded-For` first value is trusted unconditionally | Checked | P6 | High |
 | G9 | Docstring says detection runs asynchronously, but it runs inline | Checked | P6 | Low |
-| G10 | No banking API, so the lab can only generate events | Checked | P2 (state limitation) | Medium |
+| G10 | No banking API, so the lab can only generate events. **Addressed by P2b** (demo bank as live target) | Checked | P2 (state limitation), P2b | Medium |
 | G11 | IPS blacklist is in memory only | Reported | P6 / extras | Medium |
 | G12 | NIST mapping uses CSF 1.1 names (`PR.AC`) | Reported | P6 | Medium |
 | G13 | Audit log described as "immutable" | Reported | P6 / X2 | Medium |
 | G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
+| G16 | No setup scripts for a fresh VM (one clone, one script, then run) | Checked | P2b | High |
+| G17 | Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL | Checked | P2b | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
 |---|---|---|---|
 | Q1 | Submission deadline? It decides whether P6, P7 and extras fit. | Now | |
-| Q2 | Will a thin demo bank API be added later to make the lab a true red team? | After P4 | |
+| Q2 | Will a thin demo bank API be added later to make the lab a true red team? | After P4 | **Decided 2026-12-26: yes, add a bank system (P2b).** |
 | Q3 | Which GeoIP source for impossible travel (offline GeoLite2 license terms)? | P3 start | |
 | Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | |
 | Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | |
+| Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | |
+| Q7 | Guest OS in the VM? Ubuntu 24.04 is recommended (scripts primary); Windows scripts are secondary. | P2b start | Undecided |
+| Q8 | GitHub remote URL and public or private repo? Push only after the user approves. | P2b end | |
 
 ---
 
@@ -121,17 +138,17 @@ Status values: Open, Workaround, Resolved.
 |---|---|---|---|
 | pytest passed / total | ? / 25 | | 25 / 25 |
 | Simulation scenarios passing | ? / 5 | | 5 / 5 |
-| SQLi recall / false-positive rate (test split) | | | |
-| Command injection recall | | | |
-| Path traversal recall | | | |
-| Evasion-suite recall | | | |
-| Lab: stages detected (C1 to C6) | | | |
-| Alerts per incident (no correlation) | | | |
+| SQLi recall / FPR (train+val, plain; test not yet run) | 0.750 / 0.155 | | |
+| Command injection recall / FPR (train+val, plain) | 1.000 / 0.031 | | |
+| Path traversal recall / FPR (train+val, plain) | 1.000 / 0.000 | | |
+| Evasion recall, any rule (train+val, 27 samples) | 0.259 | | |
+| Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | | |
+| Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run) | | |
 | Alerts per incident (with correlation) | | | |
 | Chain precision / recall | | | |
 | Low-and-slow detection rate (per-event) | | | |
 | Low-and-slow detection rate (accumulated risk) | | | |
-| False-quarantine rate on benign users | | | |
+| Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | | |
 | Ingestion throughput (events/s) | | | |
 | Detection latency p95 (ms) | | | |
 
@@ -142,7 +159,11 @@ Status values: Open, Workaround, Resolved.
 | Date | Decision | Reason |
 |---|---|---|
 | 2026-12-26 | Thesis contribution is temporal correlation plus risk-based alerting. ML is optional. | Matches the designed architecture slide and the alert-correlation research. |
-| 2026-12-26 | The red-team lab is event-level (it generates labeled events). | No banking API exists. A thin demo API may come later (Q2). |
+| 2026-12-26 | The red-team lab is event-level (it generates labeled events). It stays the source of the reproducible thesis numbers. | No banking API exists, and event replay is deterministic. |
+| 2026-12-26 | Develop on the Windows 11 host (PowerShell). WSL is optional, not required. | User request. No second OS is needed for the mandatory path. |
+| 2026-12-26 | No Docker. Ship setup scripts (`deploy/linux`, `deploy/windows`) instead. | User choice; keeps the CLAUDE.md rule. |
+| 2026-12-26 | Add a demo bank (separate FastAPI app with its own DB, deliberate documented weaknesses, `DEMOBANK_HARDENED` toggle) as the live attack target. New phase P2b. | User request ("add a bank system"). Makes live attacks real. |
+| 2026-12-26 | Live attacks run only inside an isolated VM (host-only network, snapshots, no shared folders) against the demo bank. One GitHub repo, one clone, one setup script. | Safety, and easy reuse on the VM. |
 
 ---
 
@@ -151,3 +172,6 @@ Status values: Open, Workaround, Resolved.
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
 | 2026-12-26 | Planning | Review, research, plan v2 with event-level lab | |
+| 2026-12-26 | P0 (blocked), P1, P2 | Windows toolchain installed (Python 3.12, Node, PostgreSQL 16 with unknown password), P1 corpus and baseline, P2 lab with offline replay and coverage at three speeds, docs and scripts moved to Windows-first. 20 lab and eval tests pass. Nothing committed. | |
+| 2026-12-26 | P1 (mostly) | Built eval corpus, split, runner, tests; measured baseline on train+val | |
+| 2026-12-26 | P0 (partial), scope change | Drafted Makefile, CI, `.gitignore`; found Windows has no Python, Postgres or Node; moved to Windows-native; added the demo bank and P2b; revised this tracker. Nothing run yet. | |

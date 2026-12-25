@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 09: Controlled Attack Scenarios & Evidence Collection
 
 > **Milestone**: Execute controlled, reproducible security attack simulations across the 4 core threat scenarios, verify automated system defense, and generate portfolio-grade evidence packages.  

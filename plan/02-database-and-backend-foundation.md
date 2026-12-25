@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 02: Database Schema & FastAPI Core Foundation
 
 > **Milestone**: Build the foundational data layer with SQLAlchemy 2.x for all 10 core tables, configure FastAPI application lifecycle, and seed baseline users, accounts, and GRC controls.  

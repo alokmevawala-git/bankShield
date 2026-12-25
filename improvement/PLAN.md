@@ -1,7 +1,8 @@
 # BankShield Improvement Plan (v2)
 
 > Supersedes v1. Companion files: [ROADMAP.md](ROADMAP.md) (order of work), [PROGRESS.md](PROGRESS.md) (tracker), [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md) (sources and rationale).
-> Constraint: **software only**. No hardware, no real bank data, no paid services.
+> Constraint: **software only**. No hardware, no real bank data, no paid services, no Docker.
+> Platform: develop natively on Windows 11 (PowerShell). Live attacks run in an isolated VM against a demo bank. The event-level lab needs no second OS.
 
 ## 1. Thesis in one paragraph
 BankShield's 7 detection rules work independently. The contribution is a **temporal correlation layer** that links detections by entity and time into attack chains, plus **risk-based alerting** where risk accumulates per entity. Both are evaluated on an **event-level red-team lab** that replays labeled multi-stage campaigns, including slow ones, mixed with benign noise.
@@ -15,6 +16,7 @@ BankShield's 7 detection rules work independently. The contribution is a **tempo
 | Group | Content | Phase |
 |---|---|---|
 | **Lab** | Event-level red-team lab: labeled campaigns, simulated clock, benign noise | P2 |
+| **Live target** | Vulnerable demo bank, scripted live attacks, one-clone VM setup scripts | P2b |
 | **1. Detections and behavior** | Impossible travel, password spraying, structuring, evasion hardening | P3 |
 | **Core research** | Correlation engine, risk-based alerting | P4, P5 |
 | **2. Engineering** | Fail-open/closed policy, `X-Forwarded-For` fix, ingestion auth, analyst MFA, compliance text fixes | P6 |
@@ -26,7 +28,9 @@ BankShield's 7 detection rules work independently. The contribution is a **tempo
 ## 3. Facts about the current code that shape this plan
 Checked in the repository on 2026-12-26.
 - `POST /api/v1/events` accepts a client-supplied `timestamp`, and rules compare against `event.timestamp`. **A simulated clock is therefore possible without changing the rules**, provided events are sent in time order.
-- There is no real banking API (no transfer or account endpoints). The lab can only generate events. It is not a true red team against a live app (see section 5).
+- There is no real banking API (no transfer or account endpoints). The P2 lab can only generate events. A demo bank (P2b, decided 2026-12-26) will be the live target.
+- The old helper scripts (`scripts/*.sh`) assume WSL and hard-code `/home/alok/Project`, and `start_backend.sh` binds `0.0.0.0`. They are replaced by `deploy/` scripts.
+- The five `scripts/sim_*.py` only send HTTP to 127.0.0.1:8000. Attack strings are text in JSON fields and are never executed.
 - The ingestion endpoint has no authentication dependency, and `process_security_event` runs inline even though the docstring says "asynchronously". Anyone who can reach the API can inject events (event poisoning).
 - The IPS middleware trusts the first `X-Forwarded-For` value, so a client can choose its own IP.
 - Rules are Python functions, and the README says the 25 tests pass, but that is **unverified** until P0.
@@ -37,14 +41,15 @@ Checked in the repository on 2026-12-26.
 3. Report failures and limitations honestly. Missed attacks are findings.
 4. One phase at a time. A phase is done only when its exit criteria are met and PROGRESS.md is updated.
 5. Existing tests must keep passing after every phase.
-6. Attack tooling targets only the local stack, and uses documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+6. The lab uses documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Live attacks target only the demo bank inside the isolated VM (host-only network, snapshot before each run, no shared folders, no bridged adapter).
+7. Keep code and scripts OS-neutral (`pathlib`, no hard-coded home paths). Bind services to 127.0.0.1 unless a VM host-only adapter is configured.
 
 ## 5. Phase details
 
 ### P0: Baseline and hygiene (1 to 2 days)
-- Set up the environment, run `pytest` and the 5 simulation scenarios, and record real results.
-- Pin dependencies. Check `.env.example` and `.gitignore`. Add a `Makefile` with `test`, `run`, `lab`, `eval`.
-- Add GitHub Actions: backend tests, frontend lint and build.
+- Set up the Windows toolchain (Python 3.12, PostgreSQL 16, Node 22 LTS via `winget`), a new venv at `backend\.venv-win`, run `pytest` and the 5 simulation scenarios, and record real results.
+- Pin dependencies (`backend/requirements.lock`). Check `.env.example` and `.gitignore`. Add a task runner: `tasks.ps1` for Windows and the `Makefile` for Linux and CI, both with `test`, `run`, `lab`, `eval`.
+- Add GitHub Actions (ubuntu-latest): backend tests with a PostgreSQL service, frontend lint and build.
 - Tag `baseline-v0`.
 - **Exit:** a fresh clone reaches green tests with documented commands.
 
@@ -56,7 +61,7 @@ Checked in the repository on 2026-12-26.
 - **Exit:** `make eval` prints a per-rule table and writes a result file.
 
 ### P2: Event-level red-team lab (5 to 6 days)
-**What it is:** a generator and replayer of labeled event streams. It is not an attack on a live bank app.
+**What it is:** a generator and replayer of labeled event streams. It is not an attack on a live bank app (live attacks are P2b). It runs on Windows with plain Python and needs no second OS. It is the source of the reproducible thesis numbers.
 
 **Layout**
 ```
@@ -84,8 +89,25 @@ lab/
 **Benign generator:** users with daily patterns, mistyped passwords, normal transfers, and a configurable noise ratio.
 **Ground truth:** every event carries `campaign_id`, `step_id`, `tactic`, `technique` or `null` for benign.
 **Isolation:** a separate test database reset between runs, fixed seeds, replay in strict timestamp order.
-**Stated limitations (goes in the thesis):** the IPS middleware sees only the lab's own source address, not the fake `source_ip` values in event bodies, and payload rules see text in event fields, not real HTTP bodies. Both are acceptable for the correlation questions. A thin demo bank API is a possible later upgrade.
+**Stated limitations (goes in the thesis):** the IPS middleware sees only the lab's own source address, not the fake `source_ip` values in event bodies, and payload rules see text in event fields, not real HTTP bodies. Both are acceptable for the correlation questions. P2b adds real HTTP traffic against a demo bank as a realism check.
 - **Exit:** `make lab` produces a labeled dataset for all campaigns at all three speeds, replays it into a clean database, and a report shows which stages each existing rule detected.
+
+### P2b: Demo bank and live red team in a VM (8 to 10 days)
+**What it is:** a small, intentionally vulnerable bank (the attack target), scripted live attacks, and setup scripts so one `git clone` plus one script prepares a VM. No Docker. Priority: mandatory for live attack tests, after P2 and before P3 (so new detectors can be tried on live traffic). Event-level results stay the headline; live results are the realism check.
+
+**Layout**
+```
+demobank/        FastAPI app, own PostgreSQL database `demobank`, seed data (fake users and accounts)
+attacks/         live attack scripts for C1 to C6, plus optional sqlmap/hydra wrappers; writes ground-truth labels to attacks/out/
+deploy/linux/    setup.sh, start.sh, stop.sh, reset.sh   (Ubuntu 24.04, primary)
+deploy/windows/  setup.ps1, start.ps1, stop.ps1, reset.ps1
+SECURITY.md      states that demobank is deliberately vulnerable
+```
+**Demo bank:** endpoints for login, accounts, balance, transfer, statement search, statement download, admin user list, password reset. Documented weaknesses, each tagged with a CWE and a campaign: SQL injection (statement search), no login rate limit (brute force, spraying), path traversal (download), IDOR (account id), no transfer limits (structuring), predictable reset token. `DEMOBANK_HARDENED=true` switches them off for a before and after comparison. A middleware posts every request as an event to BankShield `/api/v1/events` with a service token. This pulls the ingestion-authentication work (P6.3) forward into P2b. Binds to 127.0.0.1 by default, with `LISTEN_HOST` for the VM host-only adapter, and prints a loud "intentionally vulnerable" banner.
+**Setup scripts:** idempotent. Install runtimes (apt or winget), create database roles and databases, create venvs, install pinned requirements and `npm ci`, generate demo secrets into `.env`, migrate and seed, then print a checklist. `start` launches BankShield (8000), demobank (8100) and the frontend (5173) with logs in `./run/`. `reset` reseeds both databases and clears IP blocks.
+**VM safety rules:** host-only network, no bridged adapter, no shared folders, snapshot before each campaign, attack only the demo bank, never real targets. Windows 11 Home has no Hyper-V, so use VMware Workstation or VirtualBox. Record these in the README and the ethics statement.
+**Open decisions:** hypervisor (Q6), guest OS (Q7, Ubuntu 24.04 recommended), GitHub remote (Q8).
+- **Exit:** on a fresh VM snapshot, clone, setup and start give three healthy services in one go, a live C1 attack produces detections and an incident in the console, `reset` returns a clean state, and the same is rehearsed once with the Windows scripts. A table compares live and event-level detections for C1 to C6.
 
 ### P3: Detections and hardening (6 to 7 days)
 - **Normalizer** (iterative URL-decode, HTML entities, NFKC, case-fold, comment and whitespace stripping) and an **evasion suite**. Measure the miss rate before and after on the P1 test split.
@@ -139,19 +161,22 @@ lab/
 - **Exit:** a fresh-clone rehearsal passes.
 
 ### Optional extras (cut first)
-CRS/ModSecurity comparison (RQ3), tamper-evident audit log with an external digest, Suricata ingestion, OCSF export, per-user behavior baselines (UEBA), ML fraud detector.
+CRS/ModSecurity comparison (RQ3, easiest on Linux or WSL, or IIS on Windows), tamper-evident audit log with an external digest, Suricata ingestion, OCSF export, per-user behavior baselines (UEBA), ML fraud detector.
 
 ## 6. Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Correlation shows no gain on the lab data | High | Report it. Check whether the lab chains are realistic, and add slower variants where correlation should matter. |
 | Lab is "too easy" because the author wrote both sides | High | Held-out campaigns written after detectors are frozen, plus the adaptive-attacker experiment. State it as a threat to validity. |
-| Time overrun | High | Mandatory: P0 to P5, P8, P9. Next: P6 and P7. Extras last. |
+| Time overrun | High | Mandatory: P0 to P5, P8, P9. P2b is needed for live attacks. Next: P6 and P7. Extras last. |
+| Vulnerable demo bank exposed beyond the VM | High | Host-only network, 127.0.0.1 binding by default, loud banner, `SECURITY.md`, throwaway data only. |
+| Live results differ from event-level results | Medium | Report both, and explain the gap (threats to validity). |
+| Setup scripts break on a fresh VM | Medium | Idempotent scripts, fresh-VM rehearsal as a P2b exit criterion. |
 | Tuning on the test set | High | Frozen splits and frozen campaign seeds for the final run. |
 | Event-ordering bugs in replay | Medium | Strict timestamp ordering, with a test that checks the replayed order. |
 
 ## 7. Definition of done
 - P0 to P5, P8 and P9 meet their exit criteria, and P6 and P7 are done or explicitly skipped with a reason.
-- `make test`, `make lab` and `make eval` pass on a fresh clone.
+- `make test`, `make lab` and `make eval` (or the `tasks.ps1` equivalents on Windows) pass on a fresh clone, and the P2b VM setup works from one clone and one script.
 - RQ1 and RQ2 each have a result table with confidence intervals.
 - Limitations are documented, and PROGRESS.md has no open blocking issues.

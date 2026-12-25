@@ -65,3 +65,12 @@ yarn-debug.log*
 yarn-error.log*
 *Zone.Identifier
 
+
+# Native Windows venv (P0 decision)
+.venv-win/
+
+# Local runtime files
+run/
+
+# Generated lab runs (reproducible from seed; summaries are kept in lab/results/)
+lab/out/

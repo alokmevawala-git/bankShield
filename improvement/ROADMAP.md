@@ -8,56 +8,68 @@ Priority: **M** = mandatory, **R** = recommended, **O** = optional. Effort is in
 | 1 | P0 Baseline and hygiene | M | 1 to 2 | none | Green tests, CI, pinned deps |
 | 2 | P1 Evaluation foundation | M | 3 to 4 | P0 | Labeled payload corpus, metrics runner, baseline results |
 | 3 | P2 Event-level red-team lab | M | 5 to 6 | P0 | Labeled campaigns C1 to C6 at 3 speeds, replayer |
-| 4 | P3 Detections and hardening | M | 6 to 7 | P1, P2 | Normalizer, 3 new detectors, evasion results |
-| 5 | P4 Correlation engine | M | 8 to 10 | P2, P3 | Chains, merged incidents, RQ1 table |
-| 6 | P5 Risk-based alerting | M | 4 to 5 | P4 | Accumulated risk, ablation, RQ2 table |
-| 7 | P6 Engineering hardening | R | 4 to 5 | P0 (some parts P2) | Fail policy, XFF fix, ingestion auth, MFA, threat model |
-| 8 | P7 Analyst console | R | 4 to 5 | P4 | Chain graph, timeline, feedback loop |
-| 9 | P8 Rigor and experiments | M | 4 to 5 | P5 | Seeds and CIs, adaptive attacker, load test |
-| 10 | P9 Documentation and delivery | M | 5 | all done | Thesis, paper draft, demo, repro script |
+| 4 | P2b Demo bank and live red team (VM) | M for live tests | 8 to 10 | P2 | Vulnerable demo bank, live attacks, one-clone VM setup scripts |
+| 5 | P3 Detections and hardening | M | 6 to 7 | P1, P2 | Normalizer, 3 new detectors, evasion results |
+| 6 | P4 Correlation engine | M | 8 to 10 | P2, P3 | Chains, merged incidents, RQ1 table |
+| 7 | P5 Risk-based alerting | M | 4 to 5 | P4 | Accumulated risk, ablation, RQ2 table |
+| 8 | P6 Engineering hardening | R | 4 to 5 | P0 (some parts P2) | Fail policy, XFF fix, MFA, threat model (ingestion auth pulled into P2b) |
+| 9 | P7 Analyst console | R | 4 to 5 | P4 | Chain graph, timeline, feedback loop |
+| 10 | P8 Rigor and experiments | M | 4 to 5 | P5 | Seeds and CIs, adaptive attacker, load test |
+| 11 | P9 Documentation and delivery | M | 5 | all done | Thesis, paper draft, demo, repro script |
 
-**Mandatory path: about 38 to 46 working days.** With P6 and P7, about 46 to 56. Optional extras come after P8 if time remains.
+**Mandatory path with live attacks: about 46 to 56 working days.** Without P2b (event-level only): about 38 to 46. With P6 and P7, add 8 to 10. Optional extras come after P8 if time remains.
 
 Parallel-safe pairs (if two people): P1 with P2, and P6 with P3.
-Note on P6: the ingestion-auth change affects the lab's HTTP client, so do it after P2 and update the client in the same step.
+Note on ingestion auth: it is done in P2b (step 2b.4) because the demo bank and the lab client both need a service token. P6.3 then covers only rate and size limits and extra tests.
+Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) is needed only for live attacks in P2b.
 
 ---
 
 ## Step checklists
 
 ### P0: Baseline and hygiene
-- [ ] 0.1 Set up the environment, install dependencies, start PostgreSQL.
+- [~] 0.1 Windows toolchain (`deploy/windows/setup.ps1` written, not yet run): Python 3.12, PostgreSQL 16, Node 22 via `winget`. Venv at `backend\.venv-win`, install dependencies, start PostgreSQL. (Waiting for install approval.)
 - [ ] 0.2 Run `pytest` and record pass/fail.
 - [ ] 0.3 Run `scripts/run_all_simulations.py` and record each scenario's result.
-- [ ] 0.4 Freeze dependency versions.
-- [ ] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only).
-- [ ] 0.6 Add `Makefile` (`test`, `run`, `lab`, `eval`).
-- [ ] 0.7 Add GitHub Actions (backend tests, frontend lint and build).
-- [ ] 0.8 Tag `baseline-v0`.
+- [ ] 0.4 Freeze dependency versions (`backend/requirements.lock`).
+- [~] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only). `.env` is ignored and untracked; `.venv-win/` added. Demo-credential wording still to do.
+- [x] 0.6 Task runner: `Makefile` (Linux and CI) and `tasks.ps1` (Windows) written, not yet run.
+- [~] 0.7 GitHub Actions drafted in `.github/workflows/ci.yml`, not yet run.
+- [ ] 0.8 Tag `baseline-v0` (only after the user approves a commit).
 
 ### P1: Evaluation foundation
-- [ ] 1.1 Create `eval/` layout (`data/`, `metrics.py`, `run_eval.py`).
-- [ ] 1.2 Collect malicious payloads per rule. Record sources and licenses in `eval/DATA_SOURCES.md`.
-- [ ] 1.3 Build the benign set including hard negatives.
-- [ ] 1.4 Label everything (`id, text, field, label, category, source`).
-- [ ] 1.5 Split 60/20/20 with a fixed seed. Commit the split files.
-- [ ] 1.6 Runner that feeds samples through the real engine.
-- [ ] 1.7 Metrics: precision, recall, F1, false-positive rate, confusion matrix per rule.
-- [ ] 1.8 Save `eval/results/baseline.json`.
-- [ ] 1.9 Freeze the test split.
+- [x] 1.1 Create `eval/` layout (`data/`, `metrics.py`, `run_eval.py`). 2026-12-26.
+- [~] 1.2 Malicious payloads per rule: author-written set done (`build_corpus.py`); a public corpus still to add with license check and user approval for download. `eval/DATA_SOURCES.md` written.
+- [x] 1.3 Benign set with hard negatives (120 samples). 2026-12-26.
+- [x] 1.4 Everything labeled (`id, text, field, label, category, technique, source, note`). 2026-12-26.
+- [x] 1.5 60/20/20 stratified split, seed 1337, committed files and SHA256 hashes. 2026-12-26.
+- [x] 1.6 Runner feeds samples through the real rule functions (payload rules are stateless, no DB). 2026-12-26.
+- [x] 1.7 Metrics: precision, recall, F1, FPR, Wilson 95% CI, per rule and plain vs evasion. 2026-12-26.
+- [x] 1.8 `eval/results/baseline.json` (train+val only) and an error list. 2026-12-26.
+- [~] 1.9 Test split frozen by hash and refused without `--final`; not yet evaluated. Freeze is final once the public corpus is added.
 
 ### P2: Event-level red-team lab
-- [ ] 2.1 Scenario YAML schema (campaign, steps, actor, tactic, technique, offsets, jitter).
-- [ ] 2.2 `clock.py`: simulated clock and time dilation.
-- [ ] 2.3 `actors.py`: attacker stage generators and the benign-user generator (daily patterns, typos, normal transfers, noise ratio).
-- [ ] 2.4 Wrap S1 to S5 as single-step campaigns (regression).
-- [ ] 2.5 Write campaigns C1 to C6 in YAML.
-- [ ] 2.6 `runner.py`: strict timestamp-ordered replay, live (HTTP) and offline (in-process) modes.
-- [ ] 2.7 `labels.py`: ground truth per event. `manifest.json` with seed, git sha, versions.
-- [ ] 2.8 Test database reset between runs. Use documentation IP ranges only.
-- [ ] 2.9 Test: replay order is correct, and the same seed gives identical output.
-- [ ] 2.10 Coverage report: which stage of which campaign each existing rule detected.
-- [ ] 2.11 Write the lab's limitations section.
+- [x] 2.1 Scenario YAML schema (campaign, steps, tactic, technique, offsets, jitter, value specs). 2026-12-26.
+- [x] 2.2 `clock.py`: simulated clock and three speed profiles. 2026-12-26.
+- [x] 2.3 `actors.py`: campaign compiler and benign generator (daily patterns, typos, transfers, analyst work, hard negatives). 2026-12-26.
+- [x] 2.4 S1 to S5 wrapped as single-step campaigns. 2026-12-26.
+- [x] 2.5 Campaigns C1 to C6 in YAML. 2026-12-26.
+- [~] 2.6 `runner.py`: strict-order replay; offline (SQLite) works and is tested; live (HTTP) written but untested (needs PostgreSQL).
+- [x] 2.7 Labels per event and `manifest.json` (args, git sha, versions, events hash). 2026-12-26.
+- [~] 2.8 Offline replay uses a fresh in-memory DB each run; live DB reset still to do. Documentation IP ranges verified by test.
+- [x] 2.9 Tests: replay order, same seed gives identical output, different seed differs, labels never leak (14 lab tests pass). 2026-12-26.
+- [x] 2.10 Coverage report per campaign step at 3 speeds (`lab/results/coverage_*_seed1.md`). 2026-12-26.
+- [x] 2.11 Limitations section in `lab/README.md`. 2026-12-26.
+
+### P2b: Demo bank and live red team (VM)
+- [ ] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank`, seed data, health endpoint, 127.0.0.1 binding, banner.
+- [ ] 2b.2 Bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), plus the `DEMOBANK_HARDENED` toggle and tests for both modes.
+- [ ] 2b.3 Event middleware: every request posts an event to BankShield.
+- [ ] 2b.4 Ingestion service token on `/api/v1/events` (moved from P6.3), and update the lab client.
+- [ ] 2b.5 `attacks/` scripts for C1 to C6 with ground-truth labels in `attacks/out/`.
+- [ ] 2b.6 `deploy/linux` scripts: `setup.sh`, `start.sh`, `stop.sh`, `reset.sh` (idempotent, relative paths).
+- [~] 2b.7 `deploy/windows` setup, start, stop written for BankShield only (extend for demobank); still to add reset,, `SECURITY.md`, VM safety guide in the README.
+- [ ] 2b.8 Fresh-VM rehearsal (snapshot, clone, setup, start, attack, reset) and the live versus event-level comparison table.
 
 ### P3: Detections and hardening
 - [ ] 3.1 `normalizer.py` and unit tests (with a decode loop limit).
@@ -91,7 +103,7 @@ Note on P6: the ingestion-auth change affects the lab's HTTP client, so do it af
 ### P6: Engineering hardening
 - [ ] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down).
 - [ ] 6.2 `X-Forwarded-For` trusted only from configured proxies, with tests.
-- [ ] 6.3 Ingestion authentication (service token), rate limits, size limits. Update the lab client.
+- [ ] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4).
 - [ ] 6.4 Analyst MFA (TOTP) and refresh-token rotation.
 - [ ] 6.5 Log-injection and event-poisoning tests.
 - [ ] 6.6 CSF 2.0 names, PCI DSS clauses checked against the official PDF, "immutable" reworded.
@@ -139,4 +151,5 @@ Note on P6: the ingestion-auth change affects the lab's HTTP client, so do it af
 2. Commit small, with the step number in the message (for example `P2.5: add C1 campaign`).
 3. Log problems in PROGRESS.md as soon as they appear.
 4. A phase is done only when every exit criterion in PLAN.md is met. Record the date.
-5. If time is short, cut in this order: extras, then P7, then P6. Do not cut P4, P5, P8 or P9.
+5. If time is short, cut in this order: extras, then P7, then P6, then P2b (live attacks fall back to event-level only, and the thesis says so). Do not cut P4, P5, P8 or P9.
+6. Live attacks run only in the isolated VM against the demo bank. No Docker.

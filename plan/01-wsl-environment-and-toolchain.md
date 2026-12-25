@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 01: WSL Ubuntu Environment & Toolchain Setup
 
 > **Milestone**: Establish a rock-solid, production-like Linux runtime inside WSL2 Ubuntu (`/home/alok/Project`) without Docker.  

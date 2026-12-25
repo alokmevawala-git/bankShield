@@ -1,7 +1,9 @@
 # BankShield
 
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
-> Native Linux Execution (WSL2 Ubuntu 24.04 / VMware LTS) — *Strict No-Docker Architecture*
+> Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
+>
+> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The Windows setup scripts and the vulnerable demo bank described below are **planned (phases P0 and P2b), not built yet**. Test counts in this file are unverified until P0 finishes.
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
@@ -10,26 +12,29 @@ BankShield is an enterprise-grade cybersecurity operations platform designed for
 ## ⚡ Quick Start & Runbook
 
 ### Prerequisites
-- **OS**: Ubuntu 24.04 LTS (WSL2 or VMware VM)
+- **OS**: Windows 11 (PowerShell) for development, or Ubuntu 24.04 LTS (for example the attack VM)
 - **Database**: PostgreSQL 16+ running locally on port 5432
-- **Runtimes**: Python 3.12+ (in `backend/.venv`) and Node.js 20+ LTS
+- **Runtimes**: Python 3.12 and Node.js 22 LTS. Use `backend\.venv-win` on Windows (a Linux venv cannot be reused).
 
-### 1. Start the Platform
-Open two WSL terminal windows (or run in background):
-
-**Terminal 1 — Backend & Database:**
-```bash
-cd /home/alok/Project
-./scripts/start_backend.sh
+### 1. Windows (development host)
+Install the tools once (PowerShell): `winget install Python.Python.3.12`, `winget install PostgreSQL.PostgreSQL.16`, `winget install OpenJS.NodeJS.LTS`. Then:
+```powershell
+py -3.12 -m venv backend\.venv-win
+backend\.venv-win\Scripts\pip install -r backend\requirements.txt
+cd backend
+..\backend\.venv-win\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-*(FastAPI server boots on `http://localhost:8000` with Swagger UI at `http://localhost:8000/api/v1/docs`)*
+In a second terminal: `cd frontend; npm ci; npm run dev`. One-command alternative (written, not yet run): `.\deploy\windows\setup.ps1`, then `.\tasks.ps1 test` and `.\deploy\windows\start.ps1`. Details: `docs/02-environment-and-system-setup.md`.
 
-**Terminal 2 — React SOC Console:**
+### 2. Ubuntu (original path, and the planned VM path)
 ```bash
-cd /home/alok/Project
+./scripts/start_backend.sh     # now repo-relative and bound to 127.0.0.1; to be replaced by deploy/linux/*.sh (P2b)
 ./scripts/start_frontend.sh
 ```
-*(React + Vite SOC Console boots on `http://localhost:5173`)*
+*(FastAPI boots on `http://localhost:8000` with Swagger UI at `/api/v1/docs`; the SOC console on `http://localhost:5173`.)*
+
+### 3. Safety: attacks and the demo bank
+The planned demo bank is **intentionally vulnerable**. Run live attacks only inside an isolated VM: host-only network, no bridged adapter, no shared folders, snapshot before each run, and attack nothing except the demo bank. Do not expose it to a network.
 
 ---
 
@@ -122,12 +127,12 @@ cd /home/alok/Project
 ## 🧪 Testing, Quality Assurance & Security Simulations
 
 ### 1. Automated Pytest Suite (25 Tests)
-Run the full test suite in WSL:
-```bash
-cd /home/alok/Project/backend
-.venv/bin/pytest tests/ -v
+Run the full test suite (Windows PowerShell shown; use `.venv/bin/pytest tests/ -v` on Ubuntu):
+```powershell
+cd backend
+.\.venv-win\Scripts\python -m pytest tests -v
 ```
-All 25 tests pass with 0 warnings:
+The original README claimed all 25 tests pass with 0 warnings (**not yet verified; P0 will record the real result**). Coverage:
 - Authentication & Anti-Enumeration (`test_auth.py`)
 - Telemetry Ingestion & Filtering (`test_events.py`)
 - Detection Heuristics (`test_detections.py`)
@@ -137,10 +142,9 @@ All 25 tests pass with 0 warnings:
 - Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`)
 
 ### 2. End-to-End Attack Simulation Harness
-Run the master attack simulation against the live platform:
-```bash
-cd /home/alok/Project
-backend/.venv/bin/python scripts/run_all_simulations.py
+Start the backend first, then run the master simulation against it (these scripts only send HTTP to `127.0.0.1:8000`; attack strings are text in event fields and are never executed):
+```powershell
+backend\.venv-win\Scripts\python scripts\run_all_simulations.py
 ```
 Executes all 5 controlled attack scenarios:
 - **Scenario A**: Credential stuffing & brute-force against `demo_user`.
@@ -151,14 +155,14 @@ Executes all 5 controlled attack scenarios:
 
 ---
 
-## 💻 Accessing on Windows Host
+## 🧭 Where things live
 
-The project is mirrored and synchronized across both environments on your device:
+| Environment | Role |
+| :--- | :--- |
+| **Windows 11 host** | Primary development: BankShield, the event-level lab, tests |
+| **Isolated VM (Ubuntu 24.04 recommended)** | Planned (P2b): clone the repo, run one setup script, attack the demo bank |
 
-| Environment | Path | Access Purpose |
-| :--- | :--- | :--- |
-| **WSL2 Ubuntu (Live Runtime)** | `/home/alok/Project` or `\\wsl.localhost\Ubuntu\home\alok\Project` | Native service execution, PostgreSQL, tests |
-| **Windows Host (Local Clone)** | `C:\Users\Alok Mevawala\Documents\BankShield` | Native Windows filesystem mirror, offline reference |
+The project plan and live status are in [`improvement/`](improvement/): [PLAN](improvement/PLAN.md), [ROADMAP](improvement/ROADMAP.md), [PROGRESS](improvement/PROGRESS.md).
 
 ---
 
@@ -166,20 +170,20 @@ The project is mirrored and synchronized across both environments on your device
 
 Detailed engineering guides extracted from the build specification:
 
-- [**01 — Architecture & System Overview**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\01-architecture-and-overview.md)
-- [**02 — Environment & System Setup Guide**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\02-environment-and-system-setup.md)
-- [**03 — Database Design & Data Models**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\03-database-design-and-models.md)
-- [**04 — Authentication & Role-Based Access Control (RBAC)**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\04-auth-and-rbac.md)
-- [**05 — Detection Engine & Multi-Factor Risk Scoring**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\05-detection-engine-and-risk-scoring.md)
-- [**06 — Incident Response & Audit Logging**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\06-incident-response-and-audit-logging.md)
-- [**07 — React SOC Analyst Dashboard**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\07-react-soc-dashboard.md)
-- [**08 — Controlled Security Testing & Evidence Collection**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\08-security-testing-and-scenarios.md)
-- [**09 — 14-Day Build Plan & Testing Checklist**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\09-14-day-build-plan-and-checklist.md)
-- [**10 — Interview Preparation & Resume Guide**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\10-interview-prep-and-resume.md)
-- [**11 — Intrusion Detection & Prevention System (IDS/IPS)**](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\11-ids-ips-active-defense.md)
+- [**01 — Architecture & System Overview**](docs/01-architecture-and-overview.md)
+- [**02 — Environment & System Setup Guide**](docs/02-environment-and-system-setup.md)
+- [**03 — Database Design & Data Models**](docs/03-database-design-and-models.md)
+- [**04 — Authentication & Role-Based Access Control (RBAC)**](docs/04-auth-and-rbac.md)
+- [**05 — Detection Engine & Multi-Factor Risk Scoring**](docs/05-detection-engine-and-risk-scoring.md)
+- [**06 — Incident Response & Audit Logging**](docs/06-incident-response-and-audit-logging.md)
+- [**07 — React SOC Analyst Dashboard**](docs/07-react-soc-dashboard.md)
+- [**08 — Controlled Security Testing & Evidence Collection**](docs/08-security-testing-and-scenarios.md)
+- [**09 — 14-Day Build Plan & Testing Checklist**](docs/09-14-day-build-plan-and-checklist.md)
+- [**10 — Interview Preparation & Resume Guide**](docs/10-interview-prep-and-resume.md)
+- [**11 — Intrusion Detection & Prevention System (IDS/IPS)**](docs/11-ids-ips-active-defense.md)
 
 ---
 
 ## 🚀 Phase-by-Phase Master Implementation Plan
-The master roadmap tracking all implementation stages is available in [`plan/README.md`](file:///\\wsl.localhost\Ubuntu\home\alok\Project\plan\README.md).
+The master roadmap tracking all implementation stages is available in [`plan/README.md`](plan/README.md).
 

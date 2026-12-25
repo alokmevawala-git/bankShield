@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # BankShield Documentation
 
 Welcome to the **BankShield** technical documentation. This documentation is derived from the *BankShield Professional Build Guide (VMware + Ubuntu 24.04 LTS — No Docker Edition)*.
@@ -28,27 +30,27 @@ Banking / Demo App  -->  Security Events + Audit Logs  -->  FastAPI Backend
 
 ## 📚 Documentation Index
 
-1. [Architecture & System Overview](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\01-architecture-and-overview.md)
+1. [Architecture & System Overview](./01-architecture-and-overview.md)
    - Core concept, workflow, resume value proposition, and component architecture.
-2. [Environment & Setup Guide](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\02-environment-and-system-setup.md)
+2. [Environment & Setup Guide](./02-environment-and-system-setup.md)
    - VMware Workstation specs, Ubuntu 24.04 LTS configuration, PostgreSQL, Python virtual environment, Node.js, and FastAPI initial test.
-3. [Database Design & Data Models](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\03-database-design-and-models.md)
+3. [Database Design & Data Models](./03-database-design-and-models.md)
    - Security-focused database schema (10 tables) and entity relationships.
-4. [Authentication & Role-Based Access Control (RBAC)](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\04-auth-and-rbac.md)
+4. [Authentication & Role-Based Access Control (RBAC)](./04-auth-and-rbac.md)
    - JWT authentication, password hashing, roles (Analyst, Manager, Administrator), and route security.
-5. [Security Event Model, Detection Engine & Risk Scoring](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\05-detection-engine-and-risk-scoring.md)
+5. [Security Event Model, Detection Engine & Risk Scoring](./05-detection-engine-and-risk-scoring.md)
    - Normalized event schema, detection rules (Brute Force, SQLi, Privileged Abuse, Transaction Anomaly), and explainable 0–100 risk scoring.
-6. [Incident Response & Audit Logging](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\06-incident-response-and-audit-logging.md)
+6. [Incident Response & Audit Logging](./06-incident-response-and-audit-logging.md)
    - Incident lifecycle state machine (NEW to CLOSED), audit log schema, and audit integrity principles.
-7. [React SOC Analyst Dashboard](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\07-react-soc-dashboard.md)
+7. [React SOC Analyst Dashboard](./07-react-soc-dashboard.md)
    - Frontend architecture with Vite + React, dashboard layout, and 9 key analyst views.
-8. [Controlled Security Testing & Evidence Collection](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\08-security-testing-and-scenarios.md)
+8. [Controlled Security Testing & Evidence Collection](./08-security-testing-and-scenarios.md)
    - 4 lab attack scenarios, evidence package generation, and optional tools (Nmap, OWASP ZAP).
-9. [14-Day Build Plan & Testing Checklist](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\09-14-day-build-plan-and-checklist.md)
+9. [14-Day Build Plan & Testing Checklist](./09-14-day-build-plan-and-checklist.md)
    - Day-by-day implementation roadmap and comprehensive 16-point QA checklist.
-10. [Interview Preparation & Resume Guide](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\10-interview-prep-and-resume.md)
+10. [Interview Preparation & Resume Guide](./10-interview-prep-and-resume.md)
     - 17 critical interview questions, answer strategies, commit sequence, and resume description.
-11. [Intrusion Detection & Prevention System (IDS/IPS)](file:///\\wsl.localhost\Ubuntu\home\alok\Project\docs\11-ids-ips-active-defense.md)
+11. [Intrusion Detection & Prevention System (IDS/IPS)](./11-ids-ips-active-defense.md)
     - Perimeter firewall middleware, command injection/traversal heuristics, SOAR auto-quarantine, and React active defense console.
 
 ---

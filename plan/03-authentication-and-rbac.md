@@ -1,3 +1,5 @@
+> **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+
 # Phase 03: Authentication & Role-Based Access Control (RBAC)
 
 > **Milestone**: Implement stateless JWT authentication with bcrypt password verification, structured RBAC role gating (`analyst`, `manager`, `administrator`), and non-enumerating audit trail hooks.  

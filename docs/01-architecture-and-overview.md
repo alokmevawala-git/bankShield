@@ -4,7 +4,7 @@
 
 **BankShield** is an end-to-end cybersecurity monitoring, detection, risk scoring, and incident response platform. It simulates a modern banking application environment while integrating SOC (Security Operations Center) defense mechanisms and GRC (Governance, Risk, and Compliance) control mapping.
 
-Designed for local execution on a standard laptop using Ubuntu Linux, it eliminates the need for Docker, heavy SIEM stacks (like Splunk or Elastic), paid cloud services, or multi-VM topologies during initial implementation.
+Designed for local execution on a standard laptop (developed natively on Windows 11; Ubuntu is used for the attack VM), it eliminates the need for Docker, heavy SIEM stacks (like Splunk or Elastic), paid cloud services, or multi-VM topologies during initial implementation.
 
 ---
 
