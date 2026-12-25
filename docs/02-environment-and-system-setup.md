@@ -9,7 +9,7 @@ BankShield is developed natively on **Windows 11 (PowerShell)**. Live attack tes
 ### 1.1 Install the tools (once)
 ```powershell
 winget install Python.Python.3.12
-winget install PostgreSQL.PostgreSQL.16      # you choose the 'postgres' superuser password
+winget install PostgreSQL.PostgreSQL.16      # only its programs are used; its 'postgres' password is not needed
 winget install OpenJS.NodeJS.LTS
 winget install Git.Git
 ```
@@ -17,17 +17,31 @@ Open a new PowerShell afterwards so the tools are on `PATH`. (The Microsoft Stor
 
 ### 1.2 One-command setup
 ```powershell
-.\deploy\windows\setup.ps1
+git clone https://github.com/alokmevawala-git/bankShield.git
+cd bankShield
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
 ```
-It creates `backend\.venv-win`, installs `backend\requirements.lock` (or `requirements.txt`), copies `backend\.env.example` to `backend\.env` (demo values), creates the `bankshield_user` role and `bankshield` database, and runs `npm ci` for the frontend. It is safe to run again.
+It creates `backend\.venv-win`, installs `backend\requirements.lock` (or `requirements.txt`), copies `backend\.env.example` to `backend\.env` (demo values), creates and starts a private PostgreSQL cluster in `.pgdata` on `127.0.0.1:5440`, creates the `bankshield_user` role and `bankshield` database, seeds the tables and demo users, and runs `npm ci` for the frontend. It is safe to run again.
+
+Windows may block plain `.\script.ps1` commands. `-ExecutionPolicy Bypass` allows that one command only and does not change your system setting.
 
 ### 1.3 Daily commands
 ```powershell
-.\tasks.ps1 test                 # pytest
-.\deploy\windows\start.ps1       # backend :8000 and frontend :5173 on 127.0.0.1, logs in .\run\
-.\tasks.ps1 sim                  # the 5 simulation scenarios (backend must be running)
-.\deploy\windows\stop.ps1
+# Start the private database (needed after a reboot; it is not a Windows service)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start
+# Backend tests, then lab and eval tests
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test
+backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q
+# Start backend :8000 and frontend :5173 on 127.0.0.1 (logs in .\run\)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\start.ps1
+# The 5 simulation scenarios (backend must be running)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 sim
+# Stop backend and frontend, then the database
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\stop.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 stop
 ```
+Only one clone can run its database at a time, because port 5440 is fixed in `pg-local.ps1`.
+
 Health check: `http://127.0.0.1:8000/health`. Swagger UI: `http://127.0.0.1:8000/api/v1/docs`.
 
 > [!NOTE]
@@ -83,8 +97,8 @@ docs/        technical documentation
 ---
 
 ## 4. Verification checklist
-- [ ] `psql --version`, `py -3.12 --version`, `node --version` all work in a new PowerShell
-- [ ] `.\deploy\windows\setup.ps1` finishes with "Setup finished"
-- [ ] `.\tasks.ps1 test` is green (record the real pass count in `improvement/PROGRESS.md`)
-- [ ] `.\deploy\windows\start.ps1`, then `/health` returns healthy
-- [ ] `.\tasks.ps1 sim` runs all 5 scenarios
+- [ ] `py -3.12 --version` and `node --version` work in a new PowerShell (`psql` does not need to be on `PATH`)
+- [ ] `setup.ps1` (section 1.2) finishes with "Setup finished"
+- [ ] The `test` task (section 1.3) is green (record the real pass count in `improvement/PROGRESS.md`)
+- [ ] `start.ps1` (section 1.3), then `/health` returns healthy
+- [ ] The `sim` task (section 1.3) runs all 5 scenarios

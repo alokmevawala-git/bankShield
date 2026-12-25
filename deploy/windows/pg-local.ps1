@@ -29,8 +29,10 @@ function Start-Cluster {
     & $pgctl -D $Data status *> $null
     if ($LASTEXITCODE -eq 0) { Write-Host "[*] Cluster already running on port $Port"; return }
     # Start-Process (not a pipe): the server keeps inheriting the pipe, which would hang the script.
-    Start-Process -FilePath $pgctl -ArgumentList @("-D","`"$Data`"","-l","`"$(Join-Path $Data 'server.log')`"","-o","`"-p $Port`"","start") `
-        -WindowStyle Hidden -Wait | Out-Null
+    # Not -Wait either: it also waits for child processes, so it would wait for the server forever.
+    $starter = Start-Process -FilePath $pgctl -ArgumentList @("-D","`"$Data`"","-l","`"$(Join-Path $Data 'server.log')`"","-o","`"-p $Port`"","start") `
+        -WindowStyle Hidden -PassThru
+    $starter.WaitForExit(60000) | Out-Null   # pg_ctl itself returns once the server accepts connections
     for ($i = 0; $i -lt 30; $i++) {
         & $pgctl -D $Data status *> $null
         if ($LASTEXITCODE -eq 0) { Write-Host "[+] Cluster running on 127.0.0.1:$Port"; return }

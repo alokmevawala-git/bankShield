@@ -3,7 +3,7 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The Windows setup scripts and the vulnerable demo bank described below are **planned (phases P0 and P2b), not built yet**. Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
+> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **planned (phase P2b), not built yet**. Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
@@ -13,20 +13,43 @@ BankShield is an enterprise-grade cybersecurity operations platform designed for
 
 ### Prerequisites
 - **OS**: Windows 11 (PowerShell) for development, or Ubuntu 24.04 LTS (for example the attack VM)
-- **Database**: PostgreSQL 16+ running locally on port 5432
+- **Database**: PostgreSQL 16+ installed. On Windows, setup creates a private database cluster for the project on `127.0.0.1:5440`, so you don't need the PostgreSQL superuser password. The Ubuntu scripts and CI use port 5432.
 - **Runtimes**: Python 3.12 and Node.js 22 LTS. Use `backend\.venv-win` on Windows (a Linux venv cannot be reused).
 
 ### 1. Windows (development host)
-Install the tools once (PowerShell): `winget install Python.Python.3.12`, `winget install PostgreSQL.PostgreSQL.16`, `winget install OpenJS.NodeJS.LTS`. Then:
+Install the tools once, then open a **new** PowerShell window so they are on `PATH`:
 ```powershell
-py -3.12 -m venv backend\.venv-win
-backend\.venv-win\Scripts\pip install -r backend\requirements.txt
-cd backend
-..\backend\.venv-win\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+winget install Python.Python.3.12
+winget install PostgreSQL.PostgreSQL.16
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git
 ```
-In a second terminal: `cd frontend; npm ci; npm run dev`. One-command alternative (written, not yet run): `.\deploy\windows\setup.ps1`, then `.\tasks.ps1 test` and `.\deploy\windows\start.ps1`. Details: `docs/02-environment-and-system-setup.md`.
+Clone the repo and run setup from its root:
+```powershell
+git clone https://github.com/alokmevawala-git/bankShield.git
+cd bankShield
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
+```
+Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values, starts the private database, seeds the tables and demo users, and installs the frontend packages. It is safe to run again.
+
+Run the tests, then start and stop the platform:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test
+backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\start.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\stop.ps1
+```
+- `stop.ps1` stops the backend and frontend, not the database. The database is not a Windows service, so start it again after a reboot:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start
+```
+- Only one clone can run its database at a time, because the port (5440) is fixed in `pg-local.ps1`. Use the same script with `stop` to stop it.
+- The `-ExecutionPolicy Bypass` part applies to that one command only; it does not change your system setting.
+
+More detail: `docs/02-environment-and-system-setup.md`.
 
 ### 2. Ubuntu (original path, and the planned VM path)
+These scripts have not been re-tested since they were made path-independent. They need an existing `backend/.venv` and a PostgreSQL service on port 5432.
 ```bash
 ./scripts/start_backend.sh     # now repo-relative and bound to 127.0.0.1; to be replaced by deploy/linux/*.sh (P2b)
 ./scripts/start_frontend.sh
@@ -134,7 +157,7 @@ Run the full test suite (Windows PowerShell shown; use `.venv/bin/pytest tests/ 
 cd backend
 .\.venv-win\Scripts\python -m pytest tests -v
 ```
-The original README claimed all 25 tests pass with 0 warnings (**not yet verified; P0 will record the real result**). Coverage:
+The original README claimed all 25 tests pass with 0 warnings (verified in P0: all 25 pass on Windows and in CI on Linux; with 1 deprecation warning, not 0). Coverage:
 - Authentication & Anti-Enumeration (`test_auth.py`)
 - Telemetry Ingestion & Filtering (`test_events.py`)
 - Detection Heuristics (`test_detections.py`)
