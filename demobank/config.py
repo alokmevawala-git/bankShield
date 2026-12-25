@@ -10,6 +10,8 @@ ENV_FILE = Path(__file__).resolve().parent / ".env"
 
 
 class Settings(BaseSettings):
+    HARDENED: bool = False  # true switches every documented weakness off
+    FILES_DIR: Path = Path(__file__).resolve().parents[1] / "run" / "demobank-files"  # statements and planted fake files
     LISTEN_HOST: str = "127.0.0.1"
     LISTEN_PORT: int = 8100
     POSTGRES_SERVER: str = "127.0.0.1"

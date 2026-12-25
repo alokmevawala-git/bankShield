@@ -4,8 +4,10 @@ Usernames and account numbers match the event-level lab roster (cust001 / ACC-10
 results can be compared. All people, balances and passwords are invented.
 """
 import argparse
+import csv
 import random
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import bcrypt
 from sqlalchemy import create_engine, func, select
@@ -20,6 +22,12 @@ WEAK_PASSWORDS = ["password123", "welcome1", "bank2026", "qwerty123"]  # weak on
 FIRST = ["Asha", "Ben", "Carla", "Dev", "Elif", "Femi", "Grace", "Hugo", "Isha", "Jon"]
 LAST = ["Rao", "Smith", "Lopez", "Khan", "Meyer", "Okoye"]
 DESCRIPTIONS = ["Salary", "Rent", "Groceries", "Electricity bill", "Card payment", "Cash withdrawal"]
+
+# Planted loot for the path traversal weakness. Invented; the hosts and secrets do not exist.
+DECOYS = {
+    "etc/passwd": "root:x:0:0:root:/root:/bin/bash\nbank:x:1001:1001:Demo Bank (fake file):/srv:/usr/sbin/nologin\n",
+    "etc/bank/db-backup.conf": "# fake file\nhost=db.bank.example\nuser=backup\npassword=not-a-real-secret\n",
+}
 
 
 def _hash(password):
@@ -58,6 +66,24 @@ def seed(engine, reset=False, rng_seed=1):
                 db.add(BankAccount(account_number=MULE_ACCOUNT, user_id=user.id, balance=0))
         db.commit()
         return db.scalar(select(func.count()).select_from(BankUser))
+
+
+def write_files(engine, root):
+    """Write the planted files and one CSV statement per account under root. Overwrites earlier copies."""
+    root = Path(root)
+    for name, content in DECOYS.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    statements = root / "srv" / "statements"
+    statements.mkdir(parents=True, exist_ok=True)
+    with Session(engine) as db:
+        for acc in db.scalars(select(BankAccount)):
+            rows = db.scalars(select(BankTransaction).where(BankTransaction.account_id == acc.id).order_by(BankTransaction.created_at))
+            with open(statements / f"{acc.account_number}.csv", "w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["date", "counterparty", "amount", "description"])
+                w.writerows([f"{t.created_at:%Y-%m-%d}", t.counterparty, t.amount, t.description] for t in rows)
 
 
 if __name__ == "__main__":
