@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 1 of 11 phases done (P1). P0 nearly done (0.7 CI run and 0.8 tag left), P2 nearly done (extras left). P2b not started.
+**Overall progress:** 1 of 11 phases done (P1). P0 steps all done (fresh-clone check on Windows left), P2 nearly done (extras left). P2b not started.
 
 ---
 
@@ -18,8 +18,8 @@
 | Exact next step | **P2 extras**, then P2b. (1) Run the lab on 10 seeds at three speeds and report detection rates with 95% confidence intervals (no plan step number yet; add it to ROADMAP as 2.12). (2) Hold out 1 or 2 campaigns for later tuning, as the plan says. (3) Fix I6 only if it blocks a lab result (the fuzzing rule uses `datetime.now()`), otherwise leave it for P3. Then P2b (demo bank) once Q6 and Q7 are decided. P3 starts with the measured gaps: command injection recall 0.07 on public payloads, path traversal 0.31, SQLi 0.58, plus C3 to C6 and scenario C (I7). |
 | Commands to run first | PowerShell, repo root. If the machine was rebooted, start the private database first: `powershell -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start` (it is not a Windows service). Then: `.\tasks.ps1 test` (25 pass), `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q` (26 pass), `.\tasks.ps1 eval`, `.\tasks.ps1 lab`. Live lab run needs the backend: `.\deploy\windows\start.ps1`, then `backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay live`, then `.\deploy\windows\stop.ps1`. Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (execution policy blocks plain `.\x.ps1`). |
 | Files changed this session | Committed: `d872dca` (P0: `deploy/windows/pg-local.ps1`, `seed.py` and models fix, `requirements.lock`, setup and CI fixes), `3fc4953` (P2.6, P2.8: `lab/runner.py`, `lab/run_campaigns.py`, tests), `4a45b53` (P1.2, P1.9: `eval/fetch_public.py`, `build_public.py`, `build_corpus.py`, `run_eval.py`, public data, licences, tests). Uncommitted: `improvement/PROGRESS.md` and `ROADMAP.md` (this log). |
-| Half-finished work | P0: 0.7 (pushed to the existing `origin` remote; confirm the first CI run is green), 0.8 (tag `baseline-v0` not made; needs your OK). `Makefile` and the `.sh` scripts untested (Linux). P2: single seed only; held-out campaigns not set. P2b: not started; `deploy/linux/` not written. |
-| Needs from the user | Decide: VM hypervisor (Q6) and guest OS (Q7) before P2b; deadline (Q1); GeoIP source (Q3); design doc (Q5). Approve a public benign dataset download (G18). Say whether to tag `baseline-v0`. Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
+| Half-finished work | P0: `setup.ps1` not yet tried from a fresh clone on Windows (exit criterion). `Makefile` and the `.sh` scripts untested (Linux). P2: single seed only; held-out campaigns not set. P2b: not started; `deploy/linux/` not written. |
+| Needs from the user | Decide: VM hypervisor (Q6) and guest OS (Q7) before P2b; deadline (Q1); GeoIP source (Q3); design doc (Q5). Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
 | Warnings | Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
 ---
@@ -30,9 +30,9 @@
 |---|---|
 | Current phase | **P2 Event-level red-team lab** (extras), with P0 and P1 closed out |
 | Current step | P2 extras: 10 seeds with confidence intervals and held-out campaigns (not started) |
-| Status | P0 0.1 to 0.6 done; P1 done; P2 2.1 to 2.11 done. Backend 25/25 tests, lab and eval 26/26 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.11 done. Backend 25/25 tests, lab and eval 26/26 |
 | Next action | Run the lab on 10 seeds at three speeds, report intervals; then decide Q6 and Q7 and start P2b |
-| Blocked? | No. 0.7 needs a green CI run and 0.8 needs your OK, but neither blocks the next step |
+| Blocked? | No |
 
 ---
 
@@ -42,7 +42,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 | Phase | Priority | Status | Started | Finished | Notes |
 |---|---|---|---|---|---|
-| P0 Baseline and hygiene | M | In progress | 2026-12-26 | | 0.1 to 0.6 done and re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Left: 0.7 first green CI run, 0.8 tag `baseline-v0` (needs commit approval) |
+| P0 Baseline and hygiene | M | In progress | 2026-12-26 | | 0.1 to 0.8 done; 0.1 to 0.6 re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Left: exit check from a fresh clone on Windows (CI proves it on Linux) |
 | P1 Evaluation foundation | M | Done | 2026-12-26 | 2026-12-26 | 806 samples (270 author-written, 536 public), frozen split, runner with author vs public breakdown, baseline on train+val. Gaps: benign set is author-written only (G18). |
 | P2 Event-level red-team lab | M | In progress | 2026-12-26 | | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. Left: more seeds with confidence intervals, held-out campaigns. |
 | P2b Demo bank and live red team (VM) | M for live tests | Not started | | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` setup scripts, no Docker. Runs in an isolated VM. After P2, before P3. |
@@ -106,7 +106,7 @@ Status values: Open, Workaround, Resolved.
 | ID | Gap | Source | Phase | Priority |
 |---|---|---|---|---|
 | G1 | ~~Tests and simulations not run~~ Resolved 2026-12-26: 25/25 tests, 5 simulations run (A to D do not assert, I9) | Checked | P0 | Done |
-| G2 | Dependencies frozen (`requirements.lock`); CI workflow installs from the lockfile; first run result to be confirmed | Checked | P0 | Medium |
+| G2 | Dependencies frozen (`requirements.lock`); CI installs from the lockfile and the first run is green (2026-12-26). CI does not run the lab and eval tests | Checked | P0 | Done |
 | G3 | No labeled data or detection metrics | Checked | P1 | High |
 | G4 | Detectors are independent, with no correlation across events | Checked | P4 | High |
 | G5 | Regex rules likely bypassable by encoding | Reported (not tested) | P3 | High |
@@ -183,6 +183,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P0 0.7, 0.8 | Tagged `baseline-v0` on `f493661`. CI switched to `requirements.lock`, `main` pushed to the public GitHub repo, first CI run green for backend and frontend ([run](https://github.com/alokmevawala-git/bankShield/actions/runs/51862096536)). Commit `f493661`. | |
 | 2026-12-26 | P1 1.2, 1.9 | Downloaded 139 public text files (user approved), built the public corpus with rule-independent filters, re-split, new baseline; test caught a dedupe bug before use. Found the author-written corpus overstated recall (cmdi 0.86 vs 0.07 on public). Commit `4a45b53`. | |
 | 2026-12-26 | P2 2.6, 2.8 | Live replay reads detections and incidents from PostgreSQL; safe live DB reset (tested); live equals offline on all campaigns (seed 1, fast). Found I11. Commit `3fc4953`. | |
 | 2026-12-26 | P0 0.1 to 0.6 | Private PostgreSQL cluster (`pg-local.ps1`), fixed missing `blocked_ips` table (25/25 tests), ran the simulations on a clean DB, froze dependencies, demo-credential notices, re-check found and fixed `setup.ps1` and CI bugs (no seed step, `psql` on PATH). Commit `d872dca`. | |

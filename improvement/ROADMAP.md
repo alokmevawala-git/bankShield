@@ -34,8 +34,8 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 0.4 `backend/requirements.lock` written (50 pins from `.venv-win`). 2026-12-26.
 - [x] 0.5 Check `.env.example`, `.gitignore` and demo credentials (documented as demo only). `.env` is ignored and untracked; `.venv-win/` added. Demo-credential wording added to README and `.env.example`. 2026-12-26.
 - [x] 0.6 Task runner: `tasks.ps1` verified 2026-12-26 (test, eval, lab, lint-frontend, build-frontend all exit 0; `start.ps1`, `stop.ps1`, `setup.ps1` also run end to end). `Makefile` still untested (Linux).
-- [~] 0.7 GitHub Actions in `.github/workflows/ci.yml`: re-checked 2026-12-26 and added the missing `python seed.py` step (an empty CI database would have failed). Now installs from `requirements.lock`. Pushed to `origin`; first run result to be confirmed.
-- [ ] 0.8 Tag `baseline-v0` (only after the user approves a commit).
+- [x] 0.7 GitHub Actions in `.github/workflows/ci.yml`: re-checked 2026-12-26 and added the missing `python seed.py` step (an empty CI database would have failed). Now installs from `requirements.lock`. First run green for backend and frontend, 2026-12-26 ([run](https://github.com/alokmevawala-git/bankShield/actions/runs/51862096536)).
+- [x] 0.8 Tag `baseline-v0` on `f493661` (first commit with green CI). 2026-12-26.
 
 ### P1: Evaluation foundation
 - [x] 1.1 Create `eval/` layout (`data/`, `metrics.py`, `run_eval.py`). 2026-12-26.
