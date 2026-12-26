@@ -5,7 +5,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.security import is_ingest_token
 from app.models.ips import BlockedIP
 
 class IPSFirewallCache:
@@ -97,6 +99,7 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
     Perimeter IPS Firewall Middleware.
     Inspects all inbound HTTP requests before routing.
     If the client IP is in active quarantine, drops request immediately with HTTP 403 Forbidden.
+    Only exception: security events sent with the ingestion service token.
     """
 
     BYPASS_PATHS = {
@@ -108,6 +111,14 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
         "/favicon.ico"
     }
 
+    @staticmethod
+    def is_trusted_event(request: Request) -> bool:
+        """An event from a sender that holds the service token. Quarantine must not cut off our own telemetry:
+        an attack from (or behind the same address as) a monitored server would otherwise blind detection."""
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        return (request.method == "POST" and request.url.path == f"{settings.API_V1_STR}/events"
+                and scheme.lower() == "bearer" and is_ingest_token(token.strip()))
+
     async def dispatch(self, request: Request, call_next):
         # Whitelisted endpoints are never blocked
         if request.url.path in self.BYPASS_PATHS:
@@ -116,7 +127,7 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
         client_ip = IPSFirewallCache.get_client_ip(request)
 
         # Check quarantine status
-        if IPSFirewallCache.is_blocked(client_ip):
+        if IPSFirewallCache.is_blocked(client_ip) and not self.is_trusted_event(request):
             return JSONResponse(
                 status_code=403,
                 content={

@@ -1,5 +1,3 @@
-import secrets
-
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
 from jose import jwt, JWTError
@@ -8,6 +6,7 @@ from typing import List, Optional
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.security import is_ingest_token
 from app.models.user import User
 from app.schemas.auth import TokenData
 
@@ -17,10 +16,7 @@ ingest_scheme = HTTPBearer(auto_error=False, scheme_name="IngestToken", descript
 
 def require_ingest_token(cred: Optional[HTTPAuthorizationCredentials] = Depends(ingest_scheme)) -> None:
     """Only event senders that hold the service token may post events. User sessions are not accepted."""
-    expected = settings.INGEST_TOKEN
-    given = cred.credentials if cred else ""
-    # The empty check comes first: with no token configured, nothing is accepted
-    if not expected or not secrets.compare_digest(given.encode(), expected.encode()):
+    if not cred or not is_ingest_token(cred.credentials):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid ingestion token",

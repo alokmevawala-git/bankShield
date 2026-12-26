@@ -1,3 +1,4 @@
+import secrets
 import bcrypt
 from datetime import datetime, timedelta, timezone
 from typing import Any, Union, Optional
@@ -33,3 +34,8 @@ def create_access_token(subject: Union[str, Any], role: str, expires_delta: Opti
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
+
+def is_ingest_token(token: str) -> bool:
+    """True if token is the configured service token. With no token configured, nothing matches."""
+    expected = settings.INGEST_TOKEN
+    return bool(expected) and secrets.compare_digest(token.encode(), expected.encode())

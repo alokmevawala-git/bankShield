@@ -72,11 +72,13 @@ def test_live_attack_is_detected(make, bankshield):
     assert set(rules()) == {"NETWORK_RECON_SCANNER", "BRUTE_FORCE_SUSPECTED", "PRIVILEGED_ACCESS_ABUSE", "SQL_INJECTION_INDICATOR"}
 
 
-def test_attack_from_the_banks_own_address_cuts_off_the_events(make, bankshield):
-    """Known limitation (I15): BankShield then quarantines the bank too, so live attacks need another source address."""
-    transport, _ = bankshield
-    stats = _attack(make, transport, BANK_HOST)
-    assert stats["failed"] > 0 and stats["sent"] + stats["failed"] == 10
+def test_attack_from_the_banks_own_address_does_not_cut_off_the_events(make, bankshield):
+    """I15: BankShield quarantines the bank's address too, but keeps accepting its authenticated events."""
+    from app.core.middleware import IPSFirewallCache
+    transport, rules = bankshield
+    assert _attack(make, transport, BANK_HOST)["sent"] == 10
+    assert IPSFirewallCache.is_blocked(BANK_HOST)
+    assert rules()[-1] == "SQL_INJECTION_INDICATOR"  # the last step, after the quarantine
 
 
 @pytest.mark.parametrize("token", ["", "wrong-token"])
