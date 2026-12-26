@@ -46,6 +46,28 @@ def test_disguised_payload_is_detected(rule, text):
     assert rule(event(text)) is not None
 
 
+@pytest.mark.parametrize("text", [
+    "; echo $HOME", "|| ping -c 5 192.0.2.1", "&& dir C:\\", "| /usr/bin/id", "`tail -n 5 app.log`", "$(hostname)", "x;ps",
+    "a\nwhoami", "& type C:\\app.ini", "; find / -perm -4000", "; sleep 10", "; 'grep' -r key .", "1|(ls)", "/usr/local/bin/python x",
+    "system('id')", "shell_exec($x)", "$((7*6))", '<!--#exec cmd="x"-->', "() { :;}; x", "& for %i in (a b) do x",
+    "; net user guest", "; taskkill /im app.exe", "| python3 -c 'x'", "; perl run.pl",
+])
+def test_command_injection_shapes(text):
+    assert evaluate_command_injection(event(text)) is not None
+
+
+@pytest.mark.parametrize("text", [
+    "passport & id card", "name; id: 42", "Search & find my branch", "price | sort by date", "Alexa & Echo Dot", "call; ping me later",
+    "cash & more", "head office & tail end", "skills: java | python | perl", "terms; time and date", "PS: thanks & PS call me",
+    "operating system (Windows)", "ordering system (new)", "bill & env charges", "a=1&dir=asc&ps=20&sort=date&host=web",
+    "transfer $(500)", "cost $5 + $6", "Mr & Mrs Cat", "net users & net income", "for 5% in (savings)", "rent; sleep well",
+    "line one\ntype of account: savings\nid: 7", "food & date night", "/cabin/date", "wait () { }", "fees & last month's bill",
+    "who | what | when", "print; copy to me", "time; more than 5", "R&D; host a meeting",
+])
+def test_ordinary_text_is_not_command_injection(text):
+    assert evaluate_command_injection(event(text)) is None
+
+
 def test_scanner_name_split_by_zero_width_space():
     assert evaluate_network_recon(event("sql\u200bmap/1.7", key="user_agent"))["rule_name"] == "NETWORK_RECON_SCANNER"
 
@@ -60,7 +82,9 @@ def test_ordinary_text_is_not_flagged(text):
 
 
 @pytest.mark.parametrize("hostile", ["-" * 50_000 + "x", "-- " * 20_000 + "x", "'" + " " * 50_000 + "x", "'#" * 25_000 + "x",
-                                     "select," * 8_000, "' " * 25_000, "&" * 50_000, "%27" * 20_000 + "x"])
+                                     "select," * 8_000, "' " * 25_000, "&" * 50_000, "%27" * 20_000 + "x",
+                                     ";" + " " * 50_000 + "x", "; echo " * 8_000, "; echo " + "a" * 50_000, "for /f \"" * 6_000, "$((" * 15_000,
+                                     "net " * 12_000, "\n" * 50_000])
 def test_hostile_input_does_not_stall_the_rules(hostile):
     start = time.perf_counter()
     for rule in PAYLOAD_RULES:

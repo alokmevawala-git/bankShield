@@ -77,3 +77,18 @@ The P1 numbers equal those after 3.3: the new rules read event history, not payl
 | needs_evaluation | cmdi | 94.0% | 94.2% |
 | needs_evaluation | path | 70.3% | 52.3% |
 | needs_evaluation | scanner | 100.0% | 100.0% |
+
+## Added later: step 3.10, command injection rule
+
+The tables above are from step 3.9. Step 3.10 changed only the command injection rule. Lab results stayed identical.
+
+| Command injection, train+val | Before P3 | After 3.9 | After 3.10 |
+|---|---|---|---|
+| Recall, all | 0.257 | 0.277 | 0.764 |
+| Recall, public payloads only | | 0.080 | 0.690 |
+| False-positive rate | 0.031 | 0.000 | 0.000 |
+
+- Tuned on train only. On validation alone, public recall went from 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%).
+- Validation comes from the same public sources as train, and all benign samples are author-written.
+- With text disguised as decimal HTML entities, 7 of 97 benign samples are flagged by any rule instead of 6.
+- Sources: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.

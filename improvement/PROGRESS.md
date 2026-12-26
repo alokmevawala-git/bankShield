@@ -12,18 +12,17 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0, P1, P2, P2b done. P3: all 9 steps done. All are pushed (3.7 to 3.9 in the commit titled "P3.7-P3.9").
+**State:** P0, P1, P2, P2b done. P3: all 10 steps done. All are pushed (3.10 in the commit titled "P3.10").
 
 **Next:**
 1. Check that CI is green for the last push: `gh run list`.
-2. **Decision for the user (G20):** command injection recall on public payloads is only 0.08 and no step covers it. Add a step for it before P4, or carry it as a limitation?
-3. Then **P4, step 4.1** (entity extraction). Open question Q5: is there a design document for temporal correlation? Read the P4 parts of `PLAN.md` and `ROADMAP.md`. Useful input: every rule has a tactic in `attack_tags.py`; every alert still opens its own incident (G25); G28, G29 and G31 affect how chains are built.
+2. Then **P4, step 4.1** (entity extraction). Open question Q5: is there a design document for temporal correlation? Read the P4 parts of `PLAN.md` and `ROADMAP.md`. Useful input: every rule has a tactic in `attack_tags.py`; every alert still opens its own incident (G25); G28, G29 and G31 affect how chains are built.
 
 **Results of P3** (development data, event-level lab; the author wrote both attacks and rules): `lab/results/p3_before_after.md`. C6 86.6/86.9/86.6% of events (fast/normal/slow), C7 70/70/0%, C3 60.2/60.1/20.4%, C5 25.0/7.5/0%. Benign flagged: 360 of 23,553 in the development stream (333 are the misused analyst account's own normal reads, G29) and 80 of 9,122 in C7 (all school fees, G28).
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (159 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (220 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (112 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -38,9 +37,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P4 Correlation engine** (not started). P0, P1, P2, P2b and P3 are done |
-| Current step | P3 finished (3.1 to 3.9). Next: 4.1 |
-| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. P3.1 to 3.4 pushed, 3.5 and 3.6 pushed (`17c172f`), 3.7 to 3.9 pushed. Backend 159/159, lab/eval/demobank/attacks 112/112 (Windows) |
-| Next action | User decision: a step for G20? Then 4.1. |
+| Current step | P3 finished (3.1 to 3.10). Next: 4.1 |
+| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. P3.1 to 3.4 pushed, 3.5 and 3.6 pushed (`17c172f`), 3.7 to 3.9 pushed (`cefbc5a`), 3.10 pushed. Backend 220/220, lab/eval/demobank/attacks 112/112 (Windows) |
+| Next action | Start 4.1. |
 | Blocked? | No |
 
 ---
@@ -93,6 +92,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 - [x] 2026-12-26: P3.1 to P3.4 done. Payloads that a rule catches undisguised no longer escape when disguised with a decodable trick (pooled escape rate: SQLi 48.7% to 0.1%, command injection 87.0% to 1.6%, path 77.0% to 0.2%, scanner 50% to 0%). Wiring the normalizer in raised false positives on URL-encoded ordinary text from 3/97 to 18/97, the same as plain text; tightening the SQL and command patterns brought both to 1/97 and lost 6 SQLi true positives and 11 any-rule ones. Tricks that need evaluation still work (escape 38% to 100%). Rules cost 0.15 ms per event, up from 0.03. Lab campaign coverage unchanged (3 seeds, 3 speeds, development set).
 
+- [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
 - [x] 2026-12-26: P3.7 done. `STRUCTURING_SUSPECTED` (T1657: 3 or more transfers of 8,000 to 9,999 by one user or account in 24 h) and `MULE_FAN_IN_SUSPECTED` (T1657: 5 or more senders to one account in 24 h, each 1,000 or more, 10,000 or more in total). New development campaign C7 with harmless look-alikes: 70% of events at fast and normal speed, 0% low-and-slow. 80 of 240 school-fee payments flagged; no utility bill or large purchase flagged.
@@ -160,7 +160,7 @@ Status values: Open, Workaround, Resolved.
 | G17 | ~~Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL~~ Resolved 2026-12-26 (2b.6): `deploy/linux/*.sh` are repo-relative, no WSL, private cluster. Old scripts left in place but unused | Checked | P2b | Done |
 | G18 | Benign samples are all author-written (122 of 806, prevalence about 85% malicious), so FPR and precision rest on author text. Public benign traffic needed | Checked | P1 follow-up / P8 | High |
 | G19 | Labels on the 536 public samples are source-asserted (about 4 of 48 inspected looked questionable). Hand-label a sample or report it as a threat to validity | Checked | P8 / P9 | Medium |
-| G20 | Command injection recall on public payloads is 0.08 even after normalization: the patterns list about a dozen commands and miss `echo`, `/usr/bin/id`, `ping`, `dir`, `system()`. Public path (0.32) and SQLi (0.59) recall have the same cause | Checked | P3 (not in a step yet) | High |
+| G20 | ~~Command injection recall on public payloads is 0.08~~ Improved 2026-12-26 (3.10): 0.69 on train+val, 0.63 on validation alone. Still missed: aliases, wildcards, variables inside words, rare programs, and mail commands that the public set labels as command injection. Validation comes from the same public sources as train, so other sources may score lower. Public path (0.32) and SQLi (0.59) recall are still low, with the same cause (short pattern lists) | Checked | P9 (limitation) | Medium |
 | G21 | The false-positive gain is partly in-sample. The patterns were tightened on the train benign text (16 to 0 of 73), and the lab draws its hard negatives from that same text, so its 0 flagged is not independent. Validation went from 2 to 1 of 24. Quote only validation, the final test run or public benign data (G18) as evidence | Checked | P8 / P9 | High |
 | G22 | While building P3 the author-written payload list in `eval/build_corpus.py` was read, and it contains samples that later went to the test split. The test split was not opened or evaluated, and patterns were tuned on train errors only | Checked | P9 (threat to validity) | Low |
 | G23 | The spraying rule counts users per address, so five customers behind one shared address who fail and never log in within 24 h raise a false alert. In the lab every customer has their own IP, so its zero false positives do not cover this | Checked | P8 / P9 | Medium |
@@ -192,12 +192,12 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 159 / 159 (2026-12-26, after P3.8); repo-root tests 112 / 112 | all |
+| pytest passed / total | ? / 25 | 220 / 220 (2026-12-26, after P3.10); repo-root tests 112 / 112 | all |
 | Simulation scenarios passing | ? / 5 | 4 / 5 produce a detection; C gives 0 (2026-12-26, clean DB) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
-| Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
+| Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | P3.3: 0.505 (author 1.000, public 0.319) / 0.000. Before: 0.444 / 0.000 | |
-| Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.3: 0.607 (56 samples). Before: 0.411 | |
+| Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
 | Alerts per incident (with correlation) | | | |
@@ -240,6 +240,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | New development campaigns run as their own stream (`SEPARATE` in `lab/holdout.py`); C7 is the first. | Adding a campaign to the development stream changes its random draws, so results would no longer compare with the baseline. |
 | 2026-12-26 | Structuring counts transfers from 8,000 (80% of the limit), 3 in 24 h; fan-in needs 5 senders of 1,000 or more. | `lab/results/p3_thresholds.md`. From 9,000 misses more than half. Three senders detect more but flag more school fees. |
 | 2026-12-26 | Insider rule: 2,000 records in 24 h or 30 resources in 1 h. | 30 is the lowest compared resource limit with no false alert on normal work without an attack; 20 flagged 29 of 688 and 25 flagged 10. |
+| 2026-12-26 | Added step 3.10 for command injection. Commands that are also English words need a shell-looking argument, and `id` or `ps` only count at the end of a command. | User choice (G20). Keeps ordinary text such as "passport & id card" or "sort by date" unflagged. Tuned on train only; validation was scored once, after tuning. |
 | 2026-12-26 | The rules of 3.7 and 3.8 use confidence 0.75, like impossible travel. | Keeps the risk score under the auto-quarantine limit, so customers and analysts are not locked out by one alert. |
 | 2026-12-26 | P3.3 is measured on train+val, not on the test split as the P3 text in PLAN.md says. | The test split stays frozen until the final run (P8.6). |
 | 2026-12-26 | Rules match the raw text first, then the normalized views. | Normalization can then only add detections, never hide one. |
@@ -253,6 +254,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P3 3.10 | Pushed 3.7 to 3.9 (`cefbc5a`, CI green). Widened the command injection rule, 61 more backend tests, P1, evasion and lab re-run. Pushed. | |
 | 2026-12-26 | P3 3.7 to 3.9 | Pushed 3.5 and 3.6 (`17c172f`, CI green). Structuring, mule fan-in and insider rules with 28 backend tests, campaign C7, threshold comparison, full P1 and P2 re-run. P3 finished and pushed. | |
 | 2026-12-26 | Handoff | Next-session brief rewritten and shortened. Older briefs removed (they are in git history). | |
 | 2026-12-26 | P3 3.5 | Impossible-travel rule with made-up locations, 10 tests, 10-seed lab run. Q3 closed. Uncommitted. | |

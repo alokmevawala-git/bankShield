@@ -82,6 +82,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 3.7 Structuring and mule fan-in rule (`rules/structuring.py`), tests, and new development campaign C7 with harmless look-alikes, run as its own stream (`lab/results/p3_thresholds.md`). Slow attacks and school fees are known limits. C4 was not used. 2026-12-26.
 - [x] 3.8 Insider bulk-access rule (`rules/insider_bulk_access.py`: records per day, resources per hour), tests, measured on C6. 2026-12-26.
 - [x] 3.9 P1 and P2 evaluations re-run, before and after in `lab/results/p3_before_after.md`. C2, C4 and the test split left for P8.6. 2026-12-26.
+- [x] 3.10 Command injection recall on public payloads (G20, added by user decision): patterns widened on train only, look-alike tests, validation scored once. Public recall 0.08 to 0.69 on train+val, 0.63 on validation. 2026-12-26.
 
 ### P4: Correlation engine
 - [ ] 4.1 Entity extraction and indexing (user, IP, session, account).
