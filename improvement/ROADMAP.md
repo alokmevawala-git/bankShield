@@ -67,7 +67,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2b.2 Bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), plus the `DEMOBANK_HARDENED` toggle and tests for both modes (`demobank/bank.py`, 38 new tests, also checked on PostgreSQL). 2026-12-26.
 - [x] 2b.3 Event middleware: every request posts an event to BankShield (`demobank/events.py`, background queue, 16 new tests including an end-to-end attack through BankShield's real endpoint and rules). 2026-12-26.
 - [x] 2b.4 Ingestion service token on `/api/v1/events` (moved from P6.3), used by the demo bank, the lab client and the simulations; created by `scripts/ingest_token.py`; 11 new tests. 2026-12-26.
-- [ ] 2b.5 `attacks/` scripts for C1 to C6 with ground-truth labels in `attacks/out/`.
+- [x] 2b.5 `attacks/` scripts for C1 to C6 (`attacks/campaigns.py`, `attacks/run.py`) with a safety preflight, source-IP rotation and ground-truth labels in `attacks/out/`; 12 tests including a live C1 end-to-end through BankShield's real rules. 2026-12-26. Real two-server socket rehearsal deferred to 2b.8 (auto mode blocked launching it this session).
 - [ ] 2b.6 `deploy/linux` scripts: `setup.sh`, `start.sh`, `stop.sh`, `reset.sh` (idempotent, relative paths).
 - [~] 2b.7 `deploy/windows` setup, start, stop written for BankShield only (extend for demobank); still to add reset,, `SECURITY.md`, VM safety guide in the README.
 - [ ] 2b.8 Fresh-VM rehearsal (snapshot, clone, setup, start, attack, reset) and the live versus event-level comparison table.

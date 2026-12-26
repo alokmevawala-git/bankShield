@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 to 2b.4 done).
+**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 to 2b.5 done).
 
 ---
 
@@ -14,11 +14,11 @@
 
 | Field | Value |
 |---|---|
-| Written on | 2026-12-26 (session 3, after 2b.4) |
-| Exact next step | **P2b step 2b.5**: `attacks/` scripts for C1 to C6 against the demo bank, with ground-truth labels in `attacks/out/`. Refuse any target that is not loopback or private and does not identify itself as the demo bank in `/health`. Use source addresses other than the bank's own (I15). C2 and C4 are held out: write them, but do not tune detection on them. |
-| Commands to run first | PowerShell, repo root. After a reboot, start the database: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (31 pass). Other tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (99 pass). Demo bank: `backend\.venv-win\Scripts\python -m demobank`, then `http://127.0.0.1:8100/health` (database already created and seeded on this PC). |
-| Files changed this session | Committed locally, not pushed: `0445f3b` (2b.2), `cfd9b15` (2b.3). 2b.4, **not committed**: new `scripts/ingest_token.py`, `backend/tests/conftest.py`, `backend/tests/test_ingest_auth.py`, `lab/tests/test_ingest_token.py`; changed backend `config.py`, `deps.py`, `events.py` and tests, `demobank/`, `lab/runner.py`, the `scripts/sim_*.py` files, both Windows setup scripts, README files and the tracker files. |
-| Half-finished work | P2b: live attack scripts in progress (2b.5). `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). `deploy/linux/` not written (2b.6). `Makefile` and the `.sh` scripts untested; `setup_backend_venv.sh` imports `passlib`, which is not installed (I13). For 2b.5: attack from source addresses other than the bank's own (I15); C2 has no live command injection target, and C4 victims need enough balance for several 9,000+ transfers. |
+| Written on | 2026-12-26 (session 3, after 2b.5) |
+| Exact next step | **P2b step 2b.6**: `deploy/linux/` scripts (`setup.sh`, `start.sh`, `stop.sh`, `reset.sh`) for Ubuntu Server 24.04, idempotent, relative paths, bind 127.0.0.1 (or the host-only address). Then 2b.7 (extend the Windows scripts and docs for the demo bank) and 2b.8 (fresh-VM rehearsal and the live-vs-event comparison table). The Ubuntu Server 24.04.5 ISO is downloading to the user's Downloads folder. |
+| Commands to run first | PowerShell, repo root. Start the database after a reboot: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (32 pass). Repo-root tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests attacks\tests -q` (110 pass). Attacks (needs both servers up, bank vulnerable): `backend\.venv-win\Scripts\python -m attacks.run --campaigns all`. |
+| Files changed this session | Committed locally, not pushed: `0445f3b` (2b.2), `cfd9b15` (2b.3), `acd544f` (2b.4), `140aad0` (I15 fix). 2b.5, **not committed**: new `attacks/` package (`client.py`, `campaigns.py`, `run.py`, 3 test files, `README.md`); changed `.gitignore`, `.github/workflows/ci.yml`, and the tracker files. |
+| Half-finished work | P2b: `deploy/linux/` not written (2b.6); Windows scripts do not yet handle the demo bank (2b.7); no fresh-VM rehearsal yet (2b.8). `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). `deploy/linux/` not written (2b.6). `Makefile` and the `.sh` scripts untested; `setup_backend_venv.sh` imports `passlib`, which is not installed (I13). |
 | Needs from the user | Deadline (Q1): decides whether P2b, P6 and P7 fit. Before 2b.6: create the VirtualBox VM (Ubuntu Server 24.04 64-bit with OpenSSH, NAT for setup, then host-only). GeoIP source (Q3) before P3. Design doc (Q5) before P4. Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
 | Warnings | The demo bank is now exploitable: on the host run only its own tests, and keep it on 127.0.0.1. The GitHub repo is public. C2 and C4 are held out: never tune on them. Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
@@ -29,9 +29,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P2b Demo bank and live red team**. P0, P1 and P2 are done |
-| Current step | 2b.1 to 2b.4 done. Next: 2b.5 |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 31/31 tests, lab, eval and demo bank 99/99 |
-| Next action | Live attack scripts (2b.5). Create the Ubuntu Server 24.04 VM before 2b.6 |
+| Current step | 2b.1 to 2b.5 done. Next: 2b.6 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 32/32 tests, lab/eval/demobank/attacks 110/110 |
+| Next action | Write the `deploy/linux` scripts (2b.6) on, or ready for, the new Ubuntu Server VM. |
 | Blocked? | No |
 
 ---
@@ -74,6 +74,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P2b.2 done. Bank endpoints with six documented weaknesses, each tested as an attack in vulnerable and hardened mode (38 new tests). Also run on PostgreSQL in a temporary schema: injection works only when vulnerable, 15 parallel transfers cannot overdraw, 15 parallel guesses stop at 5 when hardened.
 - [x] 2026-12-26: P2b.3 done. Every bank request becomes a BankShield event through a background queue. An end-to-end test runs a C1-style attack on the bank and BankShield's real endpoint raises four different rules (scanner, brute force, privilege abuse, SQL injection).
 - [x] 2026-12-26: P2b.4 done. `POST /api/v1/events` needs a service token. Live check with both servers running (bank hardened, loopback): bank events arrived and were stored, a request without the token got 401, and all 5 simulations ran.
+- [x] 2026-12-26: P2b.5 done. `attacks/` drives real HTTP attacks (C1-C6) at the demo bank with a safety preflight (refuses non-demo-bank or non-local targets) and writes ground-truth labels. A live C1 end-to-end test raises scanner, brute-force and privilege-abuse rules through BankShield's real engine. Real two-server socket run deferred to 2b.8 (auto mode blocked launching servers this session).
 - [~] 2026-12-26: P0.5, P0.6, P0.7 drafted, uncommitted and not run: hygiene checked (`backend/.env` is git-ignored and untracked, only `.env.example` is tracked), `Makefile`, `.github/workflows/ci.yml`, `.venv-win/` added to `.gitignore`.
 - [x] 2026-12-26: Read the 5 `scripts/sim_*.py`: they only send HTTP to 127.0.0.1:8000, with no `subprocess`, sockets or file deletion.
 
@@ -99,6 +100,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I13 | 2026-12-26 | P2b | `scripts/setup_backend_venv.sh` checks for `passlib`, which is not in the requirements (found by reading, not run) | Ubuntu setup will probably fail at that check | Open | Replaced by `deploy/linux/setup.sh` in 2b.6 |
 | I14 | 2026-12-26 | P1 | First CI run of the eval tests failed (`2200101`): the frozen split hashes were taken from CRLF files, and Linux checks them out with LF | `verify_frozen` and `run_eval` would refuse to run on Linux; data unchanged | Resolved (CI green on `dce4e64`, [run](https://github.com/alokmevawala-git/bankShield/actions/runs/51865778197)) | `eval/hashing.py` normalises newlines before hashing. The recorded hashes were not changed |
 | I15 | 2026-12-26 | P2b | An attack from the bank's own address (for example both on 127.0.0.1) makes BankShield quarantine that address, and it then refuses the bank's events with HTTP 403 | Detection goes blind part-way through a same-machine attack | Resolved 2026-12-26 | The IPS quarantine now exempts `POST /events` carrying the valid ingestion token, so a quarantined server keeps reporting. End-to-end test confirms a same-address attack stays fully visible. |
+| I16 | 2026-12-26 | P2b | Auto mode blocked launching BankShield + demo bank together to run live attacks over real sockets (flagged as destructive) | The real-socket live run is unverified this session; in-process end-to-end test still passes | Open | Run it in the VM at 2b.8, or with the user's approval / a Bash permission rule |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Workaround (2026-12-26: scripts now use repo-relative paths and bind 127.0.0.1, via `scripts/_common.sh`; untested) | Replace with `deploy/` scripts bound to 127.0.0.1 (P2b) |
 
 Status values: Open, Workaround, Resolved.
@@ -200,6 +202,7 @@ Status values: Open, Workaround, Resolved.
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
 | 2026-12-26 | P2b 2b.5 start | Added the I15 fix: IPS quarantine exempts authenticated event ingestion (3 new tests). Resolved I15. | |
+| 2026-12-26 | P2b 2b.5 | attacks/ package (C1-C6), safety preflight, source-IP rotation, ground-truth labels, 12 tests incl. live C1 detection. Ubuntu Server ISO download started. Auto mode blocked the real two-server run (I16). | |
 | 2026-12-26 | P2b 2b.4 | Ingestion token for the backend and every sender, `scripts/ingest_token.py`, 11 new tests, live check of both servers. VM changed to Ubuntu Server 24.04. | |
 | 2026-12-26 | P2b 2b.3 | Event middleware and background sender, 16 new tests, end-to-end detection check. Found I15. GitHub CLI installed, CI confirmed green on `dce4e64`. VM choice: VirtualBox (Xubuntu first, then changed to Ubuntu Server 24.04). | |
 | 2026-12-26 | P2b 2b.2 | Bank endpoints, six weaknesses, `DEMOBANK_HARDENED`, 38 new tests, PostgreSQL check, README table. |  |

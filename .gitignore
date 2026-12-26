@@ -75,6 +75,9 @@ run/
 # Generated lab runs (reproducible from seed; summaries are kept in lab/results/)
 lab/out/
 
+# Generated live-attack runs (ground truth per run; not reproducible, they hit a live server)
+attacks/out/
+
 # Local PostgreSQL cluster (deploy/windows/pg-local.ps1)
 .pgdata/
 .pgdata.superuser.pw
