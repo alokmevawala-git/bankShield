@@ -189,7 +189,10 @@ def test_tokens_cannot_be_used_for_something_else(client, clock):
     old = jwt.encode({"sub": "ann", "role": "analyst", "exp": time.time() + 60}, settings.SECRET_KEY, "HS256")  # from before P6.4
     forged = jwt.encode({"sub": "ann", "typ": "access", "exp": time.time() + 60}, PUBLIC_KEY, "HS256")
     expired = create_access_token("ann", "analyst", timedelta(seconds=-1))
-    for token in (ticket, old, forged, expired, "x"):
+    # Only HS256 counts. The known flaw of python-jose (PYSEC-2026-4298) needs a server that accepts more than one method.
+    other_method = jwt.encode({"sub": "ann", "typ": "access", "exp": time.time() + 60}, settings.SECRET_KEY, "HS512")
+    unsigned = "eyJhbGciOiJub25lIn0." + access.split(".")[1] + "."  # {"alg":"none"}
+    for token in (ticket, old, forged, expired, other_method, unsigned, "x"):
         assert client.get(f"{AUTH}/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
     for token in (access, "x", create_mfa_token("nobody")):
         assert verify(client, token, "123456").status_code == 401 and client.post(f"{AUTH}/mfa/setup", json={"mfa_token": token}).status_code == 401

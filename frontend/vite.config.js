@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    host: '0.0.0.0',
+    host: '127.0.0.1', // the start scripts set another one with BIND_HOST
     port: 5173,
     proxy: {
       '/api': {

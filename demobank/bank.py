@@ -146,7 +146,7 @@ def request_reset(body: ResetRequestIn, request: Request, db: Session = Depends(
             token = secrets.token_urlsafe(32)
         else:
             # WEAKNESS CWE-340 (C1): the token depends only on the username and today's UTC date
-            token = hashlib.md5(f"{body.username}:{datetime.now(timezone.utc):%Y-%m-%d}".encode()).hexdigest()[:8]
+            token = hashlib.md5(f"{body.username}:{datetime.now(timezone.utc):%Y-%m-%d}".encode()).hexdigest()[:8]  # nosec B324
         request.app.state.resets[body.username] = (token, time.monotonic() + RESET_TTL_S)
         request.app.state.outbox[body.username] = token
     return {"message": "If the user exists, a reset token was sent"}
@@ -227,7 +227,7 @@ def search_statements(q: str = "", user: BankUser = Depends(current_user), db: S
         return [dict(r) for r in rows]
     # WEAKNESS CWE-89 (C2): the search text is pasted into the SQL statement
     sql = ("SELECT id, created_at, counterparty, amount, description FROM bank_transactions "
-           f"WHERE account_id IN (SELECT id FROM bank_accounts WHERE user_id = {user.id}) AND description LIKE '%{q}%'")
+           f"WHERE account_id IN (SELECT id FROM bank_accounts WHERE user_id = {user.id}) AND description LIKE '%{q}%'")  # nosec B608
     try:
         # no_parameters: send the text as it is, otherwise the driver reads "%" as a placeholder
         rows = db.connection().exec_driver_sql(sql, execution_options={"no_parameters": True}).mappings()

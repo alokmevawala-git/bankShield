@@ -18,7 +18,8 @@ def run_brute_force_attack():
         print(f"[*] Attempt {idx}/{len(passwords)}: Trying password '{pwd}' for user '{target_user}'...")
         res = requests.post(
             f"{BASE_URL}/auth/login",
-            json={"username": target_user, "password": pwd}
+            json={"username": target_user, "password": pwd},
+            timeout=30
         )
         print(f"    --> Auth API Response HTTP {res.status_code}")
 
@@ -33,17 +34,18 @@ def run_brute_force_attack():
                 "resource": "/api/v1/auth/login",
                 "severity": "medium",
                 "metadata": {"attempt_index": idx, "failure_reason": "bad_password"}
-            }
+            },
+            timeout=30
         )
         time.sleep(0.2)
 
     print("\n[+] Attack simulation finished. Verifying detection and incident creation...")
     headers = analyst_headers()
 
-    detections = requests.get(f"{BASE_URL}/detections?rule_name=BRUTE_FORCE_SUSPECTED", headers=headers).json()
+    detections = requests.get(f"{BASE_URL}/detections?rule_name=BRUTE_FORCE_SUSPECTED", headers=headers, timeout=30).json()
     print(f"[+] Total BRUTE_FORCE_SUSPECTED detections found: {len(detections)}")
 
-    incidents = requests.get(f"{BASE_URL}/incidents?status=NEW", headers=headers).json()
+    incidents = requests.get(f"{BASE_URL}/incidents?status=NEW", headers=headers, timeout=30).json()
     print(f"[+] Active NEW incidents in triage queue: {len(incidents)}")
     if incidents:
         print(f"    --> Latest Incident: #{incidents[0]['incident_number']} | Title: {incidents[0]['title']}")

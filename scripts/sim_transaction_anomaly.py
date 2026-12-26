@@ -23,7 +23,8 @@ def run_transaction_anomaly():
             "resource": "/api/v1/banking/transfer",
             "severity": "info",
             "metadata": {"amount": 35000.00, "source_account": "ACCT-9874561230", "dest_account": "ACCT-OFFSHORE-09"}
-        }
+        },
+        timeout=30
     )
 
     # 2. Rapid Velocity Burst (4 transfers within 10 seconds)
@@ -39,13 +40,14 @@ def run_transaction_anomaly():
                 "resource": "/api/v1/banking/transfer",
                 "severity": "low",
                 "metadata": {"amount": 4000.00, "source_account": "ACCT-9874561230", "dest_account": f"ACCT-TEMP-00{i}"}
-            }
+            },
+            timeout=30
         )
         time.sleep(0.1)
 
     headers = analyst_headers()
 
-    detections = requests.get(f"{BASE_URL}/detections?severity=medium", headers=headers).json()
+    detections = requests.get(f"{BASE_URL}/detections?severity=medium", headers=headers, timeout=30).json()
     print(f"\n[+] Total transaction anomaly detections found: {len(detections)}")
     return all(r.ok and r.json()["detections_triggered"] > 0 for r in (transfer, burst))
 

@@ -33,8 +33,8 @@ def run_ids_ips_simulation():
     }
 
     # Quarantine needs two alerting events (P5), so the attacker tries twice.
-    requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload)
-    event_res = requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload)
+    requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload, timeout=30)
+    event_res = requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload, timeout=30)
     if event_res.status_code != 201:
         print("[!] Ingestion failed:", event_res.text)
         return False
@@ -43,7 +43,7 @@ def run_ids_ips_simulation():
     print(f"    --> Event Ingested (ID={event_data.get('event_id')}), Detections={event_data.get('detections_triggered')}")
 
     # Step 3: Verify IDS Detection Alert
-    det_res = requests.get(f"{BASE_URL}/detections?rule_name=COMMAND_INJECTION_EXPLOIT", headers=headers)
+    det_res = requests.get(f"{BASE_URL}/detections?rule_name=COMMAND_INJECTION_EXPLOIT", headers=headers, timeout=30)
     detections = det_res.json()
     print(f"[+] IDS Rule Triggered: COMMAND_INJECTION_EXPLOIT (Count: {len(detections)})")
     if detections:
@@ -51,7 +51,7 @@ def run_ids_ips_simulation():
         print(f"    --> Severity: {latest.get('severity')}, Confidence: {latest.get('confidence_score')}")
 
     # Step 4: Verify SOAR Auto-Quarantine Triggered
-    status_res = requests.get(f"{BASE_URL}/ips/status/{hostile_ip}", headers=headers)
+    status_res = requests.get(f"{BASE_URL}/ips/status/{hostile_ip}", headers=headers, timeout=30)
     is_blocked = status_res.json().get("is_blocked", False)
     print(f"[+] SOAR Auto-Quarantine Check for {hostile_ip}: BLOCKED={is_blocked}")
     if not is_blocked:
@@ -63,7 +63,8 @@ def run_ids_ips_simulation():
     attack_req = requests.post(
         f"{BASE_URL}/auth/login",
         headers={"X-Forwarded-For": hostile_ip},
-        json={"username": "admin", "password": "AnyPassword"}
+        json={"username": "admin", "password": "AnyPassword"},
+        timeout=30
     )
     print(f"    --> Perimeter Firewall Response: HTTP {attack_req.status_code}")
     if attack_req.status_code == 403:
@@ -73,12 +74,12 @@ def run_ids_ips_simulation():
         return False
 
     # Step 6: Verify Active Ban in IPS SOC Console Table
-    blocked_list = requests.get(f"{BASE_URL}/ips/blocked", headers=headers).json()
+    blocked_list = requests.get(f"{BASE_URL}/ips/blocked", headers=headers, timeout=30).json()
     print(f"[+] Active Quarantined IP Entries in Firewall: {len(blocked_list)}")
 
     # Step 7: SOC Analyst Manual Unblock
     print(f"[*] SOC Analyst reviews incident and releases {hostile_ip} from perimeter firewall...")
-    unblock_res = requests.delete(f"{BASE_URL}/ips/unblock/{hostile_ip}", headers=headers)
+    unblock_res = requests.delete(f"{BASE_URL}/ips/unblock/{hostile_ip}", headers=headers, timeout=30)
     if unblock_res.status_code == 200:
         print(f"    --> {unblock_res.json().get('message')}")
     
@@ -86,7 +87,8 @@ def run_ids_ips_simulation():
     clean_req = requests.post(
         f"{BASE_URL}/auth/login",
         headers={"X-Forwarded-For": hostile_ip},
-        json={"username": "analyst", "password": "WrongPassword"}
+        json={"username": "analyst", "password": "WrongPassword"},
+        timeout=30
     )
     print(f"    --> Post-unblock Response: HTTP {clean_req.status_code} (Firewall permitted packet)")
 

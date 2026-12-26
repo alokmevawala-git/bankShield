@@ -73,7 +73,7 @@ def replay(job):
     stream, speed, seed = job
     path = CACHE / code_version() / f"{stream.replace(' ', '_')}-{speed}-{seed}.pkl"
     if path.exists():
-        return pickle.loads(path.read_bytes())
+        return pickle.loads(path.read_bytes())  # our own cache file  # nosec B301
     events, labels = build_stream(["C7"] if stream == "C7" else holdout.development_ids(), speed, seed)
     if stream == "shared addresses":
         events = share_addresses(events)

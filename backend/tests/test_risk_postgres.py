@@ -10,7 +10,7 @@ from app.core.database import SessionLocal
 from app.main import app as api
 from app.risk.config import ACTIVE
 from app.risk.engine import refresh_ranks
-from tests.conftest import INGEST_HEADERS, session
+from tests.conftest import INGEST_HEADERS, new_address, session
 
 client = TestClient(api)
 
@@ -24,7 +24,7 @@ def test_parallel_events_lose_no_points(analyst):
     user = f"risk{uuid.uuid4().hex[:10]}"
 
     def send(_):
-        body = {"source": "web", "event_type": "login_failed", "username": user, "source_ip": f"2001:db8:5::{uuid.uuid4().hex[:4]}", "resource": "/login"}
+        body = {"source": "web", "event_type": "login_failed", "username": user, "source_ip": new_address(), "resource": "/login"}
         return client.post("/api/v1/events", headers=INGEST_HEADERS, json=body).status_code
     with ThreadPoolExecutor(4) as pool:
         assert set(pool.map(send, range(4))) == {201}

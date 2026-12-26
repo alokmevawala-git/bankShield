@@ -29,14 +29,15 @@ def run_sqli_attack():
                 "resource": payload,
                 "severity": "high",
                 "metadata": {"user_agent": "sqlmap/1.7#stable", "flagged_pattern": payload}
-            }
+            },
+            timeout=30
         )
         print(f"    --> Event Ingested: ID={res.json().get('event_id')}")
         detected = detected and res.ok and res.json()["detections_triggered"] > 0
 
     headers = analyst_headers()
 
-    detections = requests.get(f"{BASE_URL}/detections?rule_name=SQL_INJECTION_INDICATOR", headers=headers).json()
+    detections = requests.get(f"{BASE_URL}/detections?rule_name=SQL_INJECTION_INDICATOR", headers=headers, timeout=30).json()
     print(f"\n[+] Total SQL_INJECTION_INDICATOR detections: {len(detections)}")
     return detected
 

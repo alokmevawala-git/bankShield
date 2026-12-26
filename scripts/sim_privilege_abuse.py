@@ -15,7 +15,7 @@ def run_privilege_abuse():
 
     # 2. Attempt to read Manager-only audit trail
     print("[*] Analyst user attempting to access restricted endpoint: GET /api/v1/audit...")
-    res = requests.get(f"{BASE_URL}/audit", headers=headers)
+    res = requests.get(f"{BASE_URL}/audit", headers=headers, timeout=30)
     print(f"    --> Response HTTP {res.status_code}: {res.json().get('detail')}")
 
     # 3. Emit security event reflecting policy deviation
@@ -29,10 +29,11 @@ def run_privilege_abuse():
             "resource": "/api/v1/audit",
             "severity": "high",
             "metadata": {"attempted_role": "analyst", "required_roles": ["manager", "administrator"]}
-        }
+        },
+        timeout=30
     )
 
-    detections = requests.get(f"{BASE_URL}/detections?rule_name=PRIVILEGED_ACCESS_ABUSE", headers=headers).json()
+    detections = requests.get(f"{BASE_URL}/detections?rule_name=PRIVILEGED_ACCESS_ABUSE", headers=headers, timeout=30).json()
     print(f"\n[+] Total PRIVILEGED_ACCESS_ABUSE detections: {len(detections)}")
     return event.ok and event.json()["detections_triggered"] > 0
 

@@ -4,7 +4,7 @@ import uuid
 from fastapi.testclient import TestClient
 from app.main import app
 
-from tests.conftest import INGEST_HEADERS, session
+from tests.conftest import INGEST_HEADERS, new_address, session
 
 client = TestClient(app, client=("127.0.0.1", 50000))  # a trusted proxy, so X-Forwarded-For counts
 
@@ -19,7 +19,7 @@ def test_command_injection_heuristic_and_auto_quarantine():
     Verifies that command injection triggers a critical detection, and that the second attempt (not the first)
     puts the source IP into automatic IPS quarantine.
     """
-    offending_ip = f"2001:db8:77::0{uuid.uuid4().hex[:3]}"  # new every time: risk is remembered between test runs. The 0 is dropped when stored
+    offending_ip = f"{new_address()[:-1]}0{uuid.uuid4().hex[:3]}"  # new every time: risk is remembered between test runs. The 0 is dropped when stored
     payload = {
         "source": "web",
         "event_type": "web_request",

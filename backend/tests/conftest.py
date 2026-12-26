@@ -18,6 +18,12 @@ def session(username, role=None):
     return {"Authorization": f"Bearer {create_access_token(subject=username, role=role or username)}"}
 
 
+def new_address(prefix="2001:db8"):
+    """One that no earlier test run used. The local database remembers them, and the engine would join the alerts of both runs."""
+    h = uuid.uuid4().hex
+    return f"{prefix}:{h[:4]}:{h[4:8]}:{h[8:12]}::1"
+
+
 @pytest.fixture(autouse=True)
 def no_old_attempts():
     from app.auth import attempts

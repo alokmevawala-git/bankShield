@@ -15,7 +15,7 @@ from app.core.database import Base, SessionLocal
 from app.core.migrate import _config, require_current, upgrade_database
 from app.main import app as api
 from app.models.correlation import DetectionEntity, IncidentMember
-from tests.conftest import INGEST_HEADERS, session
+from tests.conftest import INGEST_HEADERS, new_address, session
 
 client = TestClient(api)
 
@@ -66,13 +66,13 @@ def _incidents_of(user, headers):
 def test_parallel_alerts_open_one_incident():
     user = f"par{uuid.uuid4().hex[:12]}"
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(lambda i: _send(user, f"2001:db8::{uuid.uuid4().hex[:4]}"), range(12)))
+        list(pool.map(lambda i: _send(user, new_address()), range(12)))
     (chain,) = _incidents_of(user, _headers())
     assert chain["alert_count"] == 12
 
 
 def test_chain_api():
-    user, ip, headers = f"api{uuid.uuid4().hex[:12]}", f"2001:db8:1::{uuid.uuid4().hex[:4]}", _headers()
+    user, ip, headers = f"api{uuid.uuid4().hex[:12]}", new_address(), _headers()
     _send(user, ip, resource="/api/v1/x", user_agent="gobuster/3.5")
     _send(user, ip)
     _send(user, ip, "funds_transferred", "/api/v1/banking/transfer", amount=20000, source_account=user, destination_account="ACC-M")

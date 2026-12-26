@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-27
-**Overall progress:** 7 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5). P6 is next.
+**Overall progress:** 7 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5). P6 is in progress.
 
 ---
 
@@ -12,13 +12,17 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5, X2 and P6.1 to 6.6 are done. Left in P6: 6.7 and 6.8, and the open gaps G11, G41, G45, G49, G51, G52, G60. 6.6 is finished and tested but **not committed**; 6.3 to 6.5 are committed (`0bbff55`), not pushed.
+**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. Before P6 is closed, the open gaps G11, G41, G45, G49 and G51 remain.
 
-**For 6.7** (STRIDE threat model): write `docs/14-threat-model.md`, short, one table per part (demo bank and its events, ingestion, login and sessions, console, detection and blocking, database and audit log, setup and keys). Name for each threat the defence, its test, and what is left. Most material exists: `docs/04` (login), `docs/05` (events), `docs/06` (audit log), `docs/12` (failures), `docs/13` (what is not met), and the gaps G11, G41, G43, G46 to G61. Fix with a test: G52 and G60 (missing audit records). **For 6.8:** `bandit`, `pip-audit` and `npm audit` in CI; ask before installing packages. G51 (`localhost` is slow) must be fixed before P8.5.
+**Next: the open gaps of P6**, one at a time: G51 (`localhost` costs 2 s per database connection on Windows; must be fixed before P8.5), G49 (nobody is told when the audit log is broken), G11 (block list lives in the memory of one process), G45 (tests leave rows in the local database), G41 (small shared addresses are still blocked wrongly; a change here changes lab results). Then P8.
 
-**Next: P6.7** (STRIDE threat model; also G52 and G60). P6 was chosen by the user on 2026-12-27; 6.1 to 6.6 are done. P8 comes after it. The submission deadline (Q1) is still open.
+P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadline (Q1) is still open.
 
 **Not tested yet:** `deploy/linux/setup.sh` was changed (two more steps: audit key, login key) and not run in the VM. No real phone app was tried; the codes were made with OpenSSL.
+
+**6.8 in short:** the CI job `security` runs `bandit` (medium and high), `pip-audit` and `npm audit`; any finding fails it, also a flaw that becomes known later without a change by us. Two flaws without a fix are ignored with a reason (`docs/14`, section 8; G65). Fixed: `vite`, `axios`, `follow-redirects`, and I34. To run the scanners locally, install them in a venv outside the project.
+
+**6.7 in short:** `docs/14-threat-model.md`, 45 threats with defence, test and what is open. New audit records: `DETECTION_RESOLVED`, `INCIDENT_NOTE_ADDED`, `ACCESS_DENIED`, `AUDIT_LOG_READ`, `AUDIT_LOG_CHECKED`. Tests: `backend/tests/test_audit_coverage.py`; it fails when a new request that changes something has no decision about its record.
 
 **6.6 in short:** 27 controls of NIST CSF 2.0, PCI DSS v4.0.1 and RBI 2026, each supported, partly or not met, with what is missing. One list: `backend/app/services/grc_catalog.py`. Sources: `docs/13`. RBI replaced its rules on 2026-07-31, so do not cite the 2023 Master Direction for commercial banks. `seed.py` replaces the stored controls.
 
@@ -45,7 +49,7 @@
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (525 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (539 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (123 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -59,10 +63,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6 Engineering hardening** (6.1 to 6.6 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
-| Current step | 6.3 to 6.6 done 2026-12-27. 6.1 pushed (`a9f7169`, CI green). 6.2 and X2 done before |
-| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. X2 finished and pushed 2026-12-27. Backend 525/525, lab/eval/demobank/attacks 123/123 (Windows, after 6.6). The live VM was not re-run |
-| Next action | 6.7 |
+| Current phase | **P6 Engineering hardening** (6.1 to 6.8 done, open gaps left). P0, P1, P2, P2b, P3, P4 and P5 are done |
+| Current step | 6.7 and 6.8 done 2026-12-27 |
+| Status | Backend 539/539, lab/eval/demobank/attacks 123/123 (Windows, after 6.8). Lab results not touched. The live VM was not re-run |
+| Next action | G51, then G49, G11, G45, G41 |
 | Blocked? | No |
 
 ---
@@ -80,7 +84,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 and 6.3 to 6.6 done. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11, G41, G45, G49, G51 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -120,6 +124,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: P6.8 done. Three security scans in CI. 24 findings of `bandit` (20 fixed, 4 explained), 2 of `pip-audit` (explained), 3 of `npm audit` (fixed). Found and fixed I34 and I35. 6.7 and the updated console were checked in the browser on a throwaway database.
 - [x] 2026-12-27: P6.7 done. STRIDE threat model (`docs/14`), 45 threats in seven parts, each with its defence, test and what is open. Audit records for closed alerts, notes, refused requests and reading the log (G52, G60), and the right address in each (I33). 14 new tests; one checks that every test named in the document exists.
 - [x] 2026-12-27: P6.6 done. Compliance list checked against the original texts and corrected; "Implemented" on every control was not true.
 - [x] 2026-12-27: P6.5 done. 49 new tests for poisoned events and forged logs, each attack first tried on a throwaway PostgreSQL. Fixed I30 to I32, G46, G54, G55. Checked in the browser with hostile names and HTML.
@@ -172,6 +177,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I31 | 2026-12-27 | P6 | Payload rules read only top-level text values. SQL injection in a parameter name or user name went unseen, also through the demo bank | Easy way around detection | Resolved 2026-12-27 | All text is read; lab results unchanged |
 | I32 | 2026-12-27 | P6 | Without an account, a login name that was too long or held a NUL character gave HTTP 500 and no audit record (G54) | Unrecorded login attempts | Resolved 2026-12-27 | Refused with 401 and recorded |
 | I33 | 2026-12-27 | P6 | Audit records of status changes always named 127.0.0.1, and those of manual blocks the blocked address, never where the person was | The record did not show where an action came from, although the compliance list said so | Resolved 2026-12-27 (6.7) | The address of the request is stored; older rows keep the old values |
+| I34 | 2026-12-27 | P6 | `frontend/vite.config.js` opened the development server to the whole network when started with `npm run dev`. The installed `vite` had a critical flaw exactly for that case | Someone on the same network could have run code on the computer. The start scripts were not affected, they set 127.0.0.1 | Resolved 2026-12-27 (6.8) | Listens on 127.0.0.1, and `vite` is updated |
+| I35 | 2026-12-27 | P6 | `test_parallel_alerts_open_one_incident` failed now and then: random test addresses came from a small range and repeated an address of an earlier run in the local database (G45) | A failing test without a fault in the platform | Resolved 2026-12-27 (6.8) | `new_address()` in `tests/conftest.py` draws from a far larger range |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -249,6 +256,7 @@ Status values: Open, Workaround, Resolved.
 | G62 | A NUL character in a note or a filter gives HTTP 500 (PostgreSQL). Only logged-in users can do it, and only their own request fails | Checked | P7 | Low |
 | G63 | The console sends no `Content-Security-Policy` or frame headers, and nothing uses TLS. `BIND_HOST=0.0.0.0` is refused only by the demo bank, not by BankShield (found by reading) | Reported | P9 (limitation) or P7 | Medium |
 | G64 | An analyst can block the address of a colleague, unless it is on the allow-list. It is recorded | Reported | P9 (limitation) | Low |
+| G65 | `python-jose` has a known flaw without a fix (PYSEC-2026-4298) and brings in `ecdsa`, which has another (PYSEC-2026-1325). Neither can be reached here, because only HS256 is accepted. A maintained library such as PyJWT would remove both | Checked | P7 or P9 (limitation) | Low |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -350,6 +358,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P6 6.8 | Security scans in CI, console libraries updated, development server closed to the network, one unreliable test fixed. Committed 6.6, 6.7 and 6.8 separately and pushed. | |
 | 2026-12-27 | P6 6.7 | Threat model, missing audit records, compliance entries updated and stored again. | |
 | 2026-12-27 | P6 6.6 | Committed 6.3 to 6.5. Read NIST CSF 2.0, PCI DSS v4.0.1 and the RBI directions of 2026, rebuilt the compliance list and page. | |
 | 2026-12-27 | P6 6.5 | Tried poisoned events, dates, login names and log lines on a throwaway database, fixed what worked, wrote the tests. | |

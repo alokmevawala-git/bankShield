@@ -61,7 +61,7 @@ SOURCES = {
 
 def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "bankshield-corpus-fetch"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:  # fixed https addresses  # nosec B310
         return r.read()
 
 
