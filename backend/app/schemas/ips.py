@@ -20,6 +20,10 @@ class BlockedIPOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class ActiveBlock(BaseModel):
+    ip_address: str
+    expires_at: Optional[datetime] = None
+
 class BlockedIPStatus(BaseModel):
     ip_address: str
     is_blocked: bool

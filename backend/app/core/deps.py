@@ -10,11 +10,11 @@ from app.models.user import User
 from app.services.audit_service import record
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
-ingest_scheme = HTTPBearer(auto_error=False, scheme_name="IngestToken", description="Service token for event senders")
+ingest_scheme = HTTPBearer(auto_error=False, scheme_name="IngestToken", description="Service token for monitored servers")
 
 
 def require_ingest_token(cred: Optional[HTTPAuthorizationCredentials] = Depends(ingest_scheme)) -> None:
-    """Only event senders that hold the service token may post events. User sessions are not accepted."""
+    """Only monitored servers that hold the service token: to post events and to fetch the block list. User sessions are not accepted."""
     if not cred or not is_ingest_token(cred.credentials):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

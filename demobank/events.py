@@ -33,8 +33,10 @@ def _clean(text):
     return text.replace("\x00", "\\x00").encode("utf-8", "replace").decode("utf-8")
 
 
-def classify(method, path, status, role):
+def classify(method, path, status, role, blocked=False):
     """Returns (event_type, severity), using the same names as the event-level lab where one exists."""
+    if blocked:  # refused for its address, not for missing rights: a blocked customer must not collect new alerts for that
+        return "web_request", "low"
     ok = status < 400
     if method == "POST" and path == LOGIN and status in (200, 401, 429):
         return ("login_success", "info") if ok else ("login_failed", "medium")
@@ -59,12 +61,14 @@ def too_large(request):
     return size > MAX_REQUEST or query.count(b"&") >= MAX_PARAMETERS
 
 
-def build_event(request, status):
+def build_event(request, status, blocked=False):
     path = _clean(request.scope["path"])
     details = getattr(request.state, "event", {})  # set by the endpoints: username, role, transfer fields
-    event_type, severity = classify(request.method, path, status, details.get("role"))
+    event_type, severity = classify(request.method, path, status, details.get("role"), blocked)
     metadata = {"app": "demobank", "method": request.method, "status": status,
                 "user_agent": _clean(request.headers.get("user-agent", ""))}
+    if blocked:
+        metadata["blocked_address"] = True
     query = request.scope["query_string"].decode("latin-1")
     if too_large(request):
         metadata.update(request_too_large=True, query_bytes=len(query), user_agent=metadata["user_agent"][:KEEP])
@@ -181,17 +185,28 @@ class EventSender:
 def install(app, sender):
     app.state.sender = sender
 
+    def is_blocked(request):
+        """By the address that connected, the same one that the events report. X-Forwarded-For is not trusted."""
+        return bool(app.state.blocklist and request.client and request.scope["path"] != "/health"
+                    and app.state.blocklist.is_blocked(request.client.host))
+
     @app.middleware("http")
     async def record(request, call_next):
         status = 500  # stays 500 if the endpoint raises
+        blocked = is_blocked(request)
         try:
-            response = JSONResponse({"detail": "Request too large"}, 414) if too_large(request) else await call_next(request)
+            if blocked:
+                response = JSONResponse({"detail": "Forbidden"}, 403)
+            elif too_large(request):
+                response = JSONResponse({"detail": "Request too large"}, 414)
+            else:
+                response = await call_next(request)
             status = response.status_code
             return response
         finally:
             if request.scope["path"] != "/health":
                 try:
                     # Built and queued here on the event loop, so queue order and timestamps always agree
-                    app.state.sender.put(build_event(request, status))
+                    app.state.sender.put(build_event(request, status, blocked))
                 except Exception:
                     log.exception("Could not record an event")

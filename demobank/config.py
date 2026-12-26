@@ -1,7 +1,7 @@
 """Settings, read from demobank/.env or DEMOBANK_* environment variables."""
 import ipaddress
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     HARDENED: bool = False  # true switches every documented weakness off
     FILES_DIR: Path = Path(__file__).resolve().parents[1] / "run" / "demobank-files"  # statements and planted fake files
     BANKSHIELD_EVENTS_URL: str = "http://127.0.0.1:8000/api/v1/events"
+    BLOCKLIST: bool = False  # true refuses the addresses that BankShield has blocked (blocklist.py)
     INGEST_TOKEN: str = ""  # copied from backend/.env by scripts/ingest_token.py
     LISTEN_HOST: str = "127.0.0.1"
     LISTEN_PORT: int = 8100
@@ -49,6 +50,11 @@ class Settings(BaseSettings):
         if v != "demobank":  # seed --reset drops tables, so it must never point at the BankShield database
             raise ValueError("must be 'demobank'")
         return v
+
+    @property
+    def blocklist_url(self):
+        """Next to the events, so it is as local as they are and there is only one address to set."""
+        return urljoin(self.BANKSHIELD_EVENTS_URL, "ips/blocklist")
 
     @property
     def database_url(self):

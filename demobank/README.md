@@ -69,7 +69,18 @@ Every request except `/health` becomes one BankShield event (`demobank/events.py
 - **Payloads:** each query parameter is sent decoded once, as `param.<name>`, so BankShield sees double-encoded attacks still encoded.
 - **If BankShield is down,** the bank keeps working. Up to 10,000 events wait in memory, and later ones are dropped and counted. An event that may already have arrived is never sent twice. `GET /health` shows the counts.
 - **Source address:** it is the real peer address, and `X-Forwarded-For` is ignored. Attacks must not come from the bank's own address, or BankShield quarantines the bank and refuses its events (I15).
-- BankShield's quarantine protects BankShield itself. It does not block the attacker at the demo bank.
+
+## Refusing blocked addresses
+`DEMOBANK_BLOCKLIST=true` in `demobank/.env` (or in the environment) makes the bank refuse the addresses that BankShield has blocked. It is **off by default**,
+so that live results stay comparable with earlier ones. Restart the bank after a change.
+
+- A blocked address gets 403 before any endpoint runs, and the request is still sent as an event (`blocked_address` in its metadata). Only `/health` stays open.
+- The list is fetched every 5 seconds from `/api/v1/ips/blocklist`, on the server in `DEMOBANK_BANKSHIELD_EVENTS_URL` and with the same service token.
+- If BankShield is down, the last list stays in force and everyone else is served. `GET /health` shows whether the list is current and how many addresses are blocked.
+- Without the switch, BankShield's quarantine protects only BankShield itself.
+- Attacks from the computer itself (127.0.0.1) are never blocked, because BankShield's allow-list contains that address.
+
+Limits: `docs/11-ids-ips-active-defense.md`, Blocking at the bank.
 
 ## Isolation
 - Path traversal can only read planted fake files. `run/demobank-files/` (written at start-up) acts as the root of the file system, so `../../etc/passwd` returns a fake file and real files are out of reach.

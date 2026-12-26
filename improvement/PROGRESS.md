@@ -12,9 +12,17 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. Before P6 is closed, the open gaps G11, G41, G45, G49 and G51 remain.
+**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. Before P6 is closed, the open gaps G11, G41, G45 and G49 remain. G51 and G58 are done and committed, not pushed.
 
-**Next: the open gaps of P6**, one at a time: G51 (`localhost` costs 2 s per database connection on Windows; must be fixed before P8.5), G49 (nobody is told when the audit log is broken), G11 (block list lives in the memory of one process), G45 (tests leave rows in the local database), G41 (small shared addresses are still blocked wrongly; a change here changes lab results). Then P8.
+**Next: the user decides** which open gap of P6 comes next (below). Nothing is started.
+
+**G58 in short** (built and tested 2026-12-27, committed, not pushed): with `DEMOBANK_BLOCKLIST=true` the demo bank refuses addresses that BankShield has blocked. Off by default. Code: `demobank/blocklist.py`, `install` in `demobank/events.py`, `GET /api/v1/ips/blocklist`. Design and limits: `docs/11`, Blocking at the bank. Tests: `demobank/tests/test_blocklist.py`, `test_end_to_end.py`, `backend/tests/test_ingest_auth.py`.
+- Refused requests are reported as ordinary requests with `blocked_address`, so a customer blocked by mistake does not renew the block with wrong passwords or admin pages. Attack texts in them still raise alerts.
+- **Not done:** a live attack in the VM with and without the switch. Start the bank there with `DEMOBANK_BLOCKLIST=true bash deploy/linux/start.sh`.
+
+**Open gaps of P6:** G49 (nobody is told when the audit log is broken), G11 (block list lives in the memory of one process), G45 (tests leave rows in the local database), G41 (small shared addresses are still blocked wrongly; a change here changes lab results). Then P8.
+
+**Work in one session only.** On 2026-12-27 two sessions edited this folder at the same time.
 
 P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadline (Q1) is still open.
 
@@ -49,8 +57,8 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (539 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
-- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (123 pass in total)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (547 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (155 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
 **Rules that always apply:** the repo is public (no passwords or tokens in files). C2, C4 and `eval/data/splits/test.jsonl` are only for the final run (P8.6). Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
@@ -65,8 +73,8 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 |---|---|
 | Current phase | **P6 Engineering hardening** (6.1 to 6.8 done, open gaps left). P0, P1, P2, P2b, P3, P4 and P5 are done |
 | Current step | 6.7 and 6.8 done 2026-12-27 |
-| Status | Backend 539/539, lab/eval/demobank/attacks 123/123 (Windows, after 6.8). Lab results not touched. The live VM was not re-run |
-| Next action | G51, then G49, G11, G45, G41 |
+| Status | Backend 547/547, lab/eval/demobank/attacks 155/155 (Windows, after G58). Lab re-run after G58: identical to `multiseed_p5_fixes`. The live VM was not re-run |
+| Next action | The user decides: G49, G11, G45 or G41 |
 | Blocked? | No |
 
 ---
@@ -84,7 +92,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11, G41, G45, G49, G51 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11, G41, G45, G49 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -124,6 +132,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: G58 done: the demo bank can refuse addresses that BankShield has blocked, off by default. 36 new tests. Checked over real loopback connections with harmless requests: a block reached the bank after 3.6 s, held while BankShield was down and ended on time.
+- [x] 2026-12-27: G51 fixed: database connections no longer lose 2 seconds on Windows, 4 new tests.
 - [x] 2026-12-27: P6.8 done. Three security scans in CI. 24 findings of `bandit` (20 fixed, 4 explained), 2 of `pip-audit` (explained), 3 of `npm audit` (fixed). Found and fixed I34 and I35. 6.7 and the updated console were checked in the browser on a throwaway database.
 - [x] 2026-12-27: P6.7 done. STRIDE threat model (`docs/14`), 45 threats in seven parts, each with its defence, test and what is open. Audit records for closed alerts, notes, refused requests and reading the log (G52, G60), and the right address in each (I33). 14 new tests; one checks that every test named in the document exists.
 - [x] 2026-12-27: P6.6 done. Compliance list checked against the original texts and corrected; "Implemented" on every control was not true.
@@ -242,14 +252,14 @@ Status values: Open, Workaround, Resolved.
 | G48 | The digest file and the signing key are on the same machine as the database. Someone who controls that machine can forge the log, and someone who can change both database and file can cut off the newest rows. Copying `audit-digests/` elsewhere is a manual step | Checked | P9 (limitation) | Medium |
 | G49 | Nobody is alerted when the audit log is broken; the check runs only when someone opens the page or runs the command. It reads the whole log, so it gets slow (2.5 s for 10,000 rows) | Checked | P6 or P9 (limitation) | Low |
 | G50 | Audit rows are written one at a time (313 rows per second with 8 writers, 884 before). To be included in the load test | Checked | P8.5 | Low |
-| G51 | On this Windows computer each new database connection to `localhost` takes 2 s, to `127.0.0.1` almost nothing (probably IPv6 is tried first). `POSTGRES_SERVER="localhost"` in `backend/.env.example` therefore slows down the first requests and would distort the load test. Only the tests were changed | Checked | P6, before P8.5 | Medium |
+| G51 | ~~On Windows each new database connection to `localhost` takes 2 s~~ Resolved 2026-12-27: the server connects to `127.0.0.1` when the setting says `localhost` (median 2,067 ms before, 53 ms after). No `.env` needs a change, and both spellings use the same signature file of the audit log. The lab reset and the console's proxy use `127.0.0.1` too. Tests: `backend/tests/test_database_address.py` | Checked | P6 | Done |
 | G52 | ~~Closing an alert and adding a note to an incident leave no audit record (found by reading while doing 6.1)~~ Resolved 2026-12-27 (6.7) | Checked | P6.7 | Done |
 | G53 | ~~Login has no rate limit, so passwords of analysts can be guessed as fast as the server answers~~ Resolved 2026-12-27 (6.4): 5 wrong passwords per user and address, 30 per address, 5 wrong codes per user in 5 minutes | Checked | P6.4 | Done |
 | G54 | ~~A login with a user name longer than 50 characters probably fails with HTTP 500 and leaves no audit record, because the column holds 50 (found by reading, not run)~~ Resolved 2026-12-27 (6.5): I32 | Reported | P6.5 | Done |
 | G55 | ~~Events may carry any time, also far in the future or past, which can disturb time windows and fading risk. The rules skip values nested inside lists or objects (found by reading)~~ Resolved 2026-12-27 (6.5): I30, I31 | Reported | P6.5 | Done |
 | G56 | An address with logins of 5 or more people is never blocked automatically, so an attacker with 5 accounts avoids the block. With logins in the last 24 hours there is not even a note, only the incident | Checked | P9 (limitation) | Medium |
 | G57 | The rule for directory probing (`NETWORK_RECON_FUZZING`) counts from the server's clock, not from the time of the event, so it misses events that arrive late and never fires in the lab (found by reading) | Reported | P8 | Low |
-| G58 | The automatic block protects only BankShield. The demo bank does not ask for the block list, so a blocked attacker can go on attacking the bank | Checked | P9 (limitation) or P7 | High |
+| G58 | ~~The automatic block protects only BankShield, so a blocked attacker can go on attacking the bank~~ Resolved 2026-12-27: with `DEMOBANK_BLOCKLIST=true` the bank fetches the list every 5 s and refuses these addresses. Off by default. Limits: the first attacks get through, a delay of up to 5 s, a new address avoids it, G56, and wrong blocks (G41) lock customers out of the bank too. Not measured live | Checked | P6 | Done |
 | G59 | PCI DSS 8.2.8 and 8.3.4 are not met: sessions may idle 60 minutes (allowed: 15) and an open page keeps them alive; wrong passwords block for 5 minutes (required: 30) | Checked | P9 (limitation). **Decided 2026-12-27: keep the current limits** | Medium |
 | G60 | ~~Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4)~~ Resolved 2026-12-27 (6.7). Still without a record, on purpose: requests without a valid login | Checked | P6.7 | Done |
 | G61 | PCI DSS was read in a copy hosted by a university, and RBI's itemised list of repealed circulars could not be opened | Checked | P9: compare with the originals before citing | Medium |
@@ -351,6 +361,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-27 | A crashed rule raises an `ANALYSIS_INCOMPLETE` alert, but opens no incident, adds no risk and is not shown in `/health`. | It is a fault, not evidence of an attack. `/health` is public and would tell the attacker that the crash worked. |
 | 2026-12-27 | The server does not start without its database. | It would not know who is blocked. |
 | 2026-12-27 | Every refused request of a logged-in user is recorded, those of strangers are not. | The user is known and answers for filling the log. A stranger could fill it unseen. |
+| 2026-12-27 | The demo bank gets a check against the block list (G58), off by default. | User choice. Blocking did not stop an attack on the bank. Off by default keeps earlier live results comparable and allows a with/without measurement. |
 
 ---
 
@@ -358,6 +369,9 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P6, G58 | Block list for the demo bank: endpoint, background thread, switch, 36 tests, documents, compliance entry stored again. All tests pass, audit log intact, lab results identical. Committed, not pushed. | |
+| 2026-12-27 | Handoff | Checked the G51 fix again (666 tests pass, connection 0.06 s), wrote the design for G58. | |
+| 2026-12-27 | P6, G51 | Pushed `0bbff55`; 6.6 to 6.8 were pushed by the parallel session (CI green). Measured and fixed the slow `localhost` connections. All tests pass. Committed later the same day. | |
 | 2026-12-27 | P6 6.8 | Security scans in CI, console libraries updated, development server closed to the network, one unreliable test fixed. Committed 6.6, 6.7 and 6.8 separately and pushed. | |
 | 2026-12-27 | P6 6.7 | Threat model, missing audit records, compliance entries updated and stored again. | |
 | 2026-12-27 | P6 6.6 | Committed 6.3 to 6.5. Read NIST CSF 2.0, PCI DSS v4.0.1 and the RBI directions of 2026, rebuilt the compliance list and page. | |

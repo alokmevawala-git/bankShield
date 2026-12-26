@@ -1,6 +1,7 @@
 """Real bank requests -> real event sender -> BankShield's real endpoint and rules. In-memory databases, no ports."""
 import json
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -10,6 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from demobank.blocklist import BlockList
 from demobank.events import EventSender
 
 API = "/api/v1"
@@ -37,10 +39,14 @@ def bankshield(monkeypatch):
     monkeypatch.setitem(app.dependency_overrides, get_db, db)
     monkeypatch.setattr(IPSFirewallCache, "sync_cache", classmethod(lambda cls, force=False: None))  # never touch PostgreSQL
     monkeypatch.setattr(IPSFirewallCache, "_blocked_ips", set())
+    monkeypatch.setattr(IPSFirewallCache, "_expires", {})
     monkeypatch.setattr(settings, "INGEST_TOKEN", TOKEN)
     server = TestClient(app, client=(BANK_HOST, 5000))
 
     def forward(request):
+        if request.method == "GET":
+            r = server.get(request.url.path, headers={k: v for k, v in request.headers.items() if k == "authorization"})
+            return httpx.Response(r.status_code, text=r.text)
         r = server.post(f"{API}/events", json=json.loads(request.content),
                         headers={k: v for k, v in request.headers.items() if k == "authorization"})
         return httpx.Response(r.status_code, text=r.text)
@@ -86,3 +92,75 @@ def test_without_the_right_token_bankshield_accepts_nothing(make, bankshield, to
     transport, rules = bankshield
     assert _attack(make, transport, ATTACKER, token)["failed"] == 10
     assert rules() == []
+
+
+CUSTOMER = "198.51.100.20"
+INJECTION = {"params": {"q": "x; cat /etc/passwd"}}
+
+
+def _wait(condition, seconds=10):
+    end = time.monotonic() + seconds
+    while not condition():
+        assert time.monotonic() < end, "timed out"
+        time.sleep(0.01)
+
+
+def _two_attacks(make, transport, on, attacker=ATTACKER):
+    """A bank whose attacker has caused two alerts that BankShield has worked off. Returns the bank as each of them sees it."""
+    app = make(BLOCKLIST=on).app
+    app.state.sender = sender = EventSender("http://127.0.0.1:1/api/v1/events", TOKEN, transport=transport)
+    if on:
+        app.state.blocklist = BlockList(app.state.settings.blocklist_url, TOKEN, every_s=0.02, transport=transport)
+    clients = [TestClient(app, client=(ip, 5000)) for ip in (attacker, CUSTOMER)]
+    return app, sender, clients
+
+
+def _statuses(app, sender, clients):
+    bad, good = clients
+    with bad:  # starts the threads of the bank
+        assert [bad.get(f"{API}/statements/search", **INJECTION).status_code for _ in range(2)] == [401, 401]
+        _wait(lambda: sender.stats()["waiting"] == 0)
+        if app.state.blocklist:
+            _wait(lambda: app.state.blocklist.stats()["blocked"])
+        login = {"json": {"username": "cust001", "password": "password123"}}
+        seen = (bad.post(f"{API}/auth/login", **login).status_code, good.post(f"{API}/auth/login", **login).status_code)
+        _wait(lambda: sender.stats()["waiting"] == 0)
+    return seen
+
+
+def test_a_blocked_attacker_is_refused_by_the_bank_and_customers_are_not(make, bankshield):
+    from app.core.middleware import IPSFirewallCache
+    transport, rules = bankshield
+    app, sender, clients = _two_attacks(make, transport, on=True)
+    assert _statuses(app, sender, clients) == (403, 200)
+    assert set(IPSFirewallCache.active()) == {ATTACKER}
+    assert sender.stats() == {"sent": 4, "failed": 0, "dropped": 0, "waiting": 0}  # the refused request was reported too
+
+
+def test_with_the_switch_off_the_blocked_attacker_goes_on(make, bankshield):
+    from app.core.middleware import IPSFirewallCache
+    transport, rules = bankshield
+    app, sender, clients = _two_attacks(make, transport, on=False)
+    assert _statuses(app, sender, clients) == (200, 200)
+    assert set(IPSFirewallCache.active()) == {ATTACKER}
+
+
+def test_the_bank_gets_the_list_although_its_own_address_is_blocked(make, bankshield):
+    transport, rules = bankshield
+    app, sender, clients = _two_attacks(make, transport, on=True, attacker=BANK_HOST)
+    assert _statuses(app, sender, clients) == (403, 200)
+
+
+def test_a_customer_who_goes_on_trying_while_blocked_gets_no_new_alerts(make, bankshield):
+    """Otherwise a wrong block (G41) would renew itself."""
+    from app.core.middleware import IPSFirewallCache
+    transport, rules = bankshield
+    IPSFirewallCache.add(CUSTOMER)
+    app, sender, (_, customer) = _two_attacks(make, transport, on=True)
+    with customer:
+        _wait(lambda: app.state.blocklist.stats()["blocked"])
+        for _ in range(8):
+            assert customer.post(f"{API}/auth/login", json={"username": "cust001", "password": "wrong"}).status_code == 403
+            assert customer.get(f"{API}/admin/users").status_code == 403
+        _wait(lambda: sender.stats()["waiting"] == 0)
+    assert sender.sent == 16 and rules() == []

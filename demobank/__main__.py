@@ -9,6 +9,7 @@ if __name__ == "__main__":
     settings = Settings()
     print(BANNER, flush=True)
     print(f"  Mode: {'HARDENED' if settings.HARDENED else 'VULNERABLE'}", flush=True)
+    print(f"  BankShield's block list: {'ON' if settings.BLOCKLIST else 'OFF'}", flush=True)
     app = create_app(settings)
     write_files(app.state.engine, settings.FILES_DIR)
     # Events carry the address that really connected. By default uvicorn believes X-Forwarded-For from this computer.

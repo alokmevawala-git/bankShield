@@ -34,6 +34,7 @@ class IPSFirewallCache:
     _sync_interval_seconds: float = 30.0
     _retry_seconds: float = 5.0  # after a failure; trying at every request would make every request wait
     _sync_lock = threading.Lock()
+    _list_lock = threading.Lock()  # addresses and end times change together: half a change would look like a block without an end
     _changes: int = 0
 
     @classmethod
@@ -86,10 +87,11 @@ class IPSFirewallCache:
                     if end is not None:
                         expires[key] = end
                 db.commit()
-            if changes == cls._changes:
-                cls._blocked_ips, cls._expires = blocked, expires
-            else:  # an address was blocked or released meanwhile, so what we read may be older than what we have
-                cls._last_sync = 0.0
+            with cls._list_lock:
+                if changes == cls._changes:
+                    cls._blocked_ips, cls._expires = blocked, expires
+                else:  # an address was blocked or released meanwhile, so what we read may be older than what we have
+                    cls._last_sync = 0.0
             return True
         except Exception as error:
             cls._last_sync = time.time() - cls._sync_interval_seconds + cls._retry_seconds
@@ -113,25 +115,36 @@ class IPSFirewallCache:
     @classmethod
     def add(cls, ip: str, expires_at: Optional[datetime] = None) -> None:
         key = cls._key(ip)
-        cls._changes += 1
-        if expires_at is None:
-            cls._expires.pop(key, None)
-        else:
-            cls._expires[key] = cls._utc(expires_at)
-        cls._blocked_ips.add(key)
+        with cls._list_lock:
+            cls._changes += 1
+            if expires_at is None:
+                cls._expires.pop(key, None)
+            else:
+                cls._expires[key] = cls._utc(expires_at)
+            cls._blocked_ips.add(key)
+
+    @classmethod
+    def active(cls) -> Dict[str, Optional[datetime]]:
+        """Every blocked address and when its block ends (None: never)."""
+        now = datetime.now(timezone.utc)
+        with cls._list_lock:
+            ends = {ip: cls._expires.get(ip) for ip in cls._blocked_ips}
+        return {ip: end for ip, end in ends.items() if end is None or end > now}
 
     @classmethod
     def remove(cls, ip: str) -> None:
-        cls._changes += 1
-        cls._blocked_ips.discard(cls._key(ip))
-        cls._expires.pop(cls._key(ip), None)
+        with cls._list_lock:
+            cls._changes += 1
+            cls._blocked_ips.discard(cls._key(ip))
+            cls._expires.pop(cls._key(ip), None)
 
     @classmethod
     def clear(cls) -> None:
-        cls._changes += 1
-        cls._blocked_ips.clear()
-        cls._expires.clear()
-        cls._last_sync = 0.0
+        with cls._list_lock:
+            cls._changes += 1
+            cls._blocked_ips.clear()
+            cls._expires.clear()
+            cls._last_sync = 0.0
 
 
 class IPSFirewallMiddleware(BaseHTTPMiddleware):
@@ -139,7 +152,7 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
     Perimeter IPS Firewall Middleware.
     Inspects all inbound HTTP requests before routing.
     If the client IP is in active quarantine, drops request immediately with HTTP 403 Forbidden.
-    Only exception: security events sent with the ingestion service token.
+    Only exceptions, both with the service token: sending security events and fetching the block list.
     """
 
     BYPASS_PATHS = {
@@ -151,12 +164,15 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
         "/favicon.ico"
     }
 
-    @staticmethod
-    def is_trusted_event(request: Request) -> bool:
-        """An event from a sender that holds the service token. Quarantine must not cut off our own telemetry:
-        an attack from (or behind the same address as) a monitored server would otherwise blind detection."""
+    SERVICE_REQUESTS = {("POST", f"{settings.API_V1_STR}/events"), ("GET", f"{settings.API_V1_STR}/ips/blocklist")}
+
+    @classmethod
+    def is_trusted_service(cls, request: Request) -> bool:
+        """A request of a monitored server that holds the service token. Quarantine must not cut off our own telemetry:
+        an attack from (or behind the same address as) that server would otherwise blind detection, and the server
+        would miss new blocks and releases."""
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
-        return (request.method == "POST" and request.url.path == f"{settings.API_V1_STR}/events"
+        return ((request.method, request.url.path) in cls.SERVICE_REQUESTS
                 and scheme.lower() == "bearer" and is_ingest_token(token.strip()))
 
     async def dispatch(self, request: Request, call_next):
@@ -170,7 +186,7 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
         if IPSFirewallCache.is_due():
             await run_in_threadpool(IPSFirewallCache.sync_cache)
         # Check quarantine status
-        if IPSFirewallCache.is_blocked(client_ip) and not self.is_trusted_event(request):
+        if IPSFirewallCache.is_blocked(client_ip) and not self.is_trusted_service(request):
             return JSONResponse(
                 status_code=403,
                 content={

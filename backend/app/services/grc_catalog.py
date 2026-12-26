@@ -49,8 +49,8 @@ CATALOG = [
             "Status changes, notes, closed alerts, blocks and releases are in the audit log, which is chained and signed.",
             "Only that a note was added is protected, not its text."),
     Control(NIST, "RS.MI-01", "Incidents are contained", PARTLY,
-            "The address of a repeated attacker is blocked automatically for a limited time.",
-            "The block protects BankShield itself. The bank does not ask for the list, so an attacker can still reach the bank."),
+            "The address of a repeated attacker is blocked automatically for a limited time. The bank can refuse it too.",
+            "At the bank this is off by default and starts a few seconds late. An attacker with a new address gets through, and accounts are not blocked."),
 
     Control(PCI, "6.4.2", "Automatic protection of public web applications against attacks", PARTLY,
             "Web attacks raise alerts at once.",

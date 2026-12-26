@@ -46,7 +46,7 @@ flowchart LR
 | S | Stranger sends invented events | Service token, compared in constant time; without a configured token nothing is accepted | `test_only_the_service_token_can_send_events`, `test_without_a_configured_token_nothing_is_accepted` | One token for all senders. Who steals it can invent any event |
 | T | Wrong dates or strange values disturb rules or the console | Impossible dates are replaced, unusable values refused | `test_an_impossible_date_harms_nothing`, `test_values_that_would_break_the_console_are_refused` | A wrong but possible date is believed |
 | R | Forged lines in the server log | Hidden characters are written out | `test_a_message_or_error_cannot_start_a_new_log_entry` | Events are not signed. Someone with write access to the database can change them unnoticed |
-| I | The token is used to read data | It opens nothing but sending. Errors do not repeat the input | `test_the_service_token_cannot_read_anything`, `test_an_error_does_not_repeat_the_input` | No TLS: the token crosses the network readable if bank and server are on different machines |
+| I | The token is used to read data | It opens only sending events and fetching the blocked addresses with their ends. Errors do not repeat the input | `test_the_service_token_cannot_read_anything`, `test_the_service_token_opens_only_two_requests`, `test_the_block_list_holds_only_active_addresses_and_their_end`, `test_an_error_does_not_repeat_the_input` | Who steals the token can see which addresses are blocked. No TLS: the token crosses the network readable if bank and server are on different machines |
 | D | Flood of events or huge events | 100 events per second and address, 64 KB per request | `test_rate_limit_answers_429_and_stores_nothing`, `test_body_size_limit_is_exact`, `test_hostile_input_does_not_stall_the_rules` | Real capacity not measured before P8.5 (G36, G50) |
 | E | Input that crashes a rule switches the detection off | The other rules go on, and an alert reports the crash | `test_a_crashing_rule_does_not_stop_the_others_and_is_reported` | |
 
@@ -78,13 +78,14 @@ flowchart LR
 
 | | Threat | Defence | Test | Open |
 | :--- | :--- | :--- | :--- | :--- |
-| S | Attacker gets an innocent address blocked | Two events with alerts are needed. Addresses of five or more users, and the allow-list, are never blocked | `test_one_event_never_blocks_an_address`, `test_a_shared_address_is_never_blocked`, `test_allow_list_is_never_blocked` | Small shared addresses: 0.5 to 0.7 wrong blocks per lab run (G41) |
+| S | Attacker gets an innocent address blocked | Two events with alerts are needed. Addresses of five or more users, and the allow-list, are never blocked | `test_one_event_never_blocks_an_address`, `test_a_shared_address_is_never_blocked`, `test_allow_list_is_never_blocked` | Small shared addresses: 0.5 to 0.7 wrong blocks per lab run (G41). With the bank's block list on, these customers cannot reach the bank either |
 | S | Failed logins with someone else's name raise that user's risk | It can open a ticket but never blocks | `test_weak_signals_alone_never_block` | Costs the analysts time (G43) |
 | T | Attacker avoids the rules by going slowly or from many addresses | Weak signals add up over weeks | `test_different_weak_signals_add_up`, `test_slow_guessing_opens_one_ticket` | An attacker with five accounts avoids the block (G56). Very wide spraying is not measured (G24) |
 | R | Automatic block without a reason | Reason and alert are in the audit log and the incident | `test_repeated_attacks_escalate_and_block` | |
 | I | Attacker learns that a rule crashed | The public health check does not say so | None, found by reading (`docs/12`) | A blocked client is told that it is blocked |
 | D | Database failure opens the door or stops everything | Known attackers stay blocked, others pass; the last list stays in memory | `test_known_attackers_stay_blocked_and_unknown_clients_get_through`, `test_the_server_does_not_start_without_the_block_list` | The list is in memory, for one server process (G11). An analyst can block a colleague's address |
-| E | Blocked attacker continues at the bank | None: the block protects only BankShield | None | **The bank does not ask for the block list (G58)** |
+| D | A customer blocked by mistake renews the block by trying again | Refused logins and admin pages count as ordinary requests | `test_a_customer_who_goes_on_trying_while_blocked_gets_no_new_alerts` | Requests that look like an attack still renew it |
+| E | Blocked attacker continues at the bank | The bank fetches the block list and refuses these addresses, also while BankShield is down (`DEMOBANK_BLOCKLIST`) | `test_a_blocked_attacker_is_refused_by_the_bank_and_customers_are_not`, `test_another_spelling_does_not_avoid_the_block`, `test_after_a_failure_the_last_list_stays_and_one_warning_is_logged` | **Off by default.** The first attacks get through, the list is up to 5 seconds old, and a new address avoids it. Not measured live |
 
 ## 6. Database and audit log
 
@@ -128,7 +129,7 @@ Not checked by the scans: findings of low severity (22, all looked at and harmle
 
 ## The most important open points
 
-1. The bank does not use the block list (G58), so blocking does not stop the attack on the bank.
+1. Blocking stops an attack on the bank only if `DEMOBANK_BLOCKLIST` is on, and then only from the blocked address and after the first attacks (G56).
 2. Server, keys and audit signatures are on one machine (G48).
 3. Nobody is told when the audit log is broken (G49).
 4. There is no TLS. That is acceptable only on one computer or an isolated network.

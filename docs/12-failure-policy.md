@@ -17,12 +17,18 @@ The rule behind every choice: access and changes fail closed, traffic of unknown
 | The audit record cannot be written | The status change, block, release or login is not done either (same transaction) | No action without its record |
 | The signature file of the audit log cannot be written | **Open**: the action is done, the rows stay unsigned and the check reports them | See `docs/06`, Tamper Evidence |
 | BankShield is down | The bank keeps working; events wait in its memory | The bank must never depend on its monitoring |
+| The bank cannot get the block list (BankShield down, error, unreadable answer), known attacker | **Closed**: the last list stays in force, and blocks still end on time. One warning is logged, and the bank's `/health` shows `"current": false` | Stopping BankShield must not free an attacker |
+| The same, unknown client | **Open**: is served | The bank must never depend on its monitoring |
 
 `GET /health` answers 503 while the database is unreachable. It does not show crashed rules, because anyone can read it and an attacker
 would learn that the crash worked.
 
+The two lines about the bank's block list apply only if `DEMOBANK_BLOCKLIST=true` (`docs/11`, Blocking at the bank).
+
 ## Limits
 - The bank's waiting events are in memory: a restart of the bank during an outage loses them.
+- The bank's copy of the block list is in memory too: a bank that starts while BankShield is down has no list and serves everyone.
+- While BankShield is down, the bank learns of no new block and no release. A block without an end then stays.
 - An event on which a rule crashed is checked again only at the next start, because the same code would crash again. If other alerts of
   that event were already counted, the late alert gets an incident but adds no points to the entity risk.
 - Made for one server process per database: the block list and the list of unfinished events live in its memory.
@@ -32,4 +38,4 @@ would learn that the crash worked.
 
 ## Tests
 `backend/tests/test_failures.py`. One test cuts the database off at every single save of an analysis, lets it recover, and compares
-alerts, incidents, risk and blocks with an undisturbed run.
+alerts, incidents, risk and blocks with an undisturbed run. The bank's side: `demobank/tests/test_blocklist.py`.

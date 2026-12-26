@@ -101,6 +101,31 @@ CREATE INDEX ix_blocked_ips_is_active ON blocked_ips(is_active);
 - `POST /api/v1/ips/block`: Manual IP quarantine by Analyst / Admin.
 - `DELETE /api/v1/ips/unblock/{ip_address}`: Manual release from firewall.
 - `GET /api/v1/ips/status/{ip_address}`: Real-time firewall cache probe.
+- `GET /api/v1/ips/blocklist`: For monitored servers, with the service token instead of a login. Returns only the active addresses and when each block ends.
+
+---
+
+## 🏦 Blocking at the bank
+
+By default a block protects only BankShield itself. With `DEMOBANK_BLOCKLIST=true` in `demobank/.env` (or in the environment), the demo bank
+enforces the same list:
+
+1. A background thread of the bank fetches the list every 5 seconds and keeps it in memory. No request waits for it.
+2. A blocked address gets `403 Forbidden` before any endpoint runs. Only `/health` stays open.
+3. The refused request is still sent as an event, marked `blocked_address`. An attack in it raises alerts and renews the block. A refused login
+   or admin page counts as an ordinary request, so a customer who was blocked by mistake does not renew the block by trying again.
+4. Blocks end on time, and the last list stays in force, even if BankShield is down. The bank then logs one warning.
+
+The bank uses the address that connected and ignores `X-Forwarded-For`. The switch is off by default, so that earlier live results stay comparable
+and an attack can be measured with and without blocking.
+
+**Limits**
+- The first attacks still get through: a block needs two events with alerts and enough risk, and the bank learns of it up to 5 seconds later.
+- An attacker who changes the address avoids the block.
+- An address from which five or more people logged in is never blocked automatically (G56).
+- A wrong block (G41) now locks customers out of the bank too, until it ends or an analyst releases the address.
+- The end of a block is compared with the bank's own clock, so both computers need the right time.
+- Tested automatically only. It has not been measured in a live attack in the VM.
 
 ---
 

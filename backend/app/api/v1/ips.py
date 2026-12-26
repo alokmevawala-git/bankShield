@@ -3,9 +3,9 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from app.core.database import get_db
-from app.core.deps import get_current_user, require_roles
+from app.core.deps import require_ingest_token, require_roles
 from app.models.user import User
-from app.schemas.ips import BlockedIPCreate, BlockedIPOut, BlockedIPStatus
+from app.schemas.ips import ActiveBlock, BlockedIPCreate, BlockedIPOut, BlockedIPStatus
 from app.services.ips_service import IPSService
 from app.core.middleware import IPSFirewallCache
 
@@ -19,6 +19,12 @@ def get_blocked_ips(
 ):
     """Lists all IP addresses quarantined by the IPS perimeter firewall."""
     return IPSService.list_blocked_ips(db=db, active_only=active_only)
+
+@router.get("/blocklist", response_model=List[ActiveBlock], dependencies=[Depends(require_ingest_token)])
+def get_block_list():
+    """For monitored servers that enforce the blocks themselves: the active blocks and their ends, nothing else.
+    Read from memory, so it also works while the database is down. Not recorded, because it is fetched every few seconds."""
+    return [ActiveBlock(ip_address=ip, expires_at=end) for ip, end in sorted(IPSFirewallCache.active().items())]
 
 @router.post("/block", response_model=BlockedIPOut, status_code=status.HTTP_201_CREATED)
 def manual_block_ip(
