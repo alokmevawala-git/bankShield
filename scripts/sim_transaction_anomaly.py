@@ -1,6 +1,8 @@
 import time
 import requests
 
+from ingest_token import ingest_headers
+
 BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 def run_transaction_anomaly():
@@ -11,7 +13,7 @@ def run_transaction_anomaly():
     # 1. High Value Single Transfer ($35,000)
     print("[*] Submitting abnormal $35,000.00 wire transfer...")
     requests.post(
-        f"{BASE_URL}/events",
+        f"{BASE_URL}/events", headers=ingest_headers(),
         json={
             "source": "api",
             "event_type": "funds_transferred",
@@ -27,7 +29,7 @@ def run_transaction_anomaly():
     print("[*] Submitting rapid burst of 4 consecutive $4,000 transfers...")
     for i in range(4):
         requests.post(
-            f"{BASE_URL}/events",
+            f"{BASE_URL}/events", headers=ingest_headers(),
             json={
                 "source": "api",
                 "event_type": "funds_transferred",

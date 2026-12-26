@@ -1,5 +1,7 @@
 import requests
 
+from ingest_token import ingest_headers
+
 BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 def run_sqli_attack():
@@ -16,7 +18,7 @@ def run_sqli_attack():
     for payload in sqli_payloads:
         print(f"[*] Sending probe: {payload}")
         res = requests.post(
-            f"{BASE_URL}/events",
+            f"{BASE_URL}/events", headers=ingest_headers(),
             json={
                 "source": "web",
                 "event_type": "sql_syntax_anomaly",

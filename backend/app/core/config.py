@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
@@ -8,6 +9,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 8  # 8 hours
     
+    # Service token for POST /api/v1/events (scripts/ingest_token.py creates it). Empty: every event is refused.
+    INGEST_TOKEN: str = ""
+
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"
     POSTGRES_PASSWORD: str = "BankShieldSecurePass123!"
@@ -20,6 +24,13 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://localhost:8000"
     ]
+
+    @field_validator("INGEST_TOKEN")
+    @classmethod
+    def _long_enough_or_empty(cls, v: str) -> str:
+        if v and len(v) < 32:
+            raise ValueError("must have at least 32 characters; create one with scripts/ingest_token.py")
+        return v
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:

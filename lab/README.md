@@ -16,7 +16,7 @@ backend\.venv-win\Scripts\python -m lab.multiseed --name my_run
 ```
 It writes `lab/results/multiseed_<name>.json` and `.md`. The baseline of the original rules is `multiseed_baseline.md`. Do not reuse the name `baseline`: it would overwrite that file.
 
-`--replay offline` runs the real detection engine and risk scoring in-process on an in-memory SQLite database: no server and no PostgreSQL. `--replay live` POSTs to a running backend (needs PostgreSQL and, after P6, a service token). `--replay none` only writes the dataset.
+`--replay offline` runs the real detection engine and risk scoring in-process on an in-memory SQLite database: no server and no PostgreSQL. `--replay live` POSTs to a running backend (needs PostgreSQL and the ingestion token, which it reads from `backend/.env`; create it with `scripts/ingest_token.py`). `--replay none` only writes the dataset.
 
 Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `events.jsonl`, `labels.json` (ground truth per event), `manifest.json` (args, git sha, Python version, SHA-256 of the events), and with replay `detections.json`, `coverage.json`, `coverage.md`.
 

@@ -15,11 +15,13 @@ from demobank.events import EventSender
 API = "/api/v1"
 ATTACKER = "198.51.100.7"
 BANK_HOST = "192.0.2.10"
+TOKEN = "end-to-end-test-token-0123456789abcdef"
 
 
 @pytest.fixture
 def bankshield(monkeypatch):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+    from app.core.config import settings
     from app.core.database import Base, get_db
     from app.core.middleware import IPSFirewallCache
     from app.main import app
@@ -35,10 +37,12 @@ def bankshield(monkeypatch):
     monkeypatch.setitem(app.dependency_overrides, get_db, db)
     monkeypatch.setattr(IPSFirewallCache, "sync_cache", classmethod(lambda cls, force=False: None))  # never touch PostgreSQL
     monkeypatch.setattr(IPSFirewallCache, "_blocked_ips", set())
+    monkeypatch.setattr(settings, "INGEST_TOKEN", TOKEN)
     server = TestClient(app, client=(BANK_HOST, 5000))
 
     def forward(request):
-        r = server.post(f"{API}/events", json=json.loads(request.content))
+        r = server.post(f"{API}/events", json=json.loads(request.content),
+                        headers={k: v for k, v in request.headers.items() if k == "authorization"})
         return httpx.Response(r.status_code, text=r.text)
 
     def rules():
@@ -47,10 +51,10 @@ def bankshield(monkeypatch):
     return httpx.MockTransport(forward), rules
 
 
-def _attack(make, transport, ip):
+def _attack(make, transport, ip, token=TOKEN):
     """A C1-style account takeover against the running bank."""
     app = make().app
-    app.state.sender = sender = EventSender("http://127.0.0.1:1/events", transport=transport)
+    app.state.sender = sender = EventSender("http://127.0.0.1:1/events", token, transport=transport)
     with TestClient(app, client=(ip, 5000)) as c:
         c.get("/.env", headers={"User-Agent": "gobuster/3.5"})
         for i in range(6):
@@ -73,3 +77,10 @@ def test_attack_from_the_banks_own_address_cuts_off_the_events(make, bankshield)
     transport, _ = bankshield
     stats = _attack(make, transport, BANK_HOST)
     assert stats["failed"] > 0 and stats["sent"] + stats["failed"] == 10
+
+
+@pytest.mark.parametrize("token", ["", "wrong-token"])
+def test_without_the_right_token_bankshield_accepts_nothing(make, bankshield, token):
+    transport, rules = bankshield
+    assert _attack(make, transport, ATTACKER, token)["failed"] == 10
+    assert rules() == []

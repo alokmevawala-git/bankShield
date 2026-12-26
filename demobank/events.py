@@ -80,8 +80,9 @@ class EventSender:
     """Sends events one at a time, in order. While BankShield is unreachable they wait in the queue; when the queue is
     full, new ones are dropped and counted."""
 
-    def __init__(self, url, max_queue=10000, retry_s=1.0, transport=None):
+    def __init__(self, url, token="", max_queue=10000, retry_s=1.0, transport=None):
         self.url = url
+        self._headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.sent = self.failed = self.dropped = 0
         self._retry_s = retry_s
         self._transport = transport
@@ -110,7 +111,7 @@ class EventSender:
 
     def _run(self):
         # trust_env=False: events must go straight to BankShield, never through a proxy
-        with httpx.Client(timeout=10.0, trust_env=False, transport=self._transport) as client:
+        with httpx.Client(timeout=10.0, trust_env=False, transport=self._transport, headers=self._headers) as client:
             while True:
                 try:
                     event = self._queue.get(timeout=0.1)
@@ -147,8 +148,12 @@ class EventSender:
                 self.sent += 1
             else:
                 self.failed += 1
-                log.warning("BankShield refused an event: HTTP %s%s", r.status_code,
-                            " (this bank's own address is quarantined)" if "SECURITY_QUARANTINE" in r.text else "")
+                hint = ""
+                if "SECURITY_QUARANTINE" in r.text:
+                    hint = " (this bank's own address is quarantined)"
+                elif r.status_code == 401:
+                    hint = " (wrong or missing token: run scripts/ingest_token.py, then restart both)"
+                log.warning("BankShield refused an event: HTTP %s%s", r.status_code, hint)
             return True
 
 

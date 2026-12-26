@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
+from tests.conftest import INGEST_HEADERS
+
 client = TestClient(app)
 
 def get_auth_token(username="analyst", password="AnalystPass123!"):
@@ -17,7 +19,7 @@ def test_ingest_security_event():
         "severity": "medium",
         "metadata": {"reason": "bad_password"}
     }
-    response = client.post("/api/v1/events", json=payload)
+    response = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert response.status_code == 201
     data = response.json()
     assert data["status"] == "ingested"

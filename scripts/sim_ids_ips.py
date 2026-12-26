@@ -1,6 +1,8 @@
 import requests
 import sys
 
+from ingest_token import ingest_headers
+
 BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 def run_ids_ips_simulation():
@@ -35,7 +37,7 @@ def run_ids_ips_simulation():
         }
     }
 
-    event_res = requests.post(f"{BASE_URL}/events", json=event_payload)
+    event_res = requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload)
     if event_res.status_code != 201:
         print("[!] Ingestion failed:", event_res.text)
         return False

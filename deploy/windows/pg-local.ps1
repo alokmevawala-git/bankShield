@@ -62,6 +62,8 @@ function Initialize-DemoBank {
         if (-not (& $run "SELECT 1 FROM pg_database WHERE datname='demobank'")) { & $run "CREATE DATABASE demobank OWNER demobank_user" | Out-Null; Write-Host "[+] Created database demobank" }
         & $run "REVOKE ALL ON DATABASE demobank FROM PUBLIC" | Out-Null
     } finally { Remove-Item Env:PGPASSWORD }
+    & backend\.venv-win\Scripts\python.exe scripts\ingest_token.py   # shares the event token with the demo bank
+    if ($LASTEXITCODE -ne 0) { throw "Could not share the ingestion token" }
     Write-Host "[+] Demo bank database ready on 127.0.0.1:$Port. Next: backend\.venv-win\Scripts\python -m demobank.seed" -ForegroundColor Green
 }
 

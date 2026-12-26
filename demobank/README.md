@@ -2,7 +2,7 @@
 
 > **Intentionally vulnerable. Never expose it to a network.** It is the attack target for the isolated lab VM. All users, balances and passwords are fake.
 
-**Status:** steps 2b.1 to 2b.3 done: database, fake data, bank endpoints, weaknesses, hardened mode and security events. The events are not authenticated yet (step 2b.4).
+**Status:** steps 2b.1 to 2b.4 done: database, fake data, bank endpoints, weaknesses, hardened mode and authenticated security events. The live attack scripts come in step 2b.5.
 
 ## Run (Windows, repo root, after `deploy\windows\setup.ps1`)
 ```powershell
@@ -54,6 +54,7 @@ Every request except `/health` becomes one BankShield event (`demobank/events.py
 
 - **No hints:** an event holds only what an ordinary application log would know. Reading someone else's account looks the same as reading your own, because finding that is BankShield's job.
 - **No secrets:** passwords and tokens are never sent. JSON bodies are not logged either, except the username and the transfer fields.
+- **Service token:** BankShield accepts events only with its `INGEST_TOKEN`. `pg-local.ps1 demobank` copies it here; after a change, run `scripts/ingest_token.py` and restart both.
 - **Payloads:** each query parameter is sent decoded once, as `param.<name>`, so BankShield sees double-encoded attacks still encoded.
 - **If BankShield is down,** the bank keeps working. Up to 10,000 events wait in memory, and later ones are dropped and counted. An event that may already have arrived is never sent twice. `GET /health` shows the counts.
 - **Source address:** it is the real peer address, and `X-Forwarded-For` is ignored. Attacks must not come from the bank's own address, or BankShield quarantines the bank and refuses its events (I15).

@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
+from tests.conftest import INGEST_HEADERS
+
 client = TestClient(app)
 
 def get_token(username, password):
@@ -11,7 +13,7 @@ def test_incident_auto_creation_and_risk_scoring():
     # 1. Trigger brute force alert
     user = "risk_victim_user"
     for _ in range(5):
-        client.post("/api/v1/events", json={
+        client.post("/api/v1/events", headers=INGEST_HEADERS, json={
             "source": "web",
             "event_type": "login_failed",
             "username": user,

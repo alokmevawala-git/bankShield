@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
+from tests.conftest import INGEST_HEADERS
+
 client = TestClient(app)
 
 def get_analyst_token():
@@ -27,7 +29,7 @@ def test_command_injection_heuristic_and_auto_quarantine():
         "metadata": {"query": "127.0.0.1; cat /etc/passwd"}
     }
 
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
     assert res.json()["detections_triggered"] >= 1
 
@@ -78,7 +80,7 @@ def test_path_traversal_detection_heuristic():
         "severity": "high",
         "metadata": {"file_param": "../../../../etc/shadow"}
     }
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
     assert res.json()["detections_triggered"] >= 1
 
@@ -101,7 +103,7 @@ def test_network_recon_detection_heuristic():
         "severity": "medium",
         "metadata": {"user_agent": "sqlmap/1.6.4#stable (https://sqlmap.org)"}
     }
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
 
     token = get_analyst_token()

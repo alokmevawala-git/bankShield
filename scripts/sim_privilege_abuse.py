@@ -1,5 +1,7 @@
 import requests
 
+from ingest_token import ingest_headers
+
 BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 def run_privilege_abuse():
@@ -19,7 +21,7 @@ def run_privilege_abuse():
 
     # 3. Emit security event reflecting policy deviation
     requests.post(
-        f"{BASE_URL}/events",
+        f"{BASE_URL}/events", headers=ingest_headers(),
         json={
             "source": "api",
             "event_type": "unauthorized_access_attempt",

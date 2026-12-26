@@ -3,6 +3,7 @@
 offline: in-process, SQLite in memory. No server, no PostgreSQL. Uses the real detection engine and risk scoring.
 live:    HTTP POST to a running BankShield /api/v1/events (PostgreSQL). Events are sent one at a time, in order.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -78,11 +79,17 @@ def reset_live_db():
 
 def replay_live(events, base_url="http://127.0.0.1:8000/api/v1", token=None):
     """POST each event in order to a running backend, then read the result back from PostgreSQL.
-    Returns (detections, incidents), the same shape as replay_offline. Call reset_live_db() first for a clean run."""
+    Returns (detections, incidents), the same shape as replay_offline. Call reset_live_db() first for a clean run.
+    token: the ingestion service token; by default the one in backend/.env."""
     import httpx
     from sqlalchemy import text
     assert_ordered(events)
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    if not token:
+        from dotenv import dotenv_values
+        token = os.environ.get("INGEST_TOKEN") or dotenv_values(ROOT / "backend" / ".env").get("INGEST_TOKEN")
+    if not token:
+        raise RuntimeError("No ingestion token. Create one with: python scripts/ingest_token.py")
+    headers = {"Authorization": f"Bearer {token}"}
     by_event_id = {}
     with httpx.Client(timeout=10.0, headers=headers) as c:
         for e in events:

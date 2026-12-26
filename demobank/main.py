@@ -29,7 +29,7 @@ def create_app(settings=None, engine=None):
                   lifespan=lifespan)
     app.state.settings = settings
     init_state(app)
-    install(app, EventSender(settings.BANKSHIELD_EVENTS_URL))
+    install(app, EventSender(settings.BANKSHIELD_EVENTS_URL, settings.INGEST_TOKEN))
     app.include_router(router)
     app.state.engine = engine or create_engine(settings.database_url, pool_pre_ping=True)
 

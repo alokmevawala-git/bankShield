@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     HARDENED: bool = False  # true switches every documented weakness off
     FILES_DIR: Path = Path(__file__).resolve().parents[1] / "run" / "demobank-files"  # statements and planted fake files
     BANKSHIELD_EVENTS_URL: str = "http://127.0.0.1:8000/api/v1/events"
+    INGEST_TOKEN: str = ""  # copied from backend/.env by scripts/ingest_token.py
     LISTEN_HOST: str = "127.0.0.1"
     LISTEN_PORT: int = 8100
     POSTGRES_SERVER: str = "127.0.0.1"

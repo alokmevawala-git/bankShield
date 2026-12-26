@@ -3,7 +3,7 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **in progress (phase P2b)**: only its skeleton exists, see [`demobank/README.md`](demobank/README.md). Verified on 2026-12-26 (P0): the 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
+> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **in progress (phase P2b)**: the bank, its documented weaknesses and its event feed work, but the live attack scripts and VM setup do not exist yet; see [`demobank/README.md`](demobank/README.md). Verified on 2026-12-26 (P0): the original 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
@@ -30,18 +30,22 @@ git clone https://github.com/alokmevawala-git/bankShield.git
 cd bankShield
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
 ```
-Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values, starts the private database, seeds the tables and demo users, and installs the frontend packages. It is safe to run again.
+Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values and a random event token, starts the private database, seeds the tables and demo users, and installs the frontend packages. It is safe to run again.
 
 Run the tests, then start and stop the platform:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test
-backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q
+backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\start.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\stop.ps1
 ```
 - `stop.ps1` stops the backend and frontend, not the database. The database is not a Windows service, so start it again after a reboot:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start
+```
+- Every sender of security events needs a service token. Setup creates it in `backend\.env`. If you set up before 2026-12-26, create it once and restart the backend:
+```powershell
+backend\.venv-win\Scripts\python scripts\ingest_token.py
 ```
 - Only one clone can run its database at a time, because the port (5440) is fixed in `pg-local.ps1`. Use the same script with `stop` to stop it.
 - The `-ExecutionPolicy Bypass` part applies to that one command only; it does not change your system setting.
@@ -151,13 +155,13 @@ The planned demo bank is **intentionally vulnerable**. Run live attacks only ins
 
 ## 🧪 Testing, Quality Assurance & Security Simulations
 
-### 1. Automated Pytest Suite (25 Tests)
+### 1. Automated Pytest Suite (31 Tests)
 Run the full test suite (Windows PowerShell shown; use `.venv/bin/pytest tests/ -v` on Ubuntu):
 ```powershell
 cd backend
 .\.venv-win\Scripts\python -m pytest tests -v
 ```
-The original README claimed all 25 tests pass with 0 warnings (verified in P0: all 25 pass on Windows and in CI on Linux; with 1 deprecation warning, not 0). Coverage:
+The original README claimed all 25 tests pass with 0 warnings (verified in P0: all 25 pass on Windows and in CI on Linux; with 1 deprecation warning, not 0). Six ingestion-token tests were added in P2b. Coverage:
 - Authentication & Anti-Enumeration (`test_auth.py`)
 - Telemetry Ingestion & Filtering (`test_events.py`)
 - Detection Heuristics (`test_detections.py`)

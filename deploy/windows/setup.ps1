@@ -33,6 +33,10 @@ if (-not (Test-Path "backend\.env")) {
     Write-Host "[*] Created backend\.env from .env.example (demo values)."
 }
 
+# Service token for event senders (kept if it already exists)
+& backend\.venv-win\Scripts\python.exe scripts\ingest_token.py
+if ($LASTEXITCODE -ne 0) { throw "Could not create the ingestion token" }
+
 # PostgreSQL: private cluster in .pgdata on 127.0.0.1:5440 (no superuser password prompt, no admin rights)
 & (Join-Path $PSScriptRoot "pg-local.ps1") init
 

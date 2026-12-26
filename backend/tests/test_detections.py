@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
+from tests.conftest import INGEST_HEADERS
+
 client = TestClient(app)
 
 def get_auth_token():
@@ -17,7 +19,7 @@ def test_sql_injection_detection_rule():
         "severity": "high",
         "metadata": {"param": "' OR '1'='1"}
     }
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
     assert res.json()["detections_triggered"] >= 1
 
@@ -39,7 +41,7 @@ def test_brute_force_detection_rule():
             "severity": "medium",
             "metadata": {"attempt": i + 1}
         }
-        res = client.post("/api/v1/events", json=payload)
+        res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
         assert res.status_code == 201
 
     token = get_auth_token()
@@ -57,7 +59,7 @@ def test_privilege_abuse_detection_rule():
         "severity": "high",
         "metadata": {"attempted_action": "promote_to_admin"}
     }
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
 
     token = get_auth_token()
@@ -75,7 +77,7 @@ def test_transaction_anomaly_detection_rule():
         "severity": "info",
         "metadata": {"amount": 25000.00, "source_account": "ACCT-001"}
     }
-    res = client.post("/api/v1/events", json=payload)
+    res = client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS)
     assert res.status_code == 201
 
     token = get_auth_token()

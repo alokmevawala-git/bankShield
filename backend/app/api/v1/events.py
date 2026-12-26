@@ -5,20 +5,20 @@ from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 
 from app.core.database import get_db
-from app.core.deps import require_roles
+from app.core.deps import require_ingest_token, require_roles
 from app.models.telemetry import SecurityEvent
 from app.schemas.telemetry import SecurityEventCreate, SecurityEventOut, EventStatsSummary
 
 router = APIRouter(prefix="/events", tags=["Telemetry & Events"])
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ingest_token)])
 def ingest_security_event(
     event_in: SecurityEventCreate,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     """
-    Ingests a normalized security event, persists to PostgreSQL, and dispatches
+    Ingests a normalized security event from a sender with the service token, persists to PostgreSQL, and dispatches
     to the Detection Engine asynchronously.
     """
     db_event = SecurityEvent(
