@@ -2,15 +2,26 @@
 
 > **Intentionally vulnerable. Never expose it to a network.** It is the attack target for the isolated lab VM. All users, balances and passwords are fake.
 
-**Status:** steps 2b.1 to 2b.4 done: database, fake data, bank endpoints, weaknesses, hardened mode and authenticated security events. The live attack scripts come in step 2b.5.
+**Status:** steps 2b.1 to 2b.5 done: database, fake data, bank endpoints, weaknesses, hardened mode,
+authenticated security events and the live attack scripts (`attacks/`). The one-clone setup scripts for both
+hosts are in `deploy/windows` and `deploy/linux`.
 
-## Run (Windows, repo root, after `deploy\windows\setup.ps1`)
+## Run
+`deploy\windows\setup.ps1` (Windows) and `deploy/linux/setup.sh` (the Ubuntu VM) already create the demo
+bank's database, seed it and start it with `start.ps1` / `start.sh` on port 8100. To drive it by hand from
+the repo root after setup:
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 demobank
+# Windows
 backend\.venv-win\Scripts\python -m demobank.seed
 backend\.venv-win\Scripts\python -m demobank
 ```
-Then open `http://127.0.0.1:8100/health`. `python -m demobank.seed --reset` drops the demo bank tables and reseeds them.
+```bash
+# Ubuntu VM
+backend/.venv/bin/python -m demobank.seed
+backend/.venv/bin/python -m demobank
+```
+Then open `http://127.0.0.1:8100/health`. `python -m demobank.seed --reset` drops the demo bank tables and
+reseeds them (or use `deploy\windows\reset.ps1` / `deploy/linux/reset.sh`, which also clear BankShield's IP blocks).
 
 **Outside the isolated VM, run only the tests** (`python -m pytest demobank/tests`). They use an in-memory database and open no port.
 

@@ -13,7 +13,7 @@ BankShield is an enterprise-grade cybersecurity operations platform designed for
 
 ### Prerequisites
 - **OS**: Windows 11 (PowerShell) for development, or Ubuntu 24.04 LTS (for example the attack VM)
-- **Database**: PostgreSQL 16+ installed. On Windows, setup creates a private database cluster for the project on `127.0.0.1:5440`, so you don't need the PostgreSQL superuser password. The Ubuntu scripts and CI use port 5432.
+- **Database**: PostgreSQL 16+ installed. On Windows and in the Ubuntu VM, setup creates a private database cluster for the project on `127.0.0.1:5440`, so you don't need the PostgreSQL superuser password or admin rights. CI uses a PostgreSQL service on port 5432.
 - **Runtimes**: Python 3.12 and Node.js 22 LTS. Use `backend\.venv-win` on Windows (a Linux venv cannot be reused).
 
 ### 1. Windows (development host)
@@ -30,16 +30,21 @@ git clone https://github.com/alokmevawala-git/bankShield.git
 cd bankShield
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
 ```
-Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values and a random event token, starts the private database, seeds the tables and demo users, and installs the frontend packages. It is safe to run again.
+Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values and a random event token, starts the private database, creates the BankShield and demo bank databases, seeds both and the demo users, shares the event token, and installs the frontend packages. It is safe to run again.
 
 Run the tests, then start and stop the platform:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test
-backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q
+backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests attacks\tests -q
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\start.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\stop.ps1
 ```
-- `stop.ps1` stops the backend and frontend, not the database. The database is not a Windows service, so start it again after a reboot:
+- `start.ps1` also launches the **demo bank** on `http://127.0.0.1:8100` (VULNERABLE by default; set `$env:DEMOBANK_HARDENED='true'` first for the hardened "after" run). See [SECURITY.md](SECURITY.md) before running attacks against it.
+- `reset.ps1` clears BankShield's events and IP blocks and reseeds both databases, for a clean run between attacks:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\reset.ps1
+```
+- `stop.ps1` stops the backend, demo bank and frontend, not the database. The database is not a Windows service, so start it again after a reboot:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start
 ```
@@ -52,16 +57,24 @@ backend\.venv-win\Scripts\python scripts\ingest_token.py
 
 More detail: `docs/02-environment-and-system-setup.md`.
 
-### 2. Ubuntu (original path, and the planned VM path)
-These scripts have not been re-tested since they were made path-independent. They need an existing `backend/.venv` and a PostgreSQL service on port 5432.
+### 2. Ubuntu Server VM (the live-attack path)
+One clone, one script. These scripts build a private PostgreSQL cluster in `.pgdata` on `127.0.0.1:5440` (no `sudo`, no system service) and need no Docker. Run them from the repo root:
 ```bash
-./scripts/start_backend.sh     # now repo-relative and bound to 127.0.0.1; to be replaced by deploy/linux/*.sh (P2b)
-./scripts/start_frontend.sh
+bash deploy/linux/setup.sh          # venv, deps, private DB cluster, both databases, token, seeds, frontend
+bash deploy/linux/start.sh          # BankShield :8000, demo bank :8100, frontend :5173 (logs/PIDs in ./run/)
+bash deploy/linux/reset.sh          # clear events + IP blocks and reseed both databases, between attack runs
+bash deploy/linux/stop.sh           # stop the services (stop.sh --all also stops the database cluster)
 ```
-*(FastAPI boots on `http://localhost:8000` with Swagger UI at `/api/v1/docs`; the SOC console on `http://localhost:5173`.)*
+- Bind to the VM's host-only address with `BIND_HOST`, and pick the demo bank mode with `DEMOBANK_HARDENED`:
+```bash
+BIND_HOST=192.168.56.10 DEMOBANK_HARDENED=false bash deploy/linux/start.sh
+```
+- `deploy/linux/setup.sh` replaces the old `scripts/*.sh` (which hard-coded a home directory and assumed WSL plus the system PostgreSQL service).
+
+*(FastAPI boots on `http://<host>:8000` with Swagger UI at `/api/v1/docs`; the SOC console on `http://<host>:5173`; the demo bank on `http://<host>:8100`.)*
 
 ### 3. Safety: attacks and the demo bank
-The planned demo bank is **intentionally vulnerable**. Run live attacks only inside an isolated VM: host-only network, no bridged adapter, no shared folders, snapshot before each run, and attack nothing except the demo bank. Do not expose it to a network.
+The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack scripts only inside an isolated VM: host-only network, no bridged adapter, no shared folders, snapshot before each run, and attack nothing except the demo bank. Do not expose it to a network. Full rules are in **[SECURITY.md](SECURITY.md)**.
 
 ---
 

@@ -68,8 +68,8 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2b.3 Event middleware: every request posts an event to BankShield (`demobank/events.py`, background queue, 16 new tests including an end-to-end attack through BankShield's real endpoint and rules). 2026-12-26.
 - [x] 2b.4 Ingestion service token on `/api/v1/events` (moved from P6.3), used by the demo bank, the lab client and the simulations; created by `scripts/ingest_token.py`; 11 new tests. 2026-12-26.
 - [x] 2b.5 `attacks/` scripts for C1 to C6 (`attacks/campaigns.py`, `attacks/run.py`) with a safety preflight, source-IP rotation and ground-truth labels in `attacks/out/`; 12 tests including a live C1 end-to-end through BankShield's real rules. 2026-12-26. Real two-server socket rehearsal deferred to 2b.8 (auto mode blocked launching it this session).
-- [ ] 2b.6 `deploy/linux` scripts: `setup.sh`, `start.sh`, `stop.sh`, `reset.sh` (idempotent, relative paths).
-- [~] 2b.7 `deploy/windows` setup, start, stop written for BankShield only (extend for demobank); still to add reset,, `SECURITY.md`, VM safety guide in the README.
+- [x] 2b.6 `deploy/linux` scripts: `_common.sh` helper plus `setup.sh`, `start.sh`, `stop.sh`, `reset.sh` (idempotent, repo-relative, private `.pgdata` cluster on 127.0.0.1:5440, `BIND_HOST` override, no Docker). Replaces `scripts/setup_backend_venv.sh` (I13). `bash -n` clean. 2026-12-26.
+- [x] 2b.7 `deploy/windows` `setup.ps1`/`start.ps1`/`stop.ps1` extended for the demo bank (:8100, `DEMOBANK_HARDENED` toggle), new `reset.ps1`, root `SECURITY.md`, VM safety guide in README. Verified live on Windows: start/reset/stop and both health endpoints, hardened and vulnerable. 2026-12-26.
 - [ ] 2b.8 Fresh-VM rehearsal (snapshot, clone, setup, start, attack, reset) and the live versus event-level comparison table.
 
 ### P3: Detections and hardening

@@ -45,6 +45,10 @@ Push-Location backend
 & .\.venv-win\Scripts\python.exe seed.py
 Pop-Location
 
+# Demo bank: its own role and database (demobank_user, random password), the shared token, and its seed data.
+& (Join-Path $PSScriptRoot "pg-local.ps1") demobank
+& backend\.venv-win\Scripts\python.exe -m demobank.seed
+
 # Frontend
 Push-Location frontend
 npm ci

@@ -1,10 +1,13 @@
-# Starts BankShield backend (127.0.0.1:8000) and frontend (127.0.0.1:5173) in the background.
+# Starts BankShield backend (127.0.0.1:8000), the demo bank (127.0.0.1:8100) and the frontend (127.0.0.1:5173).
 # Logs and PIDs go to .\run\.  Stop with .\deploy\windows\stop.ps1
+# Set BIND_HOST to the VM host-only address to expose them there. The demo bank is VULNERABLE by default;
+# set $env:DEMOBANK_HARDENED='true' before running for the "after" comparison.
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $Root
 New-Item -ItemType Directory -Force run | Out-Null
 $bindHost = if ($env:BIND_HOST) { $env:BIND_HOST } else { "127.0.0.1" }
+$hardened = if ($env:DEMOBANK_HARDENED) { $env:DEMOBANK_HARDENED } else { "false" }
 
 $py = Join-Path $Root "backend\.venv-win\Scripts\python.exe"
 $be = Start-Process -FilePath $py -WorkingDirectory (Join-Path $Root "backend") `
@@ -12,11 +15,25 @@ $be = Start-Process -FilePath $py -WorkingDirectory (Join-Path $Root "backend") 
     -RedirectStandardOutput "run\backend.log" -RedirectStandardError "run\backend.err.log" -PassThru -WindowStyle Hidden
 $be.Id | Set-Content run\backend.pid
 
+# Demo bank. It reads demobank\.env; the env vars below override the bind address and the hardened toggle.
+$env:DEMOBANK_LISTEN_HOST = $bindHost
+$env:DEMOBANK_HARDENED = $hardened
+try {
+    $bank = Start-Process -FilePath $py -WorkingDirectory $Root `
+        -ArgumentList @("-m","demobank") `
+        -RedirectStandardOutput "run\demobank.log" -RedirectStandardError "run\demobank.err.log" -PassThru -WindowStyle Hidden
+    $bank.Id | Set-Content run\demobank.pid
+} finally {
+    Remove-Item Env:DEMOBANK_LISTEN_HOST, Env:DEMOBANK_HARDENED -ErrorAction SilentlyContinue
+}
+
 $fe = Start-Process -FilePath "npm.cmd" -WorkingDirectory (Join-Path $Root "frontend") `
     -ArgumentList @("run","dev","--","--host",$bindHost) `
     -RedirectStandardOutput "run\frontend.log" -RedirectStandardError "run\frontend.err.log" -PassThru -WindowStyle Hidden
 $fe.Id | Set-Content run\frontend.pid
 
-Write-Host "[+] Backend  http://${bindHost}:8000  (Swagger /api/v1/docs, health /health)"
-Write-Host "[+] Frontend http://${bindHost}:5173"
+$mode = if ($hardened -eq "true") { "HARDENED" } else { "VULNERABLE" }
+Write-Host "[+] Backend   http://${bindHost}:8000  (Swagger /api/v1/docs, health /health)"
+Write-Host "[+] Demo bank http://${bindHost}:8100/health  (mode: $mode)"
+Write-Host "[+] Frontend  http://${bindHost}:5173"
 Write-Host "[*] Logs in .\run\.  Stop with .\deploy\windows\stop.ps1"
