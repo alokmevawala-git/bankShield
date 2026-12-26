@@ -193,7 +193,7 @@ Run the backend tests (Windows PowerShell shown; use `.venv/bin/pytest tests/ -v
 cd backend
 .\.venv-win\Scripts\python -m pytest tests -v
 ```
-The backend tests need the seeded PostgreSQL database and leave a few test events in it. The lab, evaluation, demo bank and attack tests run from the repo root (command in section 1 above). The current test counts are in [`improvement/PROGRESS.md`](improvement/PROGRESS.md). Coverage of the backend tests:
+The backend tests need the running PostgreSQL server, but never touch your data: each run creates a schema of its own (`test_...`) on it, seeds it and drops it at the end, and uses its own signing key and signature file. Several runs can go on at the same time. A connection to the real tables is refused (`backend/tests/conftest.py`). The lab, evaluation, demo bank and attack tests run from the repo root (command in section 1 above). The current test counts are in [`improvement/PROGRESS.md`](improvement/PROGRESS.md). Coverage of the backend tests:
 - Authentication & Anti-Enumeration (`test_auth.py`)
 - Telemetry Ingestion & Filtering (`test_events.py`)
 - Detection Heuristics (`test_detections.py`)
@@ -201,6 +201,7 @@ The backend tests need the seeded PostgreSQL database and leave a few test event
 - Audit Trail Sanitization & GRC Mapping (`test_audit_and_grc.py`)
 - Audit records for every action, refused request and reading of the log (`test_audit_coverage.py`)
 - Tamper-evident audit log: edited, deleted, inserted, reordered, cut-off and rebuilt logs (`test_audit_chain.py`)
+- The tests keep away from the real database (`test_isolation.py`)
 - System Health (`test_health.py`)
 - Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`), and which client address it trusts (`test_client_address.py`)
 - Event sender authentication (`test_ingest_auth.py`)

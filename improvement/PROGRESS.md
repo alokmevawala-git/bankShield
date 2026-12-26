@@ -12,13 +12,16 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. G51, G58, G41 and G49 are committed, **not pushed**. Before P6 is closed, G45 and G11 remain.
+**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. G51, G58, G41, G49 and G45 are committed, **not pushed**. Before P6 is closed, only G11 remains.
 
-**Next step: G45** (suggested; the user has not confirmed it): the backend tests leave events, alerts and audit rows in the local database. Look first at which tests use the real database (`SessionLocal`, `TestClient` without an override of `get_db`), and move them to the in-memory or `schema` databases of `backend/tests/conftest.py`. Do not delete rows that are already in the local database without asking; audit rows must never be deleted, or the log is broken. After that G11, or keep it as a written limit, then close P6 and start P8.
+**Next step: the user decides about G11** (the block list lives in the memory of one process): fix it, or keep it as a written limit. Then close P6 and start P8.
 
-**The user must decide or do:** (1) push the commits (the security scans in CI have not seen G58, G41 and G49 yet); (2) confirm G45; (3) submission deadline (Q1); (4) later: live run in the VM with and without `DEMOBANK_BLOCKLIST`.
+**The user must decide or do:** (1) push the commits (CI has not seen G58, G41, G49 and G45 yet); (2) G11; (3) whether to clear old test rows from the local database (below); (4) submission deadline (Q1); (5) later: live run in the VM with and without `DEMOBANK_BLOCKLIST`.
 
 **Half-finished:** nothing. Files of G49: `backend/app/audit/monitor.py`, `backend/app/api/v1/audit.py`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/.env.example`, `backend/app/services/grc_catalog.py`, `backend/tests/test_audit_monitor.py`, `frontend/src/App.jsx`, `frontend/src/components/AuditAlarm.jsx`, `docs/06`, `12`, `13`, `14`.
+
+**G45 in short:** each backend test run works in a schema of its own (`test_...`) on the local PostgreSQL server, with its own signing key and signature file; `backend/tests/conftest.py` sets this up before the app is imported and refuses connections to the real tables. Several runs can go on at once. Schemas of killed runs are dropped by the next run. CI fails if the tests leave rows. Limit: SQL that names `public.` itself is not refused locally; only the check in CI would notice it. Tests: `backend/tests/test_isolation.py`.
+- **Old test rows are still in the local database**, mixed with rows of simulations. `deploy/windows/reset.ps1` clears all events, alerts, incidents and blocks (not only test rows) and also resets the demo bank; the audit log stays. Not run; the user decides.
 
 **G49 in short:** `backend/app/audit/monitor.py` checks the log in a thread, `GET /api/v1/audit/status` gives managers the last result, `AuditAlarm.jsx` shows it on every page. `AUDIT_CHECK_MINUTES` (default 10). Design and limits: `docs/06`, Tamper Evidence. Tests: `backend/tests/test_audit_monitor.py`.
 
@@ -28,7 +31,7 @@
 - Refused requests are reported as ordinary requests with `blocked_address`, so a customer blocked by mistake does not renew the block with wrong passwords or admin pages. Attack texts in them still raise alerts.
 - **Not done:** a live attack in the VM with and without the switch. Start the bank there with `DEMOBANK_BLOCKLIST=true bash deploy/linux/start.sh`.
 
-**Open gaps of P6:** G45 (tests leave rows in the local database), G11 (block list lives in the memory of one process). Then P8.
+**Open gaps of P6:** G11 (block list lives in the memory of one process). Then P8.
 
 **Work in one session only.** On 2026-12-27 two sessions edited this folder at the same time.
 
@@ -45,7 +48,7 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 **6.5 in short:** attacks through the text and dates of events and logins. One event dated 2099 used to switch off automatic blocking for its address. Table and limits: `docs/05`, Untrusted Text and Dates. Tests: `backend/tests/test_poisoning.py`. Lab replays are byte-identical, so the P3 to P5 results stay valid.
 
 **6.4 in short:** every login needs a password and a six-digit code, for all accounts, with no switch (user's decision). Access tokens last 15 minutes; refresh tokens work once. Design and limits: `docs/04`. Tests: `backend/tests/test_auth.py`.
-- **Tests must never log in on the local database:** that would enrol the user's own accounts and lock them out. Use `session("analyst")` from `tests/conftest.py`. The simulations use `scripts/console_session.py`.
+- To act as a user in a test, use `session("analyst")` from `tests/conftest.py`. Since G45 the tests cannot reach the real accounts. Never log in with them in scripts: that would enrol them and lock the user out. The simulations use `scripts/console_session.py`.
 - Migration `0006`. Other clones need `scripts/mfa.py key`, then `seed.py`; the server refuses the old public `SECRET_KEY`. Done on the local database on 2026-12-27; no account is enrolled yet.
 
 **6.3 in short:** events are limited in size (64 KB), in their fields and in rate (100 per second per sender); the bank waits and resends on 429. Details: `docs/05`, Limits for event senders. Tests: `backend/tests/test_ingest_limits.py`. For the load test (P8.5) set `INGEST_RATE_PER_SECOND=0`.
@@ -63,9 +66,9 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 
 **Results of P3** (development data, event-level lab; the author wrote both attacks and rules): `lab/results/p3_before_after.md`. C6 86.6/86.9/86.6% of events (fast/normal/slow), C7 70/70/0%, C3 60.2/60.1/20.4%, C5 25.0/7.5/0%. Benign flagged: 360 of 23,553 in the development stream (333 are the misused analyst account's own normal reads, G29) and 80 of 9,122 in C7 (all school fees, G28).
 
-**Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
+**Commands** (repo root, Git Bash; run the suites in parallel, about 45 s in total; two runs of the same file may overlap):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (563 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (569 pass, 107 s in one process, about 45 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (156 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -81,8 +84,8 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 |---|---|
 | Current phase | **P6 Engineering hardening** (6.1 to 6.8 done, open gaps left). P0, P1, P2, P2b, P3, P4 and P5 are done |
 | Current step | 6.7 and 6.8 done 2026-12-27 |
-| Status | Backend 563/563, lab/eval/demobank/attacks 156/156 (Windows, after G49). Lab after G41, seeds 1 to 3: alerts identical to `multiseed_p5_fixes`. The live VM was not re-run |
-| Next action | The user decides: G45 (suggested) or G11 |
+| Status | Backend 569/569, lab/eval/demobank/attacks 156/156 (Windows, after G45). Lab after G41, seeds 1 to 3: alerts identical to `multiseed_p5_fixes`. The live VM was not re-run |
+| Next action | The user decides about G11, then P6 is closed |
 | Blocked? | No |
 
 ---
@@ -100,7 +103,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11, G45 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -140,6 +143,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: G45 done: the backend tests no longer touch the local database, 6 new tests and a check in CI. Before, 11 of 28 test files wrote to it (about 40 audit rows and 60 events per run). Checked on the local database: two full runs at once left every row count and the signature file identical. Five tests that relied on rows of other tests now create their own.
 - [x] 2026-12-27: G49 done: automatic check of the audit log with a warning for managers, 9 new tests. Tried in the browser on a throwaway database: a changed row was in the server log after about 2 s (check every 3 s there), the warning appeared within a minute and stayed after the change was undone.
 - [x] 2026-12-27: G41 done: wrong blocks at shared addresses 17 to 2 in 30 lab runs, detection unchanged, 8 new tests. Found and closed on the way: a login that crashes the bank was reported as an ordinary request with the typed name, which could have been used to look like many customers.
 - [x] 2026-12-27: G58 done: the demo bank can refuse addresses that BankShield has blocked, off by default. 36 new tests. Checked over real loopback connections with harmless requests: a block reached the bank after 3.6 s, held while BankShield was down and ended on time.
@@ -198,7 +202,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I32 | 2026-12-27 | P6 | Without an account, a login name that was too long or held a NUL character gave HTTP 500 and no audit record (G54) | Unrecorded login attempts | Resolved 2026-12-27 | Refused with 401 and recorded |
 | I33 | 2026-12-27 | P6 | Audit records of status changes always named 127.0.0.1, and those of manual blocks the blocked address, never where the person was | The record did not show where an action came from, although the compliance list said so | Resolved 2026-12-27 (6.7) | The address of the request is stored; older rows keep the old values |
 | I34 | 2026-12-27 | P6 | `frontend/vite.config.js` opened the development server to the whole network when started with `npm run dev`. The installed `vite` had a critical flaw exactly for that case | Someone on the same network could have run code on the computer. The start scripts were not affected, they set 127.0.0.1 | Resolved 2026-12-27 (6.8) | Listens on 127.0.0.1, and `vite` is updated |
-| I35 | 2026-12-27 | P6 | `test_parallel_alerts_open_one_incident` failed now and then: random test addresses came from a small range and repeated an address of an earlier run in the local database (G45) | A failing test without a fault in the platform | Resolved 2026-12-27 (6.8) | `new_address()` in `tests/conftest.py` draws from a far larger range |
+| I35 | 2026-12-27 | P6 | `test_parallel_alerts_open_one_incident` failed now and then: random test addresses came from a small range and repeated an address of an earlier run in the local database (G45) | A failing test without a fault in the platform | Resolved 2026-12-27 (6.8) | `new_address()` in `tests/conftest.py` draws from a far larger range. Cause removed with G45 |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -256,7 +260,7 @@ Status values: Open, Workaround, Resolved.
 | G42 | Entity risk is not shown in the console yet, only in the API | Checked | P7 | Medium |
 | G43 | Anyone can raise another user's score by failing logins with that name. It can open a ticket but never blocks | Checked | P9 (limitation) | Low |
 | G44 | S3 and C6 both misuse the same `analyst` account, so the engine puts them into one incident and the evaluation counts that as mixing two attacks. This lowers the P4 precision since the S3 fix and comes from how the lab was built | Checked | P8, P9 | Medium |
-| G45 | Some backend tests write to the real local database and leave events and blocked addresses behind (17 records on 2026-12-27). `reset.ps1` clears them | Checked | P6 | Low |
+| G45 | ~~Some backend tests write to the real local database and leave events, alerts, incidents, blocked addresses and audit rows behind~~ Resolved 2026-12-27: each run uses a schema of its own and connections to the real tables are refused. Older test rows are still there; the user decides about `reset.ps1` | Checked | P6 | Done |
 | G46 | ~~Uvicorn rewrites the client address from `X-Forwarded-For` for connections from 127.0.0.1. The demo bank says it does not trust that header, but on one machine an attacker could still choose the address it reports (found by reading, not run)~~ Resolved 2026-12-27 (6.5): the bank ignores the header | Reported | P6 (`proxy_headers=False` in `demobank/__main__.py`) | Done |
 | G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again | Checked | P9 (say so) | Low |
 | G48 | The digest file and the signing key are on the same machine as the database. Someone who controls that machine can forge the log, and someone who can change both database and file can cut off the newest rows. Copying `audit-digests/` elsewhere is a manual step | Checked | P9 (limitation) | Medium |
@@ -297,7 +301,7 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 441 / 441 (2026-12-27); repo-root tests 122 / 122 | all |
+| pytest passed / total | ? / 25 | 569 / 569 (2026-12-27); repo-root tests 156 / 156 | all |
 | Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
@@ -372,6 +376,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-27 | The server does not start without its database. | It would not know who is blocked. |
 | 2026-12-27 | Every refused request of a logged-in user is recorded, those of strangers are not. | The user is known and answers for filling the log. A stranger could fill it unseen. |
 | 2026-12-27 | The demo bank gets a check against the block list (G58), off by default. | User choice. Blocking did not stop an attack on the bank. Off by default keeps earlier live results comparable and allows a with/without measurement. |
+| 2026-12-27 | Backend tests run in a PostgreSQL schema per run, not in a second database or in memory (G45). | The database user may not create databases, and parallel events, locks and migrations need real PostgreSQL. The test that checked the user's own audit log now checks the log of the test run: `audit_log.py verify` and the automatic check cover the real one, and the test itself added rows to it. |
 
 ---
 
@@ -379,6 +384,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P6, G45 | Moved the backend tests into schemas of their own, with a guard and a check in CI. Committed, not pushed. | |
 | 2026-12-27 | Handoff | Brief rewritten for a new session after G58, G41 and G49. | |
 | 2026-12-27 | P6, G49 | Committed G41. Built the alarm for a changed audit log, tried it in the browser, documents and compliance entry updated. Committed, not pushed. | |
 | 2026-12-27 | P6, G41 | Found the cause on the tuning seeds, compared four options, built the fix, re-ran both risk evaluations. Committed, not pushed. | |

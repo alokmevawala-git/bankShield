@@ -87,6 +87,9 @@ def test_transaction_anomaly_detection_rule():
     assert len(detections) >= 1
 
 def test_resolve_detection():
+    res = client.post("/api/v1/events", headers=INGEST_HEADERS, json={
+        "source": "web", "event_type": "web_request", "source_ip": "198.51.100.43", "resource": "/api/v1/accounts?search=' OR '1'='1"})
+    assert res.json()["detections_triggered"] >= 1
     token = get_auth_token()
     detections = client.get("/api/v1/detections?limit=1", headers={"Authorization": f"Bearer {token}"}).json()
     assert len(detections) >= 1

@@ -372,13 +372,14 @@ def test_upgrade_without_a_key_says_that_nothing_is_signed(schema, tmp_path):
 
 
 # ---------------------------------------------------------------- API and command line
-def test_the_real_log_is_not_broken_and_only_managers_may_check():
+def test_the_log_of_the_running_app_is_intact_and_only_managers_may_check():
+    """The log that the tests of this run wrote through the app, with its own database settings, key and signature file."""
     client = TestClient(api)
     assert client.get("/api/v1/audit/verify").status_code == 401
     assert client.get("/api/v1/audit/verify", headers=session("analyst")).status_code == 403
     for name in ("manager", "admin"):
         body = client.get("/api/v1/audit/verify", headers=session(name)).json()
-        assert body["status"] != "broken", body
+        assert body["status"] == "intact", body
         assert body["checked_rows"] > 0 and "unsigned" not in body
 
 

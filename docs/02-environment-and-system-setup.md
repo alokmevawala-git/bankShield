@@ -29,7 +29,7 @@ Windows may block plain `.\script.ps1` commands. `-ExecutionPolicy Bypass` allow
 ```powershell
 # Start the private database (needed after a reboot; it is not a Windows service)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start
-# Backend tests, then lab and eval tests
+# Backend tests (in a database schema of their own, so your data stays as it is), then the others
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test
 backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q
 # Start backend :8000 and frontend :5173 on 127.0.0.1 (logs in .\run\)

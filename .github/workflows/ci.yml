@@ -27,6 +27,12 @@ jobs:
         working-directory: backend
       - name: Lab, eval, demo bank and attack tests (repo root, no database needed)
         run: python -m pytest lab/tests eval/tests demobank/tests attacks/tests -v
+      - name: The tests left nothing in the seeded database
+        env: { PGPASSWORD: "BankShieldSecurePass123!" }
+        run: |
+          rows=$(psql -h localhost -U bankshield_user -d bankshield -tAc "SELECT (SELECT count(*) FROM security_events) + (SELECT count(*) FROM audit_logs WHERE actor_username <> 'system:migration') + (SELECT count(*) FROM blocked_ips) + (SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'test%')")
+          echo "$rows rows or schemas left"
+          test "$rows" = 0
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }

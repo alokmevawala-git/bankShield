@@ -36,7 +36,7 @@ class Digest:
 
 @contextmanager
 def _exclusive(handle):
-    """One process at a time (the running server and the tests, for example). Appending is not atomic on Windows."""
+    """One process at a time (the running server and a script, for example). Appending is not atomic on Windows."""
     if os.name == "nt":
         import msvcrt
         far = 1 << 30  # locks a byte far behind the end, so readers are not blocked

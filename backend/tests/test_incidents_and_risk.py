@@ -1,12 +1,21 @@
+import uuid
+
 from fastapi.testclient import TestClient
 from app.main import app
 
-from tests.conftest import INGEST_HEADERS, session
+from tests.conftest import INGEST_HEADERS, new_address, session
 
 client = TestClient(app)
 
 def get_token(username, password):
     return session(username)["Authorization"].removeprefix("Bearer ")
+
+def open_incident():
+    """A new incident, the newest one in the list. New address and user: otherwise the alert joins an older incident."""
+    res = client.post("/api/v1/events", headers=INGEST_HEADERS, json={
+        "source": "web", "event_type": "web_request", "username": f"u{uuid.uuid4().hex[:12]}", "source_ip": new_address(),
+        "resource": "/api/v1/accounts?search=' OR '1'='1"})
+    assert res.json()["detections_triggered"] >= 1
 
 def test_incident_auto_creation_and_risk_scoring():
     # 1. Trigger brute force alert
@@ -42,6 +51,7 @@ def test_incident_auto_creation_and_risk_scoring():
         assert "actor_privilege" in details["risk_score"]
 
 def test_incident_state_machine_rbac():
+    open_incident()
     analyst_token = get_token("analyst", "AnalystPass123!")
     manager_token = get_token("manager", "ManagerPass123!")
 
@@ -89,6 +99,7 @@ def test_incident_state_machine_rbac():
     assert res_manager.json()["current_status"] == "RESOLVED"
 
 def test_add_incident_note():
+    open_incident()
     analyst_token = get_token("analyst", "AnalystPass123!")
     headers = {"Authorization": f"Bearer {analyst_token}"}
 

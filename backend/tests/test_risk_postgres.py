@@ -20,12 +20,16 @@ def analyst():
     return session("analyst")
 
 
+def _failed_login(user):
+    body = {"source": "web", "event_type": "login_failed", "username": user, "source_ip": new_address(), "resource": "/login"}
+    return client.post("/api/v1/events", headers=INGEST_HEADERS, json=body).status_code
+
+
 def test_parallel_events_lose_no_points(analyst):
     user = f"risk{uuid.uuid4().hex[:10]}"
 
     def send(_):
-        body = {"source": "web", "event_type": "login_failed", "username": user, "source_ip": new_address(), "resource": "/login"}
-        return client.post("/api/v1/events", headers=INGEST_HEADERS, json=body).status_code
+        return _failed_login(user)
     with ThreadPoolExecutor(4) as pool:
         assert set(pool.map(send, range(4))) == {201}
     view = client.get(f"/api/v1/risk/entities/user/{user.upper()}", headers=analyst).json()
@@ -33,8 +37,9 @@ def test_parallel_events_lose_no_points(analyst):
 
 
 def test_ranking_survives_a_changed_half_life(analyst):
+    assert _failed_login("ranked") == 201
     with SessionLocal() as db:
-        refresh_ranks(db, replace(ACTIVE, half_life_hours=24))
+        assert refresh_ranks(db, replace(ACTIVE, half_life_hours=24)) > 0
     with TestClient(api):  # the start of the server repairs the ranks
         pass
     with SessionLocal() as db:
@@ -42,6 +47,7 @@ def test_ranking_survives_a_changed_half_life(analyst):
 
 
 def test_api_rights_and_errors(analyst):
+    assert _failed_login("listed") == 201
     rows = client.get("/api/v1/risk/entities?kind=user&limit=5", headers=analyst).json()
     assert 0 < len(rows) <= 5 and [r["score"] for r in rows] == sorted((r["score"] for r in rows), reverse=True)
     assert client.get("/api/v1/risk/entities/user/nobody-here", headers=analyst).status_code == 404
