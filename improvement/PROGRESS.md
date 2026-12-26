@@ -4,45 +4,43 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 4 of 11 phases done (P0, P1, P2, P2b). **P3 in progress: 3.1 to 3.4 of 9 steps done.**
+**Overall progress:** 4 of 11 phases done (P0, P1, P2, P2b). **P3 in progress: 6 of 9 steps done (3.1 to 3.6).**
 
 ---
 
 ## 0. Next session brief
 
-> Rewritten at the end of every session. A new session reads this first.
+> Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the P3 checklist.
 
-### P3 in progress: 3.1 to 3.4 done, 3.5 next
+**State:** P0, P1, P2, P2b done. P3: 3.1 to 3.6 done. 3.1 to 3.4 are pushed (`3d71da3`, CI green). 3.5 and 3.6 are finished and tested but **uncommitted**.
 
-**Exact next step:** 3.5, the impossible-travel rule. It needs a GeoIP source first (Q3, user decision). If that is still open, do 3.6 (password spraying) instead; it needs nothing from the user.
+**The user asked for all four steps below in the next session, in this order:**
 
-**Committed and pushed:** all P3.1 to 3.4 work: `backend/app/detection/normalizer.py`, `attack_tags.py`, the 4 payload rules, `models/detection.py`, `api/v1/detections.py`, 2 new backend test files, `eval/evasion.py`, `eval/results/evasion_*.json`, `p3_normalized*.json`, `tasks.ps1`, `Makefile`.
+1. **Commit and push 3.5 and 3.6** (approved for this step). Review `git status` first, include every file it lists, then check CI with `gh run list`. The user has not said whether 3.7 to 3.9 should be committed too: ask at the end.
+2. **3.7 Structuring rule** (T1657, impact): count and total of transfers just under the 10,000 limit in a window, and mule fan-in (many senders, one destination).
+   - Event: `funds_transferred`, `metadata` = `amount`, `source_account`, `destination_account`. Ordinary lab transfers are log-normal (median about 400, capped at 9,000), so some are large.
+   - **C4 is held out.** Do not open `C4_structuring.yaml` or `run_c4` in `attacks/campaigns.py`, and do not run C4. Set thresholds from the 10,000 limit and a **new development campaign** only.
+   - Adding a YAML file to `lab/scenarios` puts it into the development stream and changes its benign traffic, so results stop being comparable with `multiseed_baseline`. Suggested: run the new campaign as its own group in `lab/multiseed.py`, the way held-out campaigns are.
+3. **3.8 Insider bulk-access rule** (T1530, collection), measured on C6 (a development campaign, tuning allowed).
+   - C6: `analyst` makes 30 `data_access` reads about 15 s apart, 200 to 900 `records` each, then one `data_export` of 12,000. Ordinary analyst reads have 1 to 19 records.
+   - The demo bank's `data_access` events carry no `records` value, so also count distinct resources read.
+4. **3.9 Re-run the P1 and P2 evaluations** (`eval.run_eval`, `eval.evasion`, `lab.multiseed`, 10 seeds) and record before and after. Leave C2, C4 and the test split for the final run (P8.6).
 
-**Commands:** `backend\.venv-win\Scripts\python -m eval.evasion` and `-m eval.run_eval` (both print only unless `--out` is given). Tests: 111 backend, 110 repo root.
+**How a rule is added:** new file in `backend/app/detection/rules/`, register it in `engine.py`, tag it in `attack_tags.py` (a test enforces this), and test it on in-memory SQLite. Copy the pattern from `rules/password_spraying.py` and `tests/test_password_spraying.py`.
 
-**Know before continuing:** command injection recall on public payloads is still 0.08 (G20). Normalization does not fix it, because the patterns only list about a dozen commands.
+**Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
+- `PY=backend/.venv-win/Scripts/python`
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (131 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (110 pass in total)
+- Lab: `$PY -m lab.multiseed --name <name> --workers 4`. Eval: `$PY -m eval.run_eval` and `$PY -m eval.evasion` print only, unless `--out` is given. Never overwrite `baseline.json`.
 
-### Session 5 (2026-12-26): P2b.8 live rehearsal complete (committed and pushed)
+**Latest results (development data, event-level lab):** C3 59.6/59.6/20.4% of events (fast/normal/slow), distant login in C5 caught in 10/3/0 of 10 runs, C6 0%. Benign flagged 27 of 23,553, all real users logging in after an attacker. Files: `lab/results/multiseed_p35_p36.md`, `eval/results/p3_normalized.json`, `evasion_*.json`.
 
-**VM (reusable):** `BankShield-Lab` in VirtualBox on E:, **BIOS** firmware, NAT `2222->22` + host-only `192.168.56.104`, snapshot `clean-setup`. Login user `ubuntu`; the password is not recorded here because this repo is public. Left **running** (services survive via setsid).
-- VM access tools saved at `C:\Users\Alok Mevawala\bankshield-vmtools\` (paramiko is in `backend\.venv-win`). Run in VM: `backend\.venv-win\Scripts\python.exe "C:\Users\Alok Mevawala\bankshield-vmtools\vmrun.py" --cmd "<cmd>"` (`--sudo` for root; `vmscp.py put/get` to copy). SSH: `ssh -i "C:\Users\Alok Mevawala\bankshield-vmtools\vmkey" -p 2222 ubuntu@127.0.0.1`.
-- Dashboard: tunnel `ssh -i ...vmkey -N -L 5173:127.0.0.1:5173 -L 8000:127.0.0.1:8000 -p 2222 ubuntu@127.0.0.1`, then open http://127.0.0.1:5173 (demo-role quick login).
+**Decision for the user:** command injection recall on public payloads is only 0.08 (G20) and no step covers it. Suggest adding a step before 3.9.
 
-**Results (live vs event-lab fast):** C1 3/6 steps (recon/brute-force/priv-abuse fire), C2 (held-out) 4/5 (SQLi/cmd-inj/traversal/scanner), C3 1/2 (brute-force — matches lab 50%), C4/C5/C6 0 (match lab 0% — no rule yet; P3+ work). **Clears I16.**
+**Rules that always apply:** the repo is public (no passwords or tokens in files). Never evaluate `eval/data/splits/test.jsonl` before the final run. Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
 
-**Key lessons (VirtualBox):** use **BIOS** firmware not EFI (EFI hangs at the logo); the unattended installer does **not** install `openssh-server` (add it); and the private PG cluster needs `unix_socket_directories` set on Ubuntu.
-
-> The table below is the previous (session 4) brief, superseded by the above.
-
-| Field | Value |
-|---|---|
-| Written on | 2026-12-26 (session 4, after 2b.6 and 2b.7) |
-| Exact next step | **P2b step 2b.8**: fresh-VM rehearsal and the live-vs-event comparison table. The one-clone scripts (2b.6/2b.7) are ready; this step runs them on a real VM for the first time. Runbook: **(1)** create the VirtualBox VM (see "Needs from the user"); **(2)** `git clone` the public repo inside it; **(3)** `bash deploy/linux/setup.sh` (NAT on for the downloads); **(4)** power off, switch the adapter to host-only, take a snapshot "clean"; **(5)** `bash deploy/linux/start.sh` (optionally `BIND_HOST=<host-only addr>`), confirm `/health` on :8000 and :8100; **(6)** run `backend/.venv/bin/python -m attacks.run --campaigns all` against the demo bank over real sockets (I16); **(7)** read detections from BankShield and compare to the event-level lab baseline in `lab/results/multiseed_baseline.md`, writing the live-vs-event table (new file, e.g. `attacks/results/live_vs_event.md`); **(8)** `bash deploy/linux/reset.sh` and restore the snapshot between campaigns if needed. The Ubuntu Server 24.04.5 ISO is downloaded and SHA256-verified in Downloads (`ubuntu-24.04.5-live-server-amd64.iso`); the VM is not created yet. |
-| Commands to run first | PowerShell, repo root. Start the database after a reboot: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (32 pass). Repo-root tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests attacks\tests -q` (110 pass). Start everything (incl. demo bank :8100): `.\deploy\windows\start.ps1`; reset between runs: `.\deploy\windows\reset.ps1`; stop: `.\deploy\windows\stop.ps1`. Attacks (needs both servers up, bank vulnerable): `backend\.venv-win\Scripts\python -m attacks.run --campaigns all`. |
-| Files changed this session | Committed and **pushed** to `origin/main` (`dd29a95..ca440b5`): `e2361a2` (2b.6: `deploy/linux/_common.sh`, `setup.sh`, `start.sh`, `stop.sh`, `reset.sh`, `.gitattributes`), `4af884b` (2b.7: `deploy/windows/reset.ps1`, `setup.ps1`, `start.ps1`, `stop.ps1`, `SECURITY.md`, `README.md`, `demobank/README.md`, `improvement/ROADMAP.md`, `improvement/PROGRESS.md`) and `ca440b5` (this handoff brief). The repo is public and up to date through 2b.7. |
-| Half-finished work | P2b: no fresh-VM rehearsal yet (2b.8); the `deploy/linux/*.sh` are `bash -n` clean and `.sh` is pinned to LF, but only fully exercised inside the VM at 2b.8. On Windows, start/reset/stop and both health endpoints were verified live this session. No live-vs-event comparison table exists yet (2b.8). |
-| Needs from the user | **Before 2b.8: create the VirtualBox VM** from the downloaded ISO: Ubuntu Server 24.04.5 64-bit, 4 GB RAM, 2 CPUs, 30 GB disk, install OpenSSH server; NAT adapter during install and `setup.sh`, then switch to a host-only adapter and snapshot. Deadline (Q1): decides whether P6 and P7 fit. GeoIP source (Q3) before P3. Design doc (Q5) before P4. Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
-| Warnings | The demo bank is now exploitable: on the host run only its own tests, and keep it on 127.0.0.1. The GitHub repo is public. C2 and C4 are held out: never tune on them. Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win` on Windows. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
+**VM, only if needed:** `BankShield-Lab` (VirtualBox, BIOS firmware, snapshot `clean-setup`, user `ubuntu`, SSH on 127.0.0.1:2222). Access scripts and key are in `C:\Users\Alok Mevawala\bankshield-vmtools\`. The P3 rules have not been run in it. Live results from 2b.8: `attacks/results/live_vs_event.md`.
 
 ---
 
@@ -51,9 +49,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P3 Detections and hardening**. P0, P1, P2 and P2b are done |
-| Current step | 3.1 to 3.4 done. Next: 3.5 (needs Q3) or 3.6 |
-| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. P3.1 to 3.4 done, committed and pushed. Backend 111/111, lab/eval/demobank/attacks 110/110 (Windows) |
-| Next action | Choose a GeoIP source and build 3.5, or build 3.6 first. |
+| Current step | 3.1 to 3.6 done. Next: 3.7 |
+| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. P3.1 to 3.4 pushed, 3.5 and 3.6 done but uncommitted. Backend 131/131, lab/eval/demobank/attacks 110/110 (Windows) |
+| Next action | Build 3.7 (structuring). |
 | Blocked? | No |
 
 ---
@@ -68,7 +66,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P1 Evaluation foundation | M | Done | 2026-12-26 | 2026-12-26 | 806 samples (270 author-written, 536 public), frozen split, runner with author vs public breakdown, baseline on train+val. Gaps: benign set is author-written only (G18). |
 | P2 Event-level red-team lab | M | Done | 2026-12-26 | 2026-12-26 | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. 10-seed baseline with intervals; C2 and C4 held out. |
 | P2b Demo bank and live red team (VM) | M for live tests | Done | 2026-12-26 | 2026-12-26 | Vulnerable demo bank, attack scripts, one-clone `deploy/linux`+`deploy/windows` (no Docker), and 2b.8 fresh-VM live rehearsal: 6 campaigns over real sockets in an Ubuntu VM, detections match the event-level lab (`attacks/results/live_vs_event.md`). Cleared I16. |
-| P3 Detections and hardening | M | In progress | 2026-12-26 | | 3.1 to 3.4 done: normalizer, evasion suite, tightened patterns, ATT&CK tags. New rules (3.5 to 3.8) and the full re-run (3.9) remain. |
+| P3 Detections and hardening | M | In progress | 2026-12-26 | | 3.1 to 3.6 done: normalizer, evasion suite, tightened patterns, ATT&CK tags, impossible travel (small version), password spraying. Rules 3.7, 3.8 and the full re-run (3.9) remain. |
 | P4 Correlation engine | M | Not started | | | |
 | P5 Risk-based alerting | M | Not started | | | |
 | P6 Engineering hardening | R | Not started | | | |
@@ -105,6 +103,10 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P2b.8 done. Fresh Ubuntu Server 24.04 VirtualBox VM (`BankShield-Lab`, BIOS, NAT 2222->22 + host-only, snapshot `clean-setup`); `git clone` + `deploy/linux/setup.sh` + `start.sh`. Ran all 6 campaigns over **real sockets** against the demo bank via new `attacks/live_rehearsal.sh`, correlated detections with new `attacks/correlate.py` (host unit-tested). Result `attacks/results/live_vs_event.md`: C1 3/6 steps (recon/brute-force/priv-abuse), C2 4/5 (SQLi/cmd-inj/traversal/scanner), C3 1/2 (brute-force, matches lab 50%), C4/C5/C6 0 (match lab 0% — no rule yet). **Clears I16.** Fixed I19 (PG socket dir) in `deploy/linux/setup.sh`.
 
 - [x] 2026-12-26: P3.1 to P3.4 done. Payloads that a rule catches undisguised no longer escape when disguised with a decodable trick (pooled escape rate: SQLi 48.7% to 0.1%, command injection 87.0% to 1.6%, path 77.0% to 0.2%, scanner 50% to 0%). Wiring the normalizer in raised false positives on URL-encoded ordinary text from 3/97 to 18/97, the same as plain text; tightening the SQL and command patterns brought both to 1/97 and lost 6 SQLi true positives and 11 any-rule ones. Tricks that need evaluation still work (escape 38% to 100%). Rules cost 0.15 ms per event, up from 0.03. Lab campaign coverage unchanged (3 seeds, 3 speeds, development set).
+
+- [x] 2026-12-26: P3.6 done. Two rules: `PASSWORD_SPRAYING_SUSPECTED` (T1110.003, 5 or more users failing from one IP in 24 h) and `DISTRIBUTED_LOGIN_GUESSING` (T1110, 5 or more IPs failing for one user). Users who log in from the address are not counted. C3 events detected, 10 seeds: fast 20.6% to 59.6%, normal 0% to 59.6%, low-and-slow 0% to 20.4%; at least one alert in 10/10 runs at every speed. No benign event flagged (0 of 23,553), other campaigns unchanged. The successful login after the spray is still not detected.
+
+- [x] 2026-12-26: P3.5 done, small version. `IMPOSSIBLE_TRAVEL` (T1078): a login more than 500 km from the user's previous one, faster than 900 km/h. Locations are made up. The distant login in C5 is detected in 10/10 runs fast, 3/10 normal, 0/10 low-and-slow; the slower profiles leave 8 hours or more, which is enough time to fly, so missing them is correct. The transfer that follows is still missed. The rule also catches some attacker logins in C1 and C3, only because the table places every attacker range abroad. 27 of 23,553 benign events flagged (0.1%), all of them the real user logging in after the attacker.
 
 *(Add one line per finished step: `P2.5 [date]: what was done, result file or commit.`)*
 
@@ -168,13 +170,18 @@ Status values: Open, Workaround, Resolved.
 | G20 | Command injection recall on public payloads is 0.08 even after normalization: the patterns list about a dozen commands and miss `echo`, `/usr/bin/id`, `ping`, `dir`, `system()`. Public path (0.32) and SQLi (0.59) recall have the same cause | Checked | P3 (not in a step yet) | High |
 | G21 | The false-positive gain is partly in-sample. The patterns were tightened on the train benign text (16 to 0 of 73), and the lab draws its hard negatives from that same text, so its 0 flagged is not independent. Validation went from 2 to 1 of 24. Quote only validation, the final test run or public benign data (G18) as evidence | Checked | P8 / P9 | High |
 | G22 | While building P3 the author-written payload list in `eval/build_corpus.py` was read, and it contains samples that later went to the test split. The test split was not opened or evaluated, and patterns were tuned on train errors only | Checked | P9 (threat to validity) | Low |
+| G23 | The spraying rule counts users per address, so five customers behind one shared address who fail and never log in within 24 h raise a false alert. In the lab every customer has their own IP, so its zero false positives do not cover this | Checked | P8 / P9 | Medium |
+| G24 | A spray that uses each address for fewer than 5 users is missed by design. Detecting it needs evidence accumulated across addresses | Checked | P5 (RQ2), P8 adaptive attacker | Medium |
+| G25 | During a fast spray, the brute-force and spraying rules can both fire on one failed login, and every alert opens its own incident | Checked | P4 | Medium |
+| G26 | Impossible travel uses made-up locations, with every attacker range far from every customer. It shows the logic works and says nothing about accuracy with real GeoIP, VPN users or travellers, and its extra C1 and C3 detections follow from that placement | Checked | P9 (limitation) | Medium |
+| G27 | In campaign C5 the attack events carry a `geo` value and benign events do not, so a rule reading it would see the label. The rule ignores it (tested) | Checked | P9 (threat to validity) | Low |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
 |---|---|---|---|
 | Q1 | Submission deadline? It decides whether P6, P7 and extras fit. | Now | |
 | Q2 | Will a thin demo bank API be added later to make the lab a true red team? | After P4 | **Decided 2026-12-26: yes, add a bank system (P2b).** |
-| Q3 | Which GeoIP source for impossible travel (offline GeoLite2 license terms)? | P3 start | |
+| Q3 | Which GeoIP source for impossible travel (offline GeoLite2 license terms)? | P3 start | **Decided 2026-12-26: none.** Small version with a made-up location table. |
 | Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | |
 | Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | |
 | Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | **Decided 2026-12-26: VirtualBox** (7.2.6 already installed). |
@@ -187,19 +194,19 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 111 / 111 (2026-12-26, after P3.4); repo-root tests 110 / 110 | all |
+| pytest passed / total | ? / 25 | 131 / 131 (2026-12-26, after P3.5 and P3.6); repo-root tests 110 / 110 | all |
 | Simulation scenarios passing | ? / 5 | 4 / 5 produce a detection; C gives 0 (2026-12-26, clean DB) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | P3.3: 0.505 (author 1.000, public 0.319) / 0.000. Before: 0.444 / 0.000 | |
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.3: 0.607 (56 samples). Before: 0.411 | |
-| Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value | |
+| Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0% | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
 | Alerts per incident (with correlation) | | | |
 | Chain precision / recall | | | |
 | Low-and-slow detection rate (per-event) | | | |
 | Low-and-slow detection rate (accumulated risk) | | | |
-| Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24% | |
+| Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21) | |
 | Ingestion throughput (events/s) | | | |
 | Detection latency p95 (ms) | | | |
 
@@ -229,6 +236,9 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | IPS quarantine exempts `POST /events` sent with the valid ingestion token. | A monitored server that shares the attacker's address (or is the target) must keep delivering telemetry; losing it would blind detection and understate results. The token is the gate, so a quarantined IP still cannot reach anything else. |
 | 2026-12-26 | The ingestion token is a separate shared secret, not a user login. With no token configured, every event is refused. One token is shared by all senders. | An analyst session must not be able to inject events, and a forgotten setting must not leave ingestion open. Per-sender tokens would be better practice but are not needed for the lab. |
 | 2026-12-26 | Do not fix I11 (auto-quarantine note author) yet. | Needs a decision on a system author; deferred to P3 or P6 so the baseline stays comparable. |
+| 2026-12-26 | Impossible travel is built as a small version without a GeoIP database. | User choice. The lab uses documentation addresses, which have no real location, so a real database could not place them. |
+| 2026-12-26 | Impossible-travel confidence is 0.75, which keeps its highest possible risk score (83.75) under the auto-quarantine limit of 85. | The rule also fires on the real user's address when they log in after an attacker, and that address must not be blocked. |
+| 2026-12-26 | Spraying rule uses a 24 h window and 5 users per address. | Compared on C3 in `lab/results/spraying_thresholds.md`. 3 users or 72 h detects more, but would alert on a few customers behind one shared address who forget their passwords. |
 | 2026-12-26 | P3.3 is measured on train+val, not on the test split as the P3 text in PLAN.md says. | The test split stays frozen until the final run (P8.6). |
 | 2026-12-26 | Rules match the raw text first, then the normalized views. | Normalization can then only add detections, never hide one. |
 | 2026-12-26 | Path traversal is tagged collection / T1005, not T1083 as in campaign C2. | In ATT&CK, T1083 belongs to discovery. C2 is frozen, so its label stays; its tactic (collection) is the same. |
@@ -241,6 +251,9 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | Handoff | Next-session brief rewritten and shortened. Older briefs removed (they are in git history). | |
+| 2026-12-26 | P3 3.5 | Impossible-travel rule with made-up locations, 10 tests, 10-seed lab run. Q3 closed. Uncommitted. | |
+| 2026-12-26 | P3 3.6 | Pushed 3.1 to 3.4 (`3d71da3`, CI green). Password-spraying rule with 10 tests, threshold comparison, 10-seed lab run. Uncommitted. | |
 | 2026-12-26 | P2b 2b.8 push, P3 3.1 to 3.4 | Pushed 2b.8 (`1bde810`, CI green). Normalizer, evasion suite, tightened patterns, ATT&CK tags, 79 new backend tests. `tasks.ps1 eval` and `make eval` no longer overwrite `baseline.json`. | |
 | 2026-12-26 | P2b 2b.8 | Built the Ubuntu VM (fixed EFI boot I17 -> BIOS; added openssh-server I18), ran `deploy/linux/setup.sh` (fixed PG socket-dir I19), snapshot `clean-setup`, `start.sh`. Wrote + host-unit-tested `attacks/correlate.py` and `attacks/live_rehearsal.sh` (fixed grep I20). Ran all 6 campaigns over real sockets -> `attacks/results/live_vs_event.md`; detections match the event-level lab. Cleared I16. Showed the live dashboard via SSH tunnel. Committed and pushed in the next session. | |
 | 2026-12-26 | P2b 2b.7 | Windows scripts extended for the demo bank (setup/start/stop), new `reset.ps1`, root `SECURITY.md`, README VM safety guide + `deploy/linux` runbook, `demobank/README` status. Verified live: start/reset/stop, both health endpoints, hardened + vulnerable. Tests 32 + 110. Resolved G16. | |

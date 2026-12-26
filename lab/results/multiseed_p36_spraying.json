@@ -1,0 +1,2715 @@
+{
+ "args": {
+  "name": "p36_spraying",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "speeds": [
+   "fast",
+   "normal",
+   "low-and-slow"
+  ],
+  "noise_ratio": 5.0,
+  "groups": {
+   "development": [
+    "C1",
+    "C3",
+    "C5",
+    "C6",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ]
+  }
+ },
+ "git_sha": "3d71da3",
+ "summary": {
+  "campaigns": [
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.75,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.8,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.5963,
+     "ci95": [
+      0.5869,
+      0.6057
+     ]
+    },
+    "step_rate": {
+     "mean": 0.5,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.525,
+     "ci95": [
+      0.4873,
+      0.5627
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.35,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.6,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.5963,
+     "ci95": [
+      0.5869,
+      0.6057
+     ]
+    },
+    "step_rate": {
+     "mean": 0.5,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.35,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.6,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.2037,
+     "ci95": [
+      0.1659,
+      0.2415
+     ]
+    },
+    "step_rate": {
+     "mean": 0.5,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 0,
+    "any_detection_ci95": [
+     0.0,
+     0.2775
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   }
+  ],
+  "benign": [
+   {
+    "group": "development",
+    "speed": "fast",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 962,
+    "incidents": 962
+   },
+   {
+    "group": "development",
+    "speed": "normal",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 673,
+    "incidents": 673
+   },
+   {
+    "group": "development",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 355,
+    "incidents": 355
+   }
+  ]
+ },
+ "runs": [
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 90,
+   "incidents": 90,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 78,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 96,
+   "incidents": 96,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 71,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 47,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 5,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 102,
+   "incidents": 102,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 65,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 90,
+   "incidents": 90,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 80,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 51,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 103,
+   "incidents": 103,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 86,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 92,
+   "incidents": 92,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 97,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 96,
+   "incidents": 96,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 94,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 102,
+   "incidents": 102,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 5,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 96,
+   "incidents": 96,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 73,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 95,
+   "incidents": 95,
+   "benign_events": 786,
+   "benign_flagged": 0,
+   "hard_negatives": 86,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 68,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 786,
+   "benign_flagged": 0,
+   "hard_negatives": 81,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 47,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 66,
+   "incidents": 66,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 63,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 62,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 51,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 70,
+   "incidents": 70,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 75,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 68,
+   "incidents": 68,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 80,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 69,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 75,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 67,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 54,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 11,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 30,
+   "incidents": 30,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 76,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 17,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 36,
+   "incidents": 36,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 70,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 21,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 40,
+   "incidents": 40,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 65,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 11,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 30,
+   "incidents": 30,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 79,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 21,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 40,
+   "incidents": 40,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 83,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 12,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 31,
+   "incidents": 31,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 78,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 17,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 36,
+   "incidents": 36,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 73,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 23,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 42,
+   "incidents": 42,
+   "benign_events": 786,
+   "benign_flagged": 0,
+   "hard_negatives": 79,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 16,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 35,
+   "incidents": 35,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 7,
+     "steps": 5,
+     "steps_detected": 3
+    },
+    "C3": {
+     "events": 81,
+     "detected": 16,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "S1": {
+     "events": 8,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 0,
+     "steps": 1,
+     "steps_detected": 0
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 35,
+   "incidents": 35,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 69,
+   "hard_negatives_flagged": 0,
+   "engine_warnings": {
+    "[!] Warning: IPS auto-quarantine evaluation failed: 'author_username' is an invalid keyword argument for IncidentNote": 4
+   }
+  }
+ ]
+}

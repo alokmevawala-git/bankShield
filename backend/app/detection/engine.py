@@ -4,6 +4,8 @@ from typing import List
 from app.models.telemetry import SecurityEvent
 from app.models.detection import Detection
 from app.detection.rules.brute_force import evaluate_brute_force
+from app.detection.rules.impossible_travel import evaluate_impossible_travel
+from app.detection.rules.password_spraying import evaluate_password_spraying
 from app.detection.rules.sql_injection import evaluate_sql_injection
 from app.detection.rules.privilege_abuse import evaluate_privilege_abuse
 from app.detection.rules.transaction_anomaly import evaluate_transaction_anomaly
@@ -13,6 +15,8 @@ from app.detection.rules.rule_network_recon import evaluate_network_recon
 
 RULE_EVALUATORS = [
     evaluate_brute_force,
+    evaluate_password_spraying,
+    evaluate_impossible_travel,
     evaluate_sql_injection,
     evaluate_privilege_abuse,
     evaluate_transaction_anomaly,

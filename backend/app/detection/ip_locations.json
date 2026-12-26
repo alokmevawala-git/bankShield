@@ -1,0 +1,10 @@
+{
+  "note": "MADE-UP locations for the lab. Documentation and loopback addresses have no real location. Not a GeoIP database.",
+  "networks": [
+    {"cidr": "192.0.2.0/24", "city": "Pune", "lat": 18.52, "lon": 73.86},
+    {"cidr": "198.51.100.0/24", "city": "Bucharest", "lat": 44.43, "lon": 26.10},
+    {"cidr": "203.0.113.0/24", "city": "Singapore", "lat": 1.35, "lon": 103.82},
+    {"cidr": "127.0.0.2/32", "city": "Pune", "lat": 18.52, "lon": 73.86},
+    {"cidr": "127.0.0.4/32", "city": "Bucharest", "lat": 44.43, "lon": 26.10}
+  ]
+}

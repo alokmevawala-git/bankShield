@@ -111,7 +111,7 @@ SECURITY.md      states that demobank is deliberately vulnerable
 
 ### P3: Detections and hardening (6 to 7 days)
 - **Normalizer** (iterative URL-decode, HTML entities, NFKC, case-fold, comment and whitespace stripping) and an **evasion suite**. Measure the miss rate before and after on the P1 test split.
-- **New detectors:** impossible travel (offline GeoIP database, per-user last-location), password spraying (distinct users per IP and distinct IPs per user across a window), structuring (count and total of just-under-limit transfers, mule fan-in). C2 and C4 are held out (P2.12), so the structuring rule is developed on a new campaign and C4 is only used for the final check.
+- **New detectors:** impossible travel (small version, decided 2026-12-26: a made-up location table for the lab ranges, per-user last location; no GeoIP database), password spraying (distinct users per IP and distinct IPs per user across a window), structuring (count and total of just-under-limit transfers, mule fan-in). C2 and C4 are held out (P2.12), so the structuring rule is developed on a new campaign and C4 is only used for the final check.
 - Each new rule gets a tactic tag, unit tests with positive and negative samples, and a lab campaign that exercises it.
 - **Exit:** new rules detect their campaign stages in the lab, evasion recall improves, and the false-positive rate on benign data is reported.
 

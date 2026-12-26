@@ -13,6 +13,9 @@ class AttackTag(NamedTuple):
 
 ATTACK_TAGS = {
     "BRUTE_FORCE_SUSPECTED": AttackTag("credential-access", "T1110"),
+    "PASSWORD_SPRAYING_SUSPECTED": AttackTag("credential-access", "T1110.003"),
+    "DISTRIBUTED_LOGIN_GUESSING": AttackTag("credential-access", "T1110"),
+    "IMPOSSIBLE_TRAVEL": AttackTag("initial-access", "T1078"),
     "SQL_INJECTION_INDICATOR": AttackTag("initial-access", "T1190"),
     "PRIVILEGED_ACCESS_ABUSE": AttackTag("privilege-escalation", "T1548"),
     "TRANSACTION_ANOMALY_HIGH_VALUE": AttackTag("impact", "T1657"),

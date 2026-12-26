@@ -77,8 +77,8 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 3.2 Evasion suite `eval/evasion.py` (20 decodable techniques, 7 that need evaluation), measured on the unchanged rules: `eval/results/evasion_before.json`. Uses train+val only. 2026-12-26.
 - [x] 3.3 Normalizer wired into the 4 payload rules (`evasion_wired.json`), then the loose SQL and command patterns tightened on train (`evasion_after.json`, `p3_normalized.json`). 2026-12-26.
 - [x] 3.4 ATT&CK tactic and technique for every rule name (`backend/app/detection/attack_tags.py`, checked on attack.mitre.org), returned by the detections API. Derived from the rule name, so no migration. 2026-12-26.
-- [ ] 3.5 Impossible-travel rule (offline GeoIP, per-user last location) plus tests and lab campaign C5.
-- [ ] 3.6 Password-spraying rule plus tests and lab campaign C3.
+- [x] 3.5 Impossible-travel rule, small version (`rules/impossible_travel.py`, made-up locations in `ip_locations.json`, per-user last location), 10 tests, measured on C5 (`lab/results/multiseed_p35_p36.md`). No GeoIP database, by decision. 2026-12-26.
+- [x] 3.6 Password-spraying rule (`rules/password_spraying.py`: many users per IP, many IPs per user, 24 h window), 10 tests, measured on C3 (`lab/results/multiseed_p36_spraying.md`, `spraying_thresholds.md`). The many-IPs-per-user check has unit tests only, no lab campaign. 2026-12-26.
 - [ ] 3.7 Structuring rule plus tests and a new development campaign for it (C4 is held out: do not tune on it).
 - [ ] 3.8 Insider bulk-access rule plus tests and lab campaign C6.
 - [ ] 3.9 Re-run P1 and P2 evaluations and record the deltas.
