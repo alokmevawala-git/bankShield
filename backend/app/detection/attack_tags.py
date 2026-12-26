@@ -20,6 +20,9 @@ ATTACK_TAGS = {
     "PRIVILEGED_ACCESS_ABUSE": AttackTag("privilege-escalation", "T1548"),
     "TRANSACTION_ANOMALY_HIGH_VALUE": AttackTag("impact", "T1657"),
     "TRANSACTION_VELOCITY_BURST": AttackTag("impact", "T1657"),
+    "STRUCTURING_SUSPECTED": AttackTag("impact", "T1657"),
+    "MULE_FAN_IN_SUSPECTED": AttackTag("impact", "T1657"),
+    "INSIDER_BULK_ACCESS": AttackTag("collection", "T1530"),
     "COMMAND_INJECTION_EXPLOIT": AttackTag("execution", "T1059"),
     # Reading files through traversal. T1083 (file discovery) belongs to the discovery tactic, so it does not fit here.
     "PATH_TRAVERSAL_INDICATOR": AttackTag("collection", "T1005"),

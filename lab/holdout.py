@@ -9,11 +9,14 @@ import json
 from lab.actors import SCENARIO_DIR, all_scenario_ids
 
 HELD_OUT = ("C2", "C4")
+# Development campaigns added after the baseline. Tuning on them is allowed, but each runs as its own stream so that the
+# original development stream, and every number measured on it, stays comparable.
+SEPARATE = ("C7",)
 HASH_FILE = SCENARIO_DIR / "HELD_OUT.json"
 
 
 def development_ids():
-    return [c for c in all_scenario_ids() if c not in HELD_OUT]
+    return [c for c in all_scenario_ids() if c not in HELD_OUT + SEPARATE]
 
 
 def current_hashes():

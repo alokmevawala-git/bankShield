@@ -1,0 +1,456 @@
+{
+  "n_samples": 645,
+  "n_malicious": 548,
+  "n_benign": 97,
+  "rules": {
+    "SQL_INJECTION_INDICATOR": {
+      "all": {
+        "tp": 173,
+        "fp": 1,
+        "fn": 108,
+        "tn": 96,
+        "precision": 0.9943,
+        "recall": 0.6157,
+        "f1": 0.7605,
+        "false_positive_rate": 0.0103,
+        "recall_ci95": [
+          0.5576,
+          0.6706
+        ],
+        "fpr_ci95": [
+          0.0018,
+          0.0561
+        ]
+      },
+      "plain": {
+        "tp": 159,
+        "fp": 1,
+        "fn": 102,
+        "tn": 96,
+        "precision": 0.9938,
+        "recall": 0.6092,
+        "f1": 0.7554,
+        "false_positive_rate": 0.0103,
+        "recall_ci95": [
+          0.5488,
+          0.6664
+        ],
+        "fpr_ci95": [
+          0.0018,
+          0.0561
+        ]
+      },
+      "evasion": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.8235,
+        "recall_ci95": [
+          0.481,
+          0.8545
+        ]
+      },
+      "author": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 9,
+        "tn": 96,
+        "precision": 0.9688,
+        "recall": 0.775,
+        "f1": 0.8611,
+        "false_positive_rate": 0.0103,
+        "recall_ci95": [
+          0.625,
+          0.8768
+        ],
+        "fpr_ci95": [
+          0.0018,
+          0.0561
+        ]
+      },
+      "public": {
+        "tp": 142,
+        "fp": 1,
+        "fn": 99,
+        "tn": 96,
+        "precision": 0.993,
+        "recall": 0.5892,
+        "f1": 0.7396,
+        "false_positive_rate": 0.0103,
+        "recall_ci95": [
+          0.5262,
+          0.6495
+        ],
+        "fpr_ci95": [
+          0.0018,
+          0.0561
+        ]
+      }
+    },
+    "COMMAND_INJECTION_EXPLOIT": {
+      "all": {
+        "tp": 41,
+        "fp": 0,
+        "fn": 107,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.277,
+        "f1": 0.4338,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.2113,
+          0.3541
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "plain": {
+        "tp": 39,
+        "fp": 0,
+        "fn": 100,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.2806,
+        "f1": 0.4382,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.2126,
+          0.3604
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "evasion": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.2222,
+        "f1": 0.3636,
+        "recall_ci95": [
+          0.0632,
+          0.5474
+        ]
+      },
+      "author": {
+        "tp": 32,
+        "fp": 0,
+        "fn": 3,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.9143,
+        "f1": 0.9552,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.7762,
+          0.9704
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "public": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 104,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.0796,
+        "f1": 0.1475,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.0425,
+          0.1445
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      }
+    },
+    "PATH_TRAVERSAL_INDICATOR": {
+      "all": {
+        "tp": 50,
+        "fp": 0,
+        "fn": 49,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.5051,
+        "f1": 0.6712,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.4082,
+          0.6015
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "plain": {
+        "tp": 34,
+        "fp": 0,
+        "fn": 42,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.4474,
+        "f1": 0.6182,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.3408,
+          0.559
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "evasion": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.6957,
+        "f1": 0.8205,
+        "recall_ci95": [
+          0.4913,
+          0.844
+        ]
+      },
+      "author": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.8754,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "public": {
+        "tp": 23,
+        "fp": 0,
+        "fn": 49,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.3194,
+        "f1": 0.4842,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.2233,
+          0.4339
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      }
+    },
+    "NETWORK_RECON_SCANNER": {
+      "all": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 3,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.85,
+        "f1": 0.9189,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.6396,
+          0.9476
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "plain": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.8064,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "evasion": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "recall_ci95": [
+          0.0456,
+          0.6994
+        ]
+      },
+      "author": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 3,
+        "tn": 97,
+        "precision": 1.0,
+        "recall": 0.85,
+        "f1": 0.9189,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          0.6396,
+          0.9476
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      },
+      "public": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 97,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "false_positive_rate": 0.0,
+        "recall_ci95": [
+          null,
+          null
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0381
+        ]
+      }
+    }
+  },
+  "any_rule": {
+    "all": {
+      "tp": 288,
+      "fp": 1,
+      "fn": 260,
+      "tn": 96,
+      "precision": 0.9965,
+      "recall": 0.5255,
+      "f1": 0.6881,
+      "false_positive_rate": 0.0103,
+      "recall_ci95": [
+        0.4837,
+        0.567
+      ],
+      "fpr_ci95": [
+        0.0018,
+        0.0561
+      ]
+    },
+    "plain": {
+      "tp": 254,
+      "fp": 1,
+      "fn": 238,
+      "tn": 96,
+      "precision": 0.9961,
+      "recall": 0.5163,
+      "f1": 0.6801,
+      "false_positive_rate": 0.0103,
+      "recall_ci95": [
+        0.4721,
+        0.5601
+      ],
+      "fpr_ci95": [
+        0.0018,
+        0.0561
+      ]
+    },
+    "evasion": {
+      "tp": 34,
+      "fp": 0,
+      "fn": 22,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 0.6071,
+      "f1": 0.7555,
+      "recall_ci95": [
+        0.4763,
+        0.7242
+      ]
+    },
+    "author": {
+      "tp": 107,
+      "fp": 1,
+      "fn": 15,
+      "tn": 96,
+      "precision": 0.9907,
+      "recall": 0.877,
+      "f1": 0.9304,
+      "false_positive_rate": 0.0103,
+      "recall_ci95": [
+        0.807,
+        0.9241
+      ],
+      "fpr_ci95": [
+        0.0018,
+        0.0561
+      ]
+    },
+    "public": {
+      "tp": 181,
+      "fp": 1,
+      "fn": 245,
+      "tn": 96,
+      "precision": 0.9945,
+      "recall": 0.4249,
+      "f1": 0.5954,
+      "false_positive_rate": 0.0103,
+      "recall_ci95": [
+        0.3788,
+        0.4723
+      ],
+      "fpr_ci95": [
+        0.0018,
+        0.0561
+      ]
+    }
+  },
+  "meta": {
+    "splits": [
+      "train",
+      "val"
+    ],
+    "git_sha": "17c172f",
+    "python": "3.12.10",
+    "split_sha256": {
+      "train": "665cc6f3560ca4d27f6ceb3fe18af4d1ff0e317d3a95a1a466f055bcbbf1dc5c",
+      "val": "bd66fd8d41ce02991436c43704a1830ad373c3830849ac9fd1355e22f4c19750",
+      "test": "0b8e245cf1f12956765f5acc638db646a8891b10a49040f5b2cc933c0f28d72f"
+    },
+    "note": "Rules evaluated directly (stateless payload rules, no database). Malicious samples: author-written plus public (SecLists, PayloadsAllTheThings, OWASP CRS, source-asserted labels). ALL benign samples are author-written. See DATA_SOURCES.md."
+  }
+}

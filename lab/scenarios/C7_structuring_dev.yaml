@@ -1,0 +1,62 @@
+id: C7
+name: Structuring and mule fan-in (development)
+description: >
+  Development campaign for the structuring rule (P3.7), written without looking at the held-out campaign C4.
+  Runs as its own stream. Steps with benign_kind are ordinary payments that look similar and are labeled benign.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+targets: {count: 12}
+steps:
+  - id: split_transfers
+    tactic: impact
+    technique: T1657
+    at: 0s
+    count: 8
+    every: {value: 10m, jitter: 0.3}
+    source_ip: victim_home
+    username: victim
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [8500, 9950]}, source_account: "{victim_account}",
+                       destination_account: {choice: [ACC-777001, ACC-777002, ACC-777003]}}}
+  - id: mule_fan_in
+    tactic: impact
+    technique: T1657
+    at: 10m
+    count: 12
+    every: {value: 5m, jitter: 0.3}
+    source_ip: attacker
+    username: target
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [1200, 6000]}, source_account: "{user_account}", destination_account: ACC-778001}}
+  - id: utility_bills          # many customers, one popular account, small amounts
+    benign_kind: utility-bill
+    tactic: none
+    technique: none
+    at: 5m
+    count: 24
+    every: {value: 3m, jitter: 0.3}
+    source_ip: 192.0.2.205
+    username: target
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [20, 250]}, source_account: "{user_account}", destination_account: ACC-779001}}
+  - id: large_purchase         # one customer pays two large invoices
+    benign_kind: large-purchase
+    tactic: none
+    technique: none
+    at: 15m
+    count: 2
+    every: {value: 20m, jitter: 0.3}
+    source_ip: 192.0.2.202
+    username: cust900
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [8500, 9950]}, source_account: ACC-900900, destination_account: ACC-779002}}
+  - id: school_fees            # the hard case: the same shape as mule fan-in, so the rule is expected to flag it
+    benign_kind: school-fees
+    tactic: none
+    technique: none
+    at: 20m
+    count: 8
+    every: {value: 5m, jitter: 0.3}
+    source_ip: 192.0.2.206
+    username: target
+    event: {source: api, event_type: funds_transferred, severity: info, resource: /api/v1/banking/transfer,
+            metadata: {amount: {uniform: [2000, 4000]}, source_account: "{user_account}", destination_account: ACC-779003}}

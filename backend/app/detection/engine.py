@@ -9,6 +9,8 @@ from app.detection.rules.password_spraying import evaluate_password_spraying
 from app.detection.rules.sql_injection import evaluate_sql_injection
 from app.detection.rules.privilege_abuse import evaluate_privilege_abuse
 from app.detection.rules.transaction_anomaly import evaluate_transaction_anomaly
+from app.detection.rules.structuring import evaluate_structuring
+from app.detection.rules.insider_bulk_access import evaluate_insider_bulk_access
 from app.detection.rules.rule_command_injection import evaluate_command_injection
 from app.detection.rules.rule_path_traversal import evaluate_path_traversal
 from app.detection.rules.rule_network_recon import evaluate_network_recon
@@ -20,6 +22,8 @@ RULE_EVALUATORS = [
     evaluate_sql_injection,
     evaluate_privilege_abuse,
     evaluate_transaction_anomaly,
+    evaluate_structuring,
+    evaluate_insider_bulk_access,
     evaluate_command_injection,
     evaluate_path_traversal,
     evaluate_network_recon,

@@ -124,8 +124,11 @@ def compile_campaign(scn, instance, clock, rng, roster, ips, start_offset_s=0.0)
             events.append({"timestamp": clock.start + timedelta(seconds=t), "source": ev["source"],
                            "event_type": ev["event_type"], "username": uname, "source_ip": ip,
                            "resource": resource, "severity": ev.get("severity", "info"), "metadata": meta})
-            labels.append({"attack": True, "campaign_id": scn["id"], "instance": instance, "step_id": st["id"],
-                           "tactic": st["tactic"], "technique": st["technique"]})
+            if "benign_kind" in st:  # an ordinary look-alike placed in the scenario to test for false alerts
+                labels.append({"attack": False, "kind": st["benign_kind"]})
+            else:
+                labels.append({"attack": True, "campaign_id": scn["id"], "instance": instance, "step_id": st["id"],
+                               "tactic": st["tactic"], "technique": st["technique"]})
             span = max(span, t - start_offset_s)
     return events, labels, span
 

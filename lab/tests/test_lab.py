@@ -66,6 +66,12 @@ def test_every_event_has_a_label_and_labels_never_leak_into_events():
     assert attack and all({"campaign_id", "step_id", "tactic", "technique"} <= set(v) for v in attack)
 
 
+def test_look_alike_steps_are_labeled_benign():
+    _, labels = build_stream(["C7"], "fast", seed=1, noise_ratio=0)
+    assert {v["kind"] for v in labels.values() if not v["attack"]} == {"utility-bill", "large-purchase", "school-fees"}
+    assert {v["step_id"] for v in labels.values() if v["attack"]} == {"split_transfers", "mule_fan_in"}
+
+
 def test_attacker_and_benign_ips_use_documentation_ranges_only():
     events, _ = build_stream(ALL, "fast", seed=5, noise_ratio=2)
     for e in events:

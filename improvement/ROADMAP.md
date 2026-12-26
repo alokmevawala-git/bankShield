@@ -79,9 +79,9 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 3.4 ATT&CK tactic and technique for every rule name (`backend/app/detection/attack_tags.py`, checked on attack.mitre.org), returned by the detections API. Derived from the rule name, so no migration. 2026-12-26.
 - [x] 3.5 Impossible-travel rule, small version (`rules/impossible_travel.py`, made-up locations in `ip_locations.json`, per-user last location), 10 tests, measured on C5 (`lab/results/multiseed_p35_p36.md`). No GeoIP database, by decision. 2026-12-26.
 - [x] 3.6 Password-spraying rule (`rules/password_spraying.py`: many users per IP, many IPs per user, 24 h window), 10 tests, measured on C3 (`lab/results/multiseed_p36_spraying.md`, `spraying_thresholds.md`). The many-IPs-per-user check has unit tests only, no lab campaign. 2026-12-26.
-- [ ] 3.7 Structuring rule plus tests and a new development campaign for it (C4 is held out: do not tune on it).
-- [ ] 3.8 Insider bulk-access rule plus tests and lab campaign C6.
-- [ ] 3.9 Re-run P1 and P2 evaluations and record the deltas.
+- [x] 3.7 Structuring and mule fan-in rule (`rules/structuring.py`), tests, and new development campaign C7 with harmless look-alikes, run as its own stream (`lab/results/p3_thresholds.md`). Slow attacks and school fees are known limits. C4 was not used. 2026-12-26.
+- [x] 3.8 Insider bulk-access rule (`rules/insider_bulk_access.py`: records per day, resources per hour), tests, measured on C6. 2026-12-26.
+- [x] 3.9 P1 and P2 evaluations re-run, before and after in `lab/results/p3_before_after.md`. C2, C4 and the test split left for P8.6. 2026-12-26.
 
 ### P4: Correlation engine
 - [ ] 4.1 Entity extraction and indexing (user, IP, session, account).

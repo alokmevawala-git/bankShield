@@ -59,7 +59,7 @@ def run_one(job):
     warnings = Counter(re.sub(r"\d+(\.\d+)*", "N", ln) for ln in log.getvalue().splitlines() if "arning" in ln or "rror" in ln)
     return {"group": group, "speed": speed, "seed": seed, "campaigns": dict(per), "detections": len(dets), "incidents": incidents,
             "benign_events": b["events"], "benign_flagged": b["flagged_events"], "hard_negatives": b["hard_negative_total"],
-            "hard_negatives_flagged": b["hard_negative_flagged"], "engine_warnings": dict(warnings)}
+            "hard_negatives_flagged": b["hard_negative_flagged"], "benign_rules": b["rules"], "engine_warnings": dict(warnings)}
 
 
 def aggregate(runs):
@@ -122,7 +122,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.seeds < 2 or a.seeds - 1 not in T95:
         ap.error(f"--seeds must be one of {[d + 1 for d in T95]}")
-    groups = {"development": holdout.development_ids()}
+    groups = {"development": holdout.development_ids(), **{f"development ({c} only)": [c] for c in holdout.SEPARATE}}
     if a.include_held_out:
         groups["held-out"] = holdout.resolve(list(holdout.HELD_OUT), include_held_out=True)
     seeds = list(range(1, a.seeds + 1))

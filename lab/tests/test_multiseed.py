@@ -9,6 +9,11 @@ def test_all_means_development_set_only():
     assert set(holdout.HELD_OUT) == {"C2", "C4"} and not set(ids) & set(holdout.HELD_OUT) and "C1" in ids
 
 
+def test_development_stream_is_the_one_the_baseline_used():
+    assert holdout.development_ids() == ["C1", "C3", "C5", "C6", "S1", "S2", "S3", "S4", "S5"]
+    assert holdout.resolve(["C7"]) == ["C7"]
+
+
 def test_held_out_needs_flag_and_runs_alone():
     with pytest.raises(ValueError, match="held out"):
         holdout.resolve(["C2"])

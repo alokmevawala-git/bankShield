@@ -8,7 +8,7 @@ backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns all --speed fa
 .\tasks.ps1 lab          # same, via the task runner (make lab on Linux)
 backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests -q
 ```
-`all` means every campaign except the held-out ones (see below).
+`all` means every campaign except the held-out ones (see below) and C7, which was added after the baseline and runs as its own stream (`--campaigns C7`; `lab.multiseed` includes it).
 
 Many seeds with confidence intervals (about 45 s for 10 seeds at 3 speeds):
 ```powershell
@@ -23,7 +23,7 @@ Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `ev
 ## Layout
 | File | Role |
 |---|---|
-| `scenarios/*.yaml` | Campaigns C1 to C6 and regression scenarios S1 to S5 (steps, tactic, technique, timing, event template) |
+| `scenarios/*.yaml` | Campaigns C1 to C7 and regression scenarios S1 to S5 (steps, tactic, technique, timing, event template) |
 | `clock.py` | Simulated clock and speed profiles: `fast` x1 (minutes), `normal` x24 (hours), `low-and-slow` x720 (days). Timestamps are computed, never slept |
 | `actors.py` | Campaign compiler, benign-user generator (daily pattern, typos, normal transfers, analyst work, hard-negative text from the P1 **train** split) |
 | `generate.py` | Merges campaigns and noise into one strictly ordered stream with opaque ids `E000001...` |
