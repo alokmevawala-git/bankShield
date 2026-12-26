@@ -1,3 +1,4 @@
+import ipaddress
 import uuid
 
 from fastapi.testclient import TestClient
@@ -20,7 +21,7 @@ def test_command_injection_heuristic_and_auto_quarantine():
     Verifies that command injection triggers a critical detection, and that the second attempt (not the first)
     puts the source IP into automatic IPS quarantine.
     """
-    offending_ip = f"2001:db8:77::{uuid.uuid4().hex[:4]}"  # new every time: risk is remembered between test runs
+    offending_ip = f"2001:db8:77::0{uuid.uuid4().hex[:3]}"  # new every time: risk is remembered between test runs. The 0 is dropped when stored
     payload = {
         "source": "web",
         "event_type": "web_request",
@@ -173,6 +174,19 @@ def test_ips_manual_quarantine_and_unblock_flow():
         }
     )
     assert clean_probe.status_code == 200
+
+def test_an_address_can_be_unblocked_in_any_spelling():
+    """IPv6 can be written in several ways; the block and the release must mean the same address."""
+    headers = {"Authorization": f"Bearer {get_analyst_token()}"}
+    part = f"0{uuid.uuid4().hex[:3]}"
+    long, short = f"2001:0DB8:0078::{part}", str(ipaddress.ip_address(f"2001:db8:78::{part}"))
+    for block_as, release_as in ((long, short), (short, long)):
+        res = client.post("/api/v1/ips/block", headers=headers, json={"ip_address": block_as, "reason": "spelling test", "expires_in_hours": 1})
+        assert (res.status_code, res.json()["ip_address"]) == (201, short)
+        assert client.get("/api/v1/auth/me", headers={**headers, "X-Forwarded-For": release_as}).status_code == 403
+        assert client.delete(f"/api/v1/ips/unblock/{release_as}", headers=headers).status_code == 200
+        assert client.get("/api/v1/auth/me", headers={**headers, "X-Forwarded-For": block_as}).status_code == 200
+
 
 def test_ips_rbac_enforcement():
     """Ensures non-analyst/non-admin users cannot manage firewall rules."""

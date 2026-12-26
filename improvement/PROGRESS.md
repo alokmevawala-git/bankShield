@@ -30,7 +30,7 @@
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (321 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (322 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (112 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -46,7 +46,7 @@
 |---|---|
 | Current phase | **P6 Engineering hardening** (only 6.2 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
 | Current step | P5 finished (5.1 to 5.6). 6.2 done early. Next: X2 |
-| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. Backend 321/321, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
+| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. Backend 322/322, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
 | Next action | Build X2 (tamper-evident audit log), see section 0. Then ask the user: P6 or P8, depending on the deadline (Q1). |
 | Blocked? | No |
 
@@ -140,6 +140,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I21 | 2026-12-26 | P3 | The older transfer rule runs `float()` on `amount` without a check, so a transfer event whose amount is not a number raises an error during detection (confirmed live 2026-12-27: HTTP 500, the event was stored but not analysed) | One malformed event from a trusted sender is not fully analysed | Resolved 2026-12-27 | Uses `app/detection/metadata.number()` like the newer rules; 14 tests with broken amounts |
 | I22 | 2026-12-26 | P5 | Changing the half-life made the stored order of risky entities wrong | The list of highest risk was in the wrong order | Resolved 2026-12-26 | The order is recomputed at every start |
 | I23 | 2026-12-27 | P5 | `lab.risk_eval` reused saved replays after a rule changed, so a re-run printed the old results | Old numbers could be reported as new | Resolved 2026-12-27 | Replays are stored per version of the code, so any edit forces a new one |
+| I24 | 2026-12-27 | P6 | An IPv6 address blocked in one spelling could not be released in another (404). Found because one test uses a random address, so CI on `63b8883` failed by chance | An analyst could fail to release an address; CI failed about 1 run in 16 | Resolved 2026-12-27 | Blocks are stored in one spelling and released in any; the test now always uses the difficult case |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -220,7 +221,7 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 321 / 321 (2026-12-27); repo-root tests 112 / 112 | all |
+| pytest passed / total | ? / 25 | 322 / 322 (2026-12-27); repo-root tests 112 / 112 | all |
 | Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
@@ -289,7 +290,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
-| 2026-12-27 | Full check, fixes, 6.2 | Pushed P5 (`945a14b`). Ran everything live on a throwaway database, then fixed I7, I21, G8, I9 and I23 with 34 new backend tests, corrected console labels and docs, re-ran the P2, P4 and P5 evaluations. Pushed. Next: X2. | |
+| 2026-12-27 | Full check, fixes, 6.2 | Pushed P5 (`945a14b`). Ran everything live on a throwaway database, then fixed I7, I21, G8, I9 and I23 with 35 new backend tests, corrected console labels and docs, re-ran the P2, P4 and P5 evaluations. Pushed. Next: X2. | |
 | 2026-12-26 | P5 5.1 to 5.6 | Pushed P4 (`1d0e138`, CI green). Entity risk with weak signals, quarantine on entity evidence, 34 backend tests, tuning, comparison with a simple count, ablation. Committed and pushed on 2026-12-27. | |
 | 2026-12-26 | P4 4.1 to 4.8 | Correlation engine, migrations, chain API, 33 backend tests, tuning and final comparison. Pushed. | |
 | 2026-12-26 | P3 3.10 | Pushed 3.7 to 3.9 (`cefbc5a`, CI green). Widened the command injection rule, 61 more backend tests, P1, evasion and lab re-run. Pushed. | |

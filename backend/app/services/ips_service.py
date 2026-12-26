@@ -8,6 +8,7 @@ from app.models.incident import IncidentNote
 from app.models.audit import AuditLog
 from app.core.config import settings
 from app.core.middleware import IPSFirewallCache
+from app.correlation.entities import normalize_ip
 
 
 def is_protected(ip_address: str) -> bool:
@@ -36,6 +37,7 @@ class IPSService:
         """
         if not ip_address:
             raise ValueError("IP address is required for quarantine")
+        ip_address = normalize_ip(ip_address) or ip_address  # one record per address, however it is written
         if is_protected(ip_address):
             raise ValueError(f"{ip_address} is on the quarantine allow-list")
 
@@ -92,15 +94,18 @@ class IPSService:
         """
         Releases an IP address from active quarantine.
         """
-        record = db.query(BlockedIP).filter(
-            BlockedIP.ip_address == ip_address,
+        # Also the spelling as given: older records were stored that way.
+        spellings = {ip_address, normalize_ip(ip_address) or ip_address}
+        records = db.query(BlockedIP).filter(
+            BlockedIP.ip_address.in_(spellings),
             BlockedIP.is_active == True
-        ).first()
+        ).all()
 
-        if not record:
+        if not records:
             return False
 
-        record.is_active = False
+        for record in records:
+            record.is_active = False
         audit = AuditLog(
             actor_username=actor_username,
             action="IPS_IP_UNBLOCKED",
