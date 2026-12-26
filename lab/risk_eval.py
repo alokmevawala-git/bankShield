@@ -83,6 +83,7 @@ def replay(job):
         db, dets = runner.open_replay(events)
     from app.models.detection import RiskScore
     from app.models.risk import RiskContribution
+    from app.correlation.entities import UNPROVEN_USER_EVENTS
     from app.services.incident_service import ACCUMULATED_RISK
     label_of = lambda lab: attack_key(lab) if lab["attack"] else BENIGN
     start, alerted, false_alerts = {}, {}, 0
@@ -106,11 +107,11 @@ def replay(job):
     from app.models.ips import BlockedIP
     engine_blocked = {b.ip_address for b in db.query(BlockedIP)}
     db.close()
-    logins = defaultdict(list)
+    users = defaultdict(list)
     for e in events:
-        if e["event_type"] == "login_success" and e["username"]:
-            logins[e["source_ip"]].append((e["timestamp"], e["username"].lower()))
-    out = {"job": job, "attacks": start, "alerted": alerted, "false_alerts": false_alerts, "items": items, "engine_tickets": engine_tickets, "engine_blocked": engine_blocked, "logins": dict(logins),
+        if e["event_type"] not in UNPROVEN_USER_EVENTS and e["username"]:
+            users[e["source_ip"]].append((e["timestamp"], e["username"].lower()))
+    out = {"job": job, "attacks": start, "alerted": alerted, "false_alerts": false_alerts, "items": items, "engine_tickets": engine_tickets, "engine_blocked": engine_blocked, "users": dict(users),
            "benign_ips": {e["source_ip"] for e in events if not labels[e["lab_id"]]["attack"]}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pickle.dumps(out))
@@ -211,10 +212,10 @@ def run(method, data):
 
 
 def is_shared(data, ip, moment, config):
-    """The engine's own check before it blocks: do many people log in from this address?"""
+    """The engine's own check before it blocks: do many people use this address while logged in?"""
     from app.correlation.config import ACTIVE as CORRELATION
     since = moment - timedelta(days=config.shared_ip_days)
-    return len({u for t, u in data["logins"].get(ip, ()) if since <= t <= moment}) >= CORRELATION.shared_ip_users
+    return len({u for t, u in data["users"].get(ip, ()) if since <= t <= moment}) >= CORRELATION.shared_ip_users
 
 
 def rate(data, result=None):

@@ -165,5 +165,6 @@ Attackers choose much of what an event says. The tests in `backend/tests/test_po
 
 Limits:
 - A wrong date within the allowed range is believed, for example from a sender whose clock is hours behind.
-- An address from which five or more people logged in is not blocked automatically, because it may be an office. An attacker with five accounts can use that. The incident is still opened, and if the logins are older than a day, a note says that the address was spared.
+- An address that five or more people used while logged in (within 30 days) is not blocked automatically, because it may be an office. An attacker with five accounts can use that. The incident is still opened, and unless five people logged in within the last day, a note says that the address was spared.
+- For that count, BankShield trusts the sender: a user name in an event must mean that the session was checked. Failed logins and password resets are not counted, because anyone can type a name there. The demo bank reports a login that crashes as a failed one for the same reason.
 - Anyone can raise another user's risk by failing logins with that name. It can open a ticket but never blocks.

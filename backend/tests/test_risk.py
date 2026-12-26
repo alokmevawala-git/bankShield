@@ -205,6 +205,33 @@ def test_a_shared_address_is_never_blocked(db, send, days):
     assert db.query(BlockedIP).count() == 0
 
 
+@pytest.mark.parametrize("days", [0, 4])
+def test_an_address_of_many_active_customers_is_never_blocked(db, send, days):
+    """G41: they logged in before BankShield saw the first event, so only their other requests show that they are there."""
+    for i in range(5):
+        send(24 * days * (i - 5), "web_request" if i % 2 else "funds_transferred", f"cust{i}", amount=10)
+    for i in range(6):
+        send(0.1 + i / 60, resource=INJECTION)
+    assert db.query(BlockedIP).count() == 0
+
+
+@pytest.mark.parametrize("event_type", ["login_failed", "password_reset_requested", "password_reset_failed", "password_changed"])
+def test_typed_names_do_not_protect_an_attacker(db, send, event_type):
+    for i in range(8):
+        send(i / 60, event_type, f"cust{i}")
+    for i in range(6):
+        send(1 + i / 60, resource=INJECTION)
+    assert db.query(BlockedIP).one().ip_address == A
+
+
+def test_four_customers_do_not_protect_an_attacker(db, send):
+    for i in range(12):
+        send(i / 60, user=f"cust{i % 4}")
+    for i in range(6):
+        send(1 + i / 60, resource=INJECTION)
+    assert db.query(BlockedIP).one().ip_address == A
+
+
 def test_senders_to_a_mule_are_not_blamed(send, of):
     for i in range(6):
         fired = send(i / 10, "funds_transferred", f"payer{i}", f"192.0.2.{i + 1}", amount=3000, source_account=f"ACC-{i}", destination_account="MULE")

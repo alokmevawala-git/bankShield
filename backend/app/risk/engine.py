@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.correlation.config import ACTIVE as CORRELATION
 from app.correlation.engine import utc
-from app.correlation.entities import is_shared_ip
+from app.correlation.entities import is_used_by_many
 from app.models.audit import AuditLog
 from app.models.correlation import IncidentMember
 from app.models.detection import Detection
@@ -82,7 +82,7 @@ def _act(event, detections, changes, config, db) -> Optional[Detection]:
             _escalate(row, result, db)
     for row, result, _ in changes:
         if row.kind == "ip" and detections and row.level == "QUARANTINE" and row.alert_events >= config.quarantine_alerts:
-            if is_shared_ip(event, CORRELATION.shared_ip_users, db, timedelta(days=config.shared_ip_days)):
+            if is_used_by_many(event, CORRELATION.shared_ip_users, db, timedelta(days=config.shared_ip_days)):
                 logger.warning("Not blocking %s (risk %.0f): many people use it, so a person must decide", row.value, result["score"])
                 _tell_analysts(row, db)
             else:
@@ -163,7 +163,7 @@ def _escalate(row, result, db):
 
 def _tell_analysts(row, db):
     """Once per incident. An attacker with several accounts can log in with each of them to be spared from the block."""
-    text = (f"[SOAR] {row.value} was not blocked automatically: at least {CORRELATION.shared_ip_users} people logged in from it. "
+    text = (f"[SOAR] {row.value} was not blocked automatically: at least {CORRELATION.shared_ip_users} people used it while logged in. "
             "Check whether they are real customers, and block it by hand if not.")
     if row.incident_id and not db.scalar(select(IncidentNote.id).where(IncidentNote.incident_id == row.incident_id, IncidentNote.note == text).limit(1)):
         db.add(IncidentNote(incident_id=row.incident_id, note=text))

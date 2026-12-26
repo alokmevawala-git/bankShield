@@ -90,6 +90,16 @@ def test_blocked_login_is_still_a_failed_login(bank):
     assert {e["event_type"] for e in ev} == {"login_failed"}
 
 
+def test_a_login_that_crashes_is_not_reported_as_a_logged_in_user(bank, monkeypatch):
+    """PostgreSQL refuses a NUL in the name. BankShield counts the logged-in users of an address and spares it from five on."""
+    import demobank.bank
+    c, ev = bank()
+    monkeypatch.setattr(demobank.bank.bcrypt, "checkpw", lambda *a: 1 / 0)
+    crashing = TestClient(c.app, raise_server_exceptions=False)
+    assert _login(crashing).status_code == 500
+    assert _last(ev) == ("login_failed", "medium", "cust001", f"{API}/auth/login")
+
+
 def test_no_secrets_in_events(bank):
     c, ev = bank()
     _login(c, password="my-wrong-secret")

@@ -13,6 +13,8 @@ from app.models.telemetry import SecurityEvent
 
 # In these events the user name is only claimed: whoever sent the request typed it.
 CLAIMED_USER_EVENTS = {"login_failed", "password_reset_requested", "password_reset_failed"}
+# These do not show that the person was logged in either: a reset token was enough.
+UNPROVEN_USER_EVENTS = CLAIMED_USER_EVENTS | {"password_changed"}
 # What a rule is about. That entity is strong evidence even where it would normally be weak.
 RULE_SUBJECT = {
     "PASSWORD_SPRAYING_SUSPECTED": "ip",
@@ -47,11 +49,21 @@ def _is_targeted(event: SecurityEvent, db: Session) -> bool:
 
 
 def is_shared_ip(event: SecurityEvent, limit: int, db: Session, window: timedelta = SHARED_IP_WINDOW) -> bool:
-    users = db.query(func.count(func.distinct(func.lower(SecurityEvent.username)))).filter(
-        SecurityEvent.event_type == "login_success", SecurityEvent.source_ip == event.source_ip,
+    """Did many people log in from this address?"""
+    return _users(event, db, window, SecurityEvent.event_type == "login_success") >= limit
+
+
+def is_used_by_many(event: SecurityEvent, limit: int, db: Session, window: timedelta) -> bool:
+    """Did many people use this address while logged in? Also counts those whose login was before the first event we have,
+    or long ago. The senders name a user only after checking the session, except in the event types left out here."""
+    return _users(event, db, window, SecurityEvent.event_type.not_in(UNPROVEN_USER_EVENTS)) >= limit
+
+
+def _users(event, db, window, condition) -> int:
+    return db.query(func.count(func.distinct(func.lower(SecurityEvent.username)))).filter(
+        condition, SecurityEvent.source_ip == event.source_ip,
         SecurityEvent.timestamp >= event.timestamp - window,
         SecurityEvent.timestamp <= event.timestamp).scalar()
-    return users >= limit
 
 
 def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> Dict[Tuple[str, str], bool]:

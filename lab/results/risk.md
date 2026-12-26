@@ -71,9 +71,9 @@ Per run. *False tickets* come on top of the false alerts. *Benign entities over 
 | normal load | fast | 17.7 | 0.0 | 0.2 | 0.0 | 0.9 | 11.8 | 0.0 |
 | normal load | normal | 10.6 | 2.9 | 0.3 | 0.0 | 0.4 | 10.8 | 0.0 |
 | normal load | low-and-slow | 3.0 | 6.6 | 0.8 | 0.0 | 0.2 | 5.8 | 0.0 |
-| shared addresses | fast | 17.5 | 0.6 | 0.2 | 0.0 | 0.8 | 8.5 | 0.7 |
-| shared addresses | normal | 10.0 | 2.8 | 0.2 | 0.0 | 0.3 | 8.3 | 0.5 |
-| shared addresses | low-and-slow | 3.0 | 7.9 | 2.5 | 1.4 | 1.6 | 3.3 | 0.5 |
+| shared addresses | fast | 17.5 | 0.6 | 0.2 | 0.0 | 0.8 | 8.0 | 0.2 |
+| shared addresses | normal | 10.0 | 2.8 | 0.2 | 0.0 | 0.3 | 7.8 | 0.0 |
+| shared addresses | low-and-slow | 3.0 | 7.9 | 2.5 | 1.4 | 1.6 | 2.8 | 0.0 |
 | roaming customers | fast | 17.7 | 1.7 | 1.4 | 1.6 | 2.5 | 11.8 | 0.0 |
 | roaming customers | normal | 10.6 | 4.6 | 1.1 | 1.8 | 2.2 | 10.8 | 0.0 |
 | roaming customers | low-and-slow | 3.0 | 7.5 | 2.3 | 0.9 | 1.0 | 5.8 | 0.0 |
@@ -88,13 +88,13 @@ Mean over all streams and speeds. *Lost*: attacks found by the full score minus 
 | Method | Attacks found | Lost against the full score | Low-and-slow only | False tickets per run | Quarantines per run | Wrongful per run |
 |---|---:|---|---:|---:|---:|---:|
 | alerts alone | 80.7% | +17.5 (+16.0 to +19.0) | 58.3% | 0.00 | | |
-| accumulated risk | 98.2% |  | 96.9% | 0.47 | 6.41 | 0.14 |
+| accumulated risk | 98.2% |  | 96.9% | 0.47 | 6.28 | 0.02 |
 | simple count (5 in 720 h) | 95.3% | +3.0 (+1.6 to +4.3) | 93.3% | 0.83 |  |  |
-| without weak signals | 80.7% | +17.5 (+16.0 to +19.0) | 58.3% | 0.00 | 6.41 | 0.14 |
-| without fading | 98.7% | -0.5 (-1.2 to +0.3) | 98.3% | 0.68 | 6.41 | 0.14 |
-| without tactic diversity | 95.2% | +3.1 (+1.7 to +4.4) | 92.8% | 0.28 | 6.41 | 0.14 |
-| without chain context | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |
-| without severity | 98.2% | +0.0 | 96.9% | 0.52 | 5.13 | 0.09 |
-| without confidence | 98.2% | +0.0 | 96.9% | 0.47 | 5.37 | 0.10 |
-| without asset | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |
-| without actor | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |
+| without weak signals | 80.7% | +17.5 (+16.0 to +19.0) | 58.3% | 0.00 | 6.28 | 0.02 |
+| without fading | 98.7% | -0.5 (-1.2 to +0.3) | 98.3% | 0.68 | 6.28 | 0.02 |
+| without tactic diversity | 95.2% | +3.1 (+1.7 to +4.4) | 92.8% | 0.28 | 6.28 | 0.02 |
+| without chain context | 98.2% | +0.0 | 96.9% | 0.47 | 6.28 | 0.02 |
+| without severity | 98.2% | +0.0 | 96.9% | 0.52 | 5.06 | 0.02 |
+| without confidence | 98.2% | +0.0 | 96.9% | 0.47 | 5.28 | 0.02 |
+| without asset | 98.2% | +0.0 | 96.9% | 0.47 | 6.28 | 0.02 |
+| without actor | 98.2% | +0.0 | 96.9% | 0.47 | 6.28 | 0.02 |

@@ -50,6 +50,8 @@ def classify(method, path, status, role, blocked=False):
         return ("password_changed" if path.endswith("confirm") else "password_reset_requested"), "info"
     if method == "GET" and ok and role == "admin":  # staff reading customer records
         return "data_access", "low"
+    if method == "POST" and path == LOGIN and status >= 500:  # nobody is logged in, and the name is only what someone typed
+        return "login_failed", "medium"
     if status >= 500:
         return "web_request", "medium"
     return "web_request", "info" if ok else "low"

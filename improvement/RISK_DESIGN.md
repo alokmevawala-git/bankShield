@@ -40,7 +40,7 @@ All points fade at the same rate, so one row per entity is enough: no history is
 | Escalate (twice the ticket limit) | The incident becomes CRITICAL |
 | Quarantine | The address is blocked for 2 hours, but only with **alerts from at least two different events**. Weak signals alone never block |
 
-An address that 5 or more people logged in from within 30 days is not blocked automatically; a person decides.
+An address that 5 or more people used while logged in within 30 days is not blocked automatically; a person decides. Until 2026-12-27 only logins counted (G41). Names that somebody only typed (failed logins, password resets) never count.
 
 `QUARANTINE_ALLOW_LIST` holds addresses or networks that nobody can block, by hand or automatically.
 
@@ -57,10 +57,12 @@ Full tables: `lab/results/risk.md` and `risk_tuning.md`. Event-level lab, develo
 - **Against a simple count** (5 signals in 30 days): 3.0 points more attacks found (1.6 to 4.3) and fewer false tickets (0.47 against 0.83 per run). A real but small gain: most of the benefit comes from having weak signals at all.
 - **Ablation:** without weak signals the whole gain disappears. Tactic diversity adds 3.1 points for 0.2 more false tickets per run. **Chain context adds nothing. Fading adds no detection**; it only lowers false tickets slightly. The alert factors for asset and actor change nothing here; severity and confidence only affect how often an address is blocked.
 - **False tickets:** none at normal load, up to 1.8 per run when addresses are shared or customers roam.
-- **Wrongful quarantine:** none, except 0.5 to 0.7 per run when attackers and customers share 3 addresses.
-- **Sensitive point:** halving the points of the weak signals loses almost the whole gain (91.5% to 72.8% on the tuning seeds). Other weights matter little.
+- **Wrongful quarantine:** none, except 0.0 to 0.2 per run when attackers and customers share 3 addresses: 2 in 30 runs. Before the G41 change it was 17 in 30 runs (0.5 to 0.7). No other number in the final table changed except the count of quarantines, and no attacker with an address of their own was spared.
+- **Sensitive point:** halving the points of the weak signals loses almost the whole gain (99.6% to 80.9% on the tuning seeds). Other weights matter little.
 
 Changes after the first tuning run and before the final seeds were used: weak signals no longer open a second ticket at the escalation level; the quarantine limit may not be below the escalation limit; the 30-day check for shared addresses was added. The chosen half-life and ticket limit stayed the same.
+
+**G41, 2026-12-27.** On the tuning seeds, all 9 wrong blocks came before BankShield had seen 5 logins from the address. In 6 of them 5 or more customers were already active there, with sessions from before the first event. Counting them was compared with lower limits (wrong blocks per run on shared addresses: now 0.60; 5 active people 0.20; 4 people 0.20; 3 people 0.13). The limit stays at 5, because a lower one makes it easier for an attacker with a few accounts to be spared. The final seeds were run once, after this choice, but they had been seen in earlier runs. The remaining wrong blocks come from the empty start of each lab run; a platform that has watched for weeks knows its shared addresses.
 
 ## Known limits
 - 336 h was the longest half-life compared, so the best value may be longer. Half more changed nothing on the tuning seeds.

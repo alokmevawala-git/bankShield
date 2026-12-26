@@ -9,7 +9,7 @@ class RiskConfig:
     escalate: float = 140        # the incident becomes CRITICAL
     quarantine: float = 140      # the address is blocked, if quarantine_alerts is met too
     # Fixed by design, not tuned
-    shared_ip_days: float = 30   # no automatic block if 5 or more people logged in from the address in this time
+    shared_ip_days: float = 30   # no automatic block if 5 or more people used the address while logged in, in this time
     quarantine_alerts: int = 2   # alerts from this many different events: never block on one event or on weak signals
     diversity: float = 0.25      # each further tactic adds this share of the score
     max_extra_tactics: int = 3

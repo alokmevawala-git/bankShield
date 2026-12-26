@@ -122,8 +122,8 @@ and an attack can be measured with and without blocking.
 **Limits**
 - The first attacks still get through: a block needs two events with alerts and enough risk, and the bank learns of it up to 5 seconds later.
 - An attacker who changes the address avoids the block.
-- An address from which five or more people logged in is never blocked automatically (G56).
-- A wrong block (G41) now locks customers out of the bank too, until it ends or an analyst releases the address.
+- An address that five or more people used while logged in is never blocked automatically (G56).
+- An address that customers share with an attacker is still blocked if BankShield has seen fewer than five of them there, mostly in the first hours after it was started (G41). Such a wrong block locks customers out of the bank too, until it ends or an analyst releases the address.
 - The end of a block is compared with the bank's own clock, so both computers need the right time.
 - Tested automatically only. It has not been measured in a live attack in the VM.
 
