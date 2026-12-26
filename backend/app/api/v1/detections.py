@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.core.database import get_db
 from app.core.deps import require_roles
 from app.models.detection import Detection
+from app.models.user import User
+from app.services.audit_service import record
 
 router = APIRouter(prefix="/detections", tags=["Detections & Alerts"])
 
@@ -52,15 +54,18 @@ def get_detection(
 @router.patch("/{detection_id}/resolve", status_code=status.HTTP_200_OK)
 def resolve_detection(
     detection_id: int,
+    request: Request,
     db: Session = Depends(get_db),
-    _user = Depends(require_roles(["analyst", "manager", "administrator"]))
+    user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
     """Acknowledge and mark a detection alert as resolved."""
     detection = db.query(Detection).filter(Detection.id == detection_id).first()
     if not detection:
         raise HTTPException(status_code=404, detail="Detection not found")
 
-    detection.is_resolved = True
-    db.commit()
+    if not detection.is_resolved:
+        detection.is_resolved = True
+        record(db, request, user.username, "DETECTION_RESOLVED", "SUCCESS", rule_name=detection.rule_name, severity=detection.severity)
+        db.commit()
     return {"status": "success", "message": f"Detection #{detection_id} marked as resolved"}
 

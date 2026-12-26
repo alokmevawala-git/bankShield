@@ -120,6 +120,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: P6.7 done. STRIDE threat model (`docs/14`), 45 threats in seven parts, each with its defence, test and what is open. Audit records for closed alerts, notes, refused requests and reading the log (G52, G60), and the right address in each (I33). 14 new tests; one checks that every test named in the document exists.
 - [x] 2026-12-27: P6.6 done. Compliance list checked against the original texts and corrected; "Implemented" on every control was not true.
 - [x] 2026-12-27: P6.5 done. 49 new tests for poisoned events and forged logs, each attack first tried on a throwaway PostgreSQL. Fixed I30 to I32, G46, G54, G55. Checked in the browser with hostile names and HTML.
 - [x] 2026-12-27: P6.4 done. Second factor for all accounts, rotating refresh tokens, limits on guessing (G53). 35 more tests. Checked in the browser on a throwaway database: first and later login, reused code, logout, six tabs with expired tokens, 25 interrupted reloads. Found and fixed I28 and I29.
@@ -170,6 +171,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I30 | 2026-12-27 | P6 | One event dated 2099 stopped automatic blocking of its address, and one dated 9999 made `GET /events` fail with HTTP 500 for everyone (PostgreSQL) | A sender with a wrong clock could blind the platform. Attackers cannot do it through the demo bank, which sets the time itself | Resolved 2026-12-27 | Impossible dates are replaced by the time of arrival |
 | I31 | 2026-12-27 | P6 | Payload rules read only top-level text values. SQL injection in a parameter name or user name went unseen, also through the demo bank | Easy way around detection | Resolved 2026-12-27 | All text is read; lab results unchanged |
 | I32 | 2026-12-27 | P6 | Without an account, a login name that was too long or held a NUL character gave HTTP 500 and no audit record (G54) | Unrecorded login attempts | Resolved 2026-12-27 | Refused with 401 and recorded |
+| I33 | 2026-12-27 | P6 | Audit records of status changes always named 127.0.0.1, and those of manual blocks the blocked address, never where the person was | The record did not show where an action came from, although the compliance list said so | Resolved 2026-12-27 (6.7) | The address of the request is stored; older rows keep the old values |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -234,7 +236,7 @@ Status values: Open, Workaround, Resolved.
 | G49 | Nobody is alerted when the audit log is broken; the check runs only when someone opens the page or runs the command. It reads the whole log, so it gets slow (2.5 s for 10,000 rows) | Checked | P6 or P9 (limitation) | Low |
 | G50 | Audit rows are written one at a time (313 rows per second with 8 writers, 884 before). To be included in the load test | Checked | P8.5 | Low |
 | G51 | On this Windows computer each new database connection to `localhost` takes 2 s, to `127.0.0.1` almost nothing (probably IPv6 is tried first). `POSTGRES_SERVER="localhost"` in `backend/.env.example` therefore slows down the first requests and would distort the load test. Only the tests were changed | Checked | P6, before P8.5 | Medium |
-| G52 | Closing an alert and adding a note to an incident leave no audit record (found by reading while doing 6.1) | Checked | P6 (6.7) | Medium |
+| G52 | ~~Closing an alert and adding a note to an incident leave no audit record (found by reading while doing 6.1)~~ Resolved 2026-12-27 (6.7) | Checked | P6.7 | Done |
 | G53 | ~~Login has no rate limit, so passwords of analysts can be guessed as fast as the server answers~~ Resolved 2026-12-27 (6.4): 5 wrong passwords per user and address, 30 per address, 5 wrong codes per user in 5 minutes | Checked | P6.4 | Done |
 | G54 | ~~A login with a user name longer than 50 characters probably fails with HTTP 500 and leaves no audit record, because the column holds 50 (found by reading, not run)~~ Resolved 2026-12-27 (6.5): I32 | Reported | P6.5 | Done |
 | G55 | ~~Events may carry any time, also far in the future or past, which can disturb time windows and fading risk. The rules skip values nested inside lists or objects (found by reading)~~ Resolved 2026-12-27 (6.5): I30, I31 | Reported | P6.5 | Done |
@@ -242,8 +244,11 @@ Status values: Open, Workaround, Resolved.
 | G57 | The rule for directory probing (`NETWORK_RECON_FUZZING`) counts from the server's clock, not from the time of the event, so it misses events that arrive late and never fires in the lab (found by reading) | Reported | P8 | Low |
 | G58 | The automatic block protects only BankShield. The demo bank does not ask for the block list, so a blocked attacker can go on attacking the bank | Checked | P9 (limitation) or P7 | High |
 | G59 | PCI DSS 8.2.8 and 8.3.4 are not met: sessions may idle 60 minutes (allowed: 15) and an open page keeps them alive; wrong passwords block for 5 minutes (required: 30) | Checked | P9 (limitation). **Decided 2026-12-27: keep the current limits** | Medium |
-| G60 | Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4) | Checked | P6.7, with G52 | Medium |
+| G60 | ~~Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4)~~ Resolved 2026-12-27 (6.7). Still without a record, on purpose: requests without a valid login | Checked | P6.7 | Done |
 | G61 | PCI DSS was read in a copy hosted by a university, and RBI's itemised list of repealed circulars could not be opened | Checked | P9: compare with the originals before citing | Medium |
+| G62 | A NUL character in a note or a filter gives HTTP 500 (PostgreSQL). Only logged-in users can do it, and only their own request fails | Checked | P7 | Low |
+| G63 | The console sends no `Content-Security-Policy` or frame headers, and nothing uses TLS. `BIND_HOST=0.0.0.0` is refused only by the demo bank, not by BankShield (found by reading) | Reported | P9 (limitation) or P7 | Medium |
+| G64 | An analyst can block the address of a colleague, unless it is on the allow-list. It is recorded | Reported | P9 (limitation) | Low |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -337,6 +342,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-27 | Failure policy: access and changes fail closed, unknown clients pass the block check, events are never lost silently. | Refusing everyone would let an attacker turn a database failure into an outage. Full table: `docs/12-failure-policy.md`. |
 | 2026-12-27 | A crashed rule raises an `ANALYSIS_INCOMPLETE` alert, but opens no incident, adds no risk and is not shown in `/health`. | It is a fault, not evidence of an attack. `/health` is public and would tell the attacker that the crash worked. |
 | 2026-12-27 | The server does not start without its database. | It would not know who is blocked. |
+| 2026-12-27 | Every refused request of a logged-in user is recorded, those of strangers are not. | The user is known and answers for filling the log. A stranger could fill it unseen. |
 
 ---
 
@@ -344,6 +350,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P6 6.7 | Threat model, missing audit records, compliance entries updated and stored again. | |
 | 2026-12-27 | P6 6.6 | Committed 6.3 to 6.5. Read NIST CSF 2.0, PCI DSS v4.0.1 and the RBI directions of 2026, rebuilt the compliance list and page. | |
 | 2026-12-27 | P6 6.5 | Tried poisoned events, dates, login names and log lines on a throwaway database, fixed what worked, wrote the tests. | |
 | 2026-12-27 | P6 6.4 | Second factor and refresh tokens, backend, console, command line, simulations and tests. Replaced the public example login key (I28). | |

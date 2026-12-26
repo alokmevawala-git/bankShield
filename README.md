@@ -199,6 +199,7 @@ The backend tests need the seeded PostgreSQL database and leave a few test event
 - Detection Heuristics (`test_detections.py`)
 - Incident State Machine & RBAC (`test_incidents_and_risk.py`)
 - Audit Trail Sanitization & GRC Mapping (`test_audit_and_grc.py`)
+- Audit records for every action, refused request and reading of the log (`test_audit_coverage.py`)
 - Tamper-evident audit log: edited, deleted, inserted, reordered, cut-off and rebuilt logs (`test_audit_chain.py`)
 - System Health (`test_health.py`)
 - Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`), and which client address it trusts (`test_client_address.py`)
@@ -256,6 +257,8 @@ Detailed engineering guides extracted from the build specification:
 - [**10 — Interview Preparation & Resume Guide**](docs/10-interview-prep-and-resume.md)
 - [**11 — Intrusion Detection & Prevention System (IDS/IPS)**](docs/11-ids-ips-active-defense.md)
 - [**12 — Failure Policy (fail open / fail closed)**](docs/12-failure-policy.md)
+- [**13 — Compliance Mapping**](docs/13-compliance-mapping.md)
+- [**14 — Threat Model (STRIDE)**](docs/14-threat-model.md)
 
 ---
 

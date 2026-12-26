@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -23,6 +23,7 @@ def get_blocked_ips(
 @router.post("/block", response_model=BlockedIPOut, status_code=status.HTTP_201_CREATED)
 def manual_block_ip(
     payload: BlockedIPCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
@@ -33,7 +34,8 @@ def manual_block_ip(
             reason=payload.reason,
             quarantined_by=f"{current_user.role}:{current_user.username}",
             expires_in_hours=payload.expires_in_hours,
-            db=db
+            db=db,
+            actor_address=IPSFirewallCache.get_client_ip(request)
         )
     except ValueError as error:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
@@ -41,6 +43,7 @@ def manual_block_ip(
 @router.delete("/unblock/{ip_address}")
 def unblock_ip(
     ip_address: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
@@ -48,7 +51,8 @@ def unblock_ip(
     success = IPSService.unblock_ip(
         ip_address=ip_address,
         actor_username=f"{current_user.role}:{current_user.username}",
-        db=db
+        db=db,
+        actor_address=IPSFirewallCache.get_client_ip(request)
     )
     if not success:
         raise HTTPException(

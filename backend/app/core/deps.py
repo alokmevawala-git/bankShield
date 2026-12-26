@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import is_ingest_token, read_token
 from app.models.user import User
+from app.services.audit_service import record
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
 ingest_scheme = HTTPBearer(auto_error=False, scheme_name="IngestToken", description="Service token for event senders")
@@ -42,8 +43,11 @@ def get_current_user(
 
 def require_roles(allowed_roles: List[str]):
     """Role-based access control dependency factory."""
-    def role_checker(current_user: User = Depends(get_current_user)) -> User:
+    def role_checker(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> User:
         if current_user.role not in allowed_roles:
+            # Every one is recorded, because the user is known. Requests without a valid login are not: strangers could fill the log.
+            record(db, request, current_user.username, "ACCESS_DENIED", "DENIED", method=request.method, role=current_user.role)
+            db.commit()
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Operation not permitted. Required role: one of {allowed_roles}, current role: {current_user.role}"

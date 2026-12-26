@@ -30,10 +30,12 @@ class IPSService:
         expires_in_hours: Optional[int] = 2,
         source_detection_id: Optional[int] = None,
         incident_id: Optional[int] = None,
-        db: Session = None
+        db: Session = None,
+        actor_address: Optional[str] = None
     ) -> BlockedIP:
         """
         Quarantines an offending IP address in PostgreSQL and updates the live in-memory firewall cache.
+        actor_address: where a person's request came from. For automatic blocks the audit record holds the blocked address.
         """
         if not ip_address:
             raise ValueError("IP address is required for quarantine")
@@ -70,7 +72,7 @@ class IPSService:
             action="IPS_IP_QUARANTINED",
             resource=f"/api/v1/ips/blocked/{ip_address}",
             result="SUCCESS",
-            ip_address=ip_address,
+            ip_address=actor_address or ip_address,
             details={
                 "reason": reason,
                 "expires_at": expires_at.isoformat() if expires_at else None,
@@ -90,7 +92,7 @@ class IPSService:
         return record
 
     @staticmethod
-    def unblock_ip(ip_address: str, actor_username: str, db: Session) -> bool:
+    def unblock_ip(ip_address: str, actor_username: str, db: Session, actor_address: Optional[str] = None) -> bool:
         """
         Releases an IP address from active quarantine.
         """
@@ -111,7 +113,7 @@ class IPSService:
             action="IPS_IP_UNBLOCKED",
             resource=f"/api/v1/ips/blocked/{ip_address}",
             result="SUCCESS",
-            ip_address=ip_address,
+            ip_address=actor_address or ip_address,
             details={"unblocked_by": actor_username}
         )
         db.add(audit)

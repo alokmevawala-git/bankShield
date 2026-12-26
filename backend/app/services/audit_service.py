@@ -2,8 +2,18 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 
+from fastapi import Request
+
+from app.core.middleware import IPSFirewallCache
 from app.models.audit import AuditLog
 from app.utils.sanitizer import sanitize_payload
+from app.utils.untrusted import visible
+
+def record(db: Session, request: Request, actor: str, action: str, result: str, /, **details: Any) -> None:
+    """Adds an audit record for what this request does. The caller commits, so the action and its record are saved together."""
+    db.add(AuditLog(actor_username=visible(actor, 50), action=action, resource=visible(request.url.path, 255), result=result,
+                    ip_address=IPSFirewallCache.get_client_ip(request), details=details or None))
+
 
 def record_audit_event(
     db: Session,

@@ -53,6 +53,13 @@ Banking / Demo App  -->  Security Events + Audit Logs  -->  FastAPI Backend
 11. [Intrusion Detection & Prevention System (IDS/IPS)](./11-ids-ips-active-defense.md)
     - Perimeter firewall middleware, command injection/traversal heuristics, SOAR auto-quarantine, and React active defense console.
 
+12. [Failure Policy](./12-failure-policy.md)
+    - What fails open and what fails closed, and why.
+13. [Compliance Mapping](./13-compliance-mapping.md)
+    - NIST CSF 2.0, PCI DSS v4.0.1 and RBI 2026, with what is missing.
+14. [Threat Model (STRIDE)](./14-threat-model.md)
+    - Threats against the platform itself, defences, tests and open points.
+
 ---
 
 ## 💡 Core Philosophy: *Build First, Add Tools Later*

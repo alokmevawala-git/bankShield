@@ -76,7 +76,8 @@ export default function AuditView() {
 
   useEffect(() => {
     fetchAuditLogs();
-    runCheck();
+    // An analyst is refused, and the server records it. One request is enough for that.
+    if (user?.role !== 'analyst') runCheck();
   }, []);
 
   if (error || (user && user.role === 'analyst')) {
@@ -101,7 +102,7 @@ export default function AuditView() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-bold text-slate-100">Audit Trail</h2>
-        <p className="text-xs text-slate-400 mt-0.5">Log of system actions, role access and logins. The API offers no way to edit or delete entries.</p>
+        <p className="text-xs text-slate-400 mt-0.5">Log of system actions, role access and logins. Opening this page is recorded too. The API offers no way to edit or delete entries.</p>
       </div>
 
       <IntegrityPanel check={check} checking={checking} onCheck={() => { fetchAuditLogs(); runCheck(); }} />

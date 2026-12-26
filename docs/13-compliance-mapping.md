@@ -28,5 +28,8 @@ BankShield helps with some controls of three frameworks. This is **not** a claim
 ## Not met
 
 - **PCI DSS 8.2.8 and 8.3.4:** idle sessions and lockouts are more generous than the standard allows.
-- **PCI DSS 10.2.1.3:** reading the audit log is not recorded.
 - **RBI paragraph 182:** no support for reporting an incident within six hours.
+
+## Changed by P6.7
+
+Reading the audit log, refused requests, notes and closed alerts are now recorded (`backend/tests/test_audit_coverage.py`). `10.2.1.3` went from "not met" to "partly", because reading the log directly in the database still leaves no record. `10.2.1.4` and RBI paragraphs 93 to 95 stay "partly", each with a smaller gap.

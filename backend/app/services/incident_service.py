@@ -96,9 +96,10 @@ def transition_incident_status(
     new_status: str,
     actor_username: str,
     actor_role: str,
-    db: Session
+    db: Session,
+    address: str = "127.0.0.1"
 ) -> Incident:
-    """Validates state transitions and RBAC authorization."""
+    """Validates state transitions and RBAC authorization. address: where the actor's request came from."""
     target_status = new_status.upper()
     current_status = incident.status.upper()
 
@@ -115,7 +116,7 @@ def transition_incident_status(
         action="INCIDENT_STATUS_TRANSITION",
         resource=f"/api/v1/incidents/{incident.id}",
         result="SUCCESS",
-        ip_address="127.0.0.1",
+        ip_address=address,
         details={"from": current_status, "to": target_status, "incident_number": incident.incident_number}
     )
     db.add(audit_entry)

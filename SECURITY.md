@@ -24,7 +24,8 @@ Run the live attack scripts (`attacks/`) against the demo bank **only** inside a
 - **No shared folders** between the VM and the host.
 - **Snapshot before each run**, and restore or `deploy/linux/reset.sh` between runs.
 - Services bind `127.0.0.1` by default. Expose them to the VM's host-only address only through `BIND_HOST`
-  (and the demo bank's `DEMOBANK_LISTEN_HOST`), which both refuse `0.0.0.0` and any public address.
+  (which also sets the demo bank's `DEMOBANK_LISTEN_HOST`). The demo bank refuses `0.0.0.0` and any public
+  address; BankShield itself does not check, so never set `BIND_HOST` to one.
 - **Attack nothing except the demo bank.** The attack scripts preflight the target and refuse any host that
   is not the local demo bank.
 

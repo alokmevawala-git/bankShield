@@ -9,8 +9,8 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.middleware import IPSFirewallCache
 from app.core.security import create_access_token, create_mfa_token, read_token, verify_password
-from app.models.audit import AuditLog
 from app.models.user import User
+from app.services.audit_service import record
 from app.utils.untrusted import visible
 from app.schemas.auth import LoginRequest, MfaCode, MfaRequired, MfaSetup, MfaToken, Token, UserOut
 
@@ -19,11 +19,6 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 COOKIE = "bankshield_refresh"
 # Only these paths need the cookie. Cookies ignore the port, so other programs on this host would get it for the same path.
 COOKIE_PATH = f"{settings.API_V1_STR}/auth/session"
-
-
-def _audit(db: Session, request: Request, username: str, action: str, result: str, **details) -> None:
-    db.add(AuditLog(actor_username=visible(username, 50), action=action, resource=request.url.path, result=result,
-                    ip_address=IPSFirewallCache.get_client_ip(request), details=details or None))
 
 
 def _too_many(wait: int, what: str) -> HTTPException:
@@ -71,14 +66,14 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     # Also checked for unknown users, so that the time of the answer does not tell who exists
     valid = verify_password(payload.password, user.hashed_password if user else None)
     if not user or not valid or not user.is_active:
-        _audit(db, request, payload.username, "AUTH_LOGIN", "FAILURE", reason="invalid_credentials")
+        record(db, request, payload.username, "AUTH_LOGIN", "FAILURE", reason="invalid_credentials")
         db.commit()
         raise _unauthorized("Incorrect username or password")
 
     attempts.passwords_per_user.succeeded(who)
     attempts.passwords_per_address.undo(address)
     # A right password that is never followed by a code may be a stolen one.
-    _audit(db, request, user.username, "AUTH_PASSWORD_ACCEPTED", "SUCCESS")
+    record(db, request, user.username, "AUTH_PASSWORD_ACCEPTED", "SUCCESS")
     db.commit()
     return {"mfa": "code" if user.totp_confirmed else "setup", "mfa_token": create_mfa_token(user.username)}
 
@@ -107,16 +102,16 @@ def verify_mfa(payload: MfaCode, request: Request, response: Response, db: Sessi
         raise _too_many(wait, "codes")
     step = totp.matching_step(totp.decrypt(user.totp_secret), payload.code, user.totp_last_step)
     if step is None:
-        _audit(db, request, user.username, "AUTH_LOGIN", "FAILURE", reason="invalid_code")
+        record(db, request, user.username, "AUTH_LOGIN", "FAILURE", reason="invalid_code")
         db.commit()
         raise _unauthorized("Wrong or already used code")
     attempts.codes.succeeded(user.id)
     if not user.totp_confirmed:
         user.totp_confirmed = True
-        _audit(db, request, user.username, "AUTH_MFA_ENROLLED", "SUCCESS")
+        record(db, request, user.username, "AUTH_MFA_ENROLLED", "SUCCESS")
     user.totp_last_step = step
     refresh_token = sessions.start(user, db)
-    _audit(db, request, user.username, "AUTH_LOGIN", "SUCCESS", role=user.role, factors=["password", "totp"])
+    record(db, request, user.username, "AUTH_LOGIN", "SUCCESS", role=user.role, factors=["password", "totp"])
     db.commit()
     return _session(user, refresh_token, request, response)
 
@@ -136,7 +131,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db), 
     """Ends the session. An access token that was already handed out still works until it expires, at most 15 minutes."""
     user = sessions.end(bankshield_refresh, db) if bankshield_refresh else None
     if user:
-        _audit(db, request, user.username, "AUTH_LOGOUT", "SUCCESS")
+        record(db, request, user.username, "AUTH_LOGOUT", "SUCCESS")
         db.commit()
     response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict")
 

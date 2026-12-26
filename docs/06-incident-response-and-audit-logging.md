@@ -48,10 +48,18 @@ CREATE TABLE audit_logs (
 ```
 
 ### Tracked Actions
-* **Logins**: `AUTH_LOGIN` with result `SUCCESS` or `FAILURE`
+* **Logins**: `AUTH_LOGIN` with result `SUCCESS` or `FAILURE`, and the other `AUTH_` actions (see `docs/04`)
 * **Incidents**: `INCIDENT_AUTO_CREATED`, `INCIDENT_MERGED`, `INCIDENT_ESCALATED`, `INCIDENT_STATUS_TRANSITION`
+* **Investigation**: `INCIDENT_NOTE_ADDED` (without the text of the note), `DETECTION_RESOLVED`
 * **Quarantine**: `IPS_IP_QUARANTINED`, `IPS_IP_UNBLOCKED`
-* **The log itself**: `AUDIT_CHAIN_STARTED`, written once by the database upgrade
+* **Refused requests**: `ACCESS_DENIED`, when the role of a logged-in user does not allow the request
+* **The log itself**: `AUDIT_LOG_READ`, `AUDIT_LOG_CHECKED`, and `AUDIT_CHAIN_STARTED`, written once by the database upgrade
+
+The record is saved together with the action, or before the answer is sent when somebody reads the log. If it cannot be written, nothing is done and nothing is shown.
+
+Not recorded, on purpose: requests without a valid login (a stranger could fill the log; they are in the web server's log), and reading events, alerts and incidents (the console asks for them every 4 to 5 seconds). The Audit Trail page loads only when it is opened or "Check again" is clicked, so the log grows by two rows each time.
+
+`ip_address` is the address the person's request came from. Before 2026-12-27 it was always 127.0.0.1 for status changes, and the blocked address for blocks made by hand; older rows keep those values. For automatic blocks it is still the blocked address.
 
 ---
 

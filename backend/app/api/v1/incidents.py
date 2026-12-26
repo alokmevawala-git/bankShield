@@ -1,12 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
+from app.core.middleware import IPSFirewallCache
 from app.models.user import User
 from app.models.incident import Incident, IncidentNote
+from app.services.audit_service import record
 from app.services.chain_service import build_chain, survivor
 from app.services.incident_service import transition_incident_status
 
@@ -79,6 +81,7 @@ def get_incident_chain(
 def update_status(
     incident_id: int,
     payload: StatusUpdateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -93,18 +96,23 @@ def update_status(
             new_status=payload.status,
             actor_username=current_user.username,
             actor_role=current_user.role,
-            db=db
+            db=db,
+            address=IPSFirewallCache.get_client_ip(request)
         )
         return {"status": "success", "incident_id": updated.id, "current_status": updated.status}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except PermissionError as e:
+        record(db, request, current_user.username, "ACCESS_DENIED", "DENIED", method=request.method, role=current_user.role,
+               wanted=payload.status.upper(), incident_number=incident.incident_number)
+        db.commit()
         raise HTTPException(status_code=403, detail=str(e))
 
 @router.post("/{incident_id}/notes", status_code=status.HTTP_201_CREATED)
 def add_incident_note(
     incident_id: int,
     payload: NoteCreateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
@@ -119,6 +127,8 @@ def add_incident_note(
         note=payload.note
     )
     db.add(note)
+    db.flush()
+    record(db, request, current_user.username, "INCIDENT_NOTE_ADDED", "SUCCESS", note_id=note.id, incident_number=incident.incident_number)
     db.commit()
     db.refresh(note)
     return {"status": "created", "note_id": note.id}

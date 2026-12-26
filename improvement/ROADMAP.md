@@ -109,7 +109,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 6.4 Analyst MFA (TOTP) and refresh-token rotation. Done 2026-12-27: required for all accounts, limits on guessing, lost-phone reset (`docs/04`).
 - [x] 6.5 Log-injection and event-poisoning tests. Done 2026-12-27: seven weaknesses found and fixed (`docs/05`, Untrusted Text and Dates).
 - [x] 6.6 CSF 2.0 names, PCI DSS clauses checked against the official PDF, RBI 2026 added. Done 2026-12-27 (`docs/13`; the PCI DSS text was read in a copy hosted by a university). ("immutable" was reworded in X2.)
-- [ ] 6.7 STRIDE threat model of the platform.
+- [x] 6.7 STRIDE threat model of the platform. Done 2026-12-27 (`docs/14`).
 - [ ] 6.8 CI security scans (`bandit`, `pip-audit`, `npm audit`).
 
 ### P7: Analyst console
