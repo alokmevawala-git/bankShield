@@ -79,6 +79,14 @@ def replay(job):
         events = share_addresses(events)
     elif stream == "roaming customers":
         events = roam(events, labels, seed)
+    out = evidence(job, events, labels)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pickle.dumps(out))
+    return out
+
+
+def evidence(job, events, labels):
+    """Runs any labelled stream through the engine."""
     with contextlib.redirect_stdout(io.StringIO()):
         db, dets = runner.open_replay(events)
     from app.models.detection import RiskScore
@@ -113,8 +121,6 @@ def replay(job):
             users[e["source_ip"]].append((e["timestamp"], e["username"].lower()))
     out = {"job": job, "attacks": start, "alerted": alerted, "false_alerts": false_alerts, "items": items, "engine_tickets": engine_tickets, "engine_blocked": engine_blocked, "users": dict(users),
            "benign_ips": {e["source_ip"] for e in events if not labels[e["lab_id"]]["attack"]}}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(pickle.dumps(out))
     return out
 
 

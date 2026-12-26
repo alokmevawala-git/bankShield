@@ -28,6 +28,9 @@ HOUR_WEIGHT = [1, 1, 1, 1, 1, 2, 4, 8, 12, 14, 14, 13, 11, 12, 13, 13, 12, 10, 8
 
 
 def load_scenario(path_or_id):
+    """A path, an id in lab/scenarios, or a finished scenario (lab/adaptive.py builds its own)."""
+    if isinstance(path_or_id, dict):
+        return path_or_id
     p = Path(path_or_id)
     if not p.exists():
         matches = sorted(SCENARIO_DIR.glob(f"{path_or_id}_*.yaml")) or sorted(SCENARIO_DIR.glob(f"{path_or_id}.yaml"))

@@ -32,7 +32,7 @@ The two lines about the bank's block list apply only if `DEMOBANK_BLOCKLIST=true
 - While BankShield is down, the bank learns of no new block and no release. A block without an end then stays.
 - An event on which a rule crashed is checked again only at the next start, because the same code would crash again. If other alerts of
   that event were already counted, the late alert gets an incident but adds no points to the entity risk.
-- Made for one server process per database: the block list and the list of unfinished events live in its memory.
+- Made for one server process per database: the block list, the counters and the list of unfinished events live in its memory (G11). With several processes, a new block would reach the others after up to 30 seconds, and limits would count per process. A restart loses no block, because the list is also in the database.
 - A database that accepts connections but never answers a query still makes requests wait. Only connecting has a time limit (3 s).
 - On Windows a refused connection takes about 2 s, so a 503 takes 2 to 4 s there.
 - Cost of keeping track of unfinished events: about 2.5 ms per event (17.5 to 20 ms, 400 events, one client, development computer).

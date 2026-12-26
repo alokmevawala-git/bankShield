@@ -68,6 +68,24 @@ def test_ordinary_text_is_not_command_injection(text):
     assert evaluate_command_injection(event(text)) is None
 
 
+@pytest.mark.parametrize("text", [
+    "/etc/crontab", "/var/log/nginx/access.log", "/root/.bash_history", "/usr/local/etc/php.ini", "C:\\inetpub\\wwwroot\\x.asp",
+    "d:/xampp/apache/conf/httpd.conf", "nginx.conf", "/app/web.config", ".ssh/id_rsa", "/site/error_log", "/logs/app.err",
+    "..2f..2f..2fapp", "%2Fetc%2Fhostname", "/opt/tomcat/conf/server.xml",
+])
+def test_server_files_are_path_traversal(text):
+    assert evaluate_path_traversal(event(text)) is not None
+
+
+@pytest.mark.parametrize("text", [
+    "loans/etc/cards", "/etcetera", "bills etc.", "the access log", "/api/v1/accounts/logs", "root/cause", "/users/root", "C: drive",
+    "D:/Photos/passport.jpg", "C:\\Users\\asha\\statement.pdf", "my.config file", "/static/config/app.js", "/var iable rate", "opt/out",
+    "savings/usr/plan", "report..2024", "login error", "/processing/fee",
+])
+def test_ordinary_text_is_not_path_traversal(text):
+    assert evaluate_path_traversal(event(text)) is None
+
+
 def test_scanner_name_split_by_zero_width_space():
     assert evaluate_network_recon(event("sql\u200bmap/1.7", key="user_agent"))["rule_name"] == "NETWORK_RECON_SCANNER"
 

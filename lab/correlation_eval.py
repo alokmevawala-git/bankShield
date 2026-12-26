@@ -134,18 +134,26 @@ def score(dets, labels, start, incident_of, then):
 
 def run_one(job):
     stream, speed, seed, methods = job
-    gc.disable()  # one job uses little memory, and collecting costs about a third of the time
     campaigns, copies = STREAMS[stream]
     events, labels = build_stream(campaigns, speed, seed, instances=copies)
     if stream == "shared addresses":
         events = share_addresses(events)
+    return {"stream": stream, "speed": speed, "seed": seed, "methods": group(events, labels, methods)}
+
+
+def group(events, labels, methods):
+    """Runs any labelled stream through the rules and groups its alerts with every method. Tickets and grouping of the engine are off meanwhile."""
+    gc.disable()  # one job uses little memory, and collecting costs about a third of the time
     sys.path.insert(0, str(runner.ROOT / "backend"))
     from app.core.config import settings
     settings.CORRELATION_ENABLED = False  # grouped below, once per method
     import app.risk.engine
-    app.risk.engine.assess = lambda *_: None  # P4 is measured without the tickets that P5 adds
-    with contextlib.redirect_stdout(io.StringIO()):
-        db, dets = runner.open_replay(events)
+    assess, app.risk.engine.assess = app.risk.engine.assess, lambda *_, **__: None  # P4 is measured without the tickets that P5 adds
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            db, dets = runner.open_replay(events)
+    finally:
+        settings.CORRELATION_ENABLED, app.risk.engine.assess = True, assess
     from app.detection.attack_tags import ATTACK_TAGS
     time_of = {e["lab_id"]: e["timestamp"] for e in events}
     start = {}
@@ -160,7 +168,7 @@ def run_one(job):
     db.close()
     gc.enable()
     gc.collect()
-    return {"stream": stream, "speed": speed, "seed": seed, "methods": out}
+    return out
 
 
 def cell(values, percent=True):

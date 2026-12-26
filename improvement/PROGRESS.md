@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-27
-**Overall progress:** 7 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5). P6 is in progress.
+**Overall progress:** 8 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5, P6). P8 is next.
 
 ---
 
@@ -12,13 +12,26 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5, X2 and all steps of P6 (6.1 to 6.8) are done, committed and pushed on 2026-12-27. G51, G58, G41, G49 and G45 are committed, **not pushed**. Before P6 is closed, only G11 remains.
+**State:** P6 is closed. **P8 is in progress** (the user asked on 2026-12-27 to finish it without further questions, to save progress, to go on in a new session above 75% usage, and to commit if needed; do not push without asking).
 
-**Next step: the user decides about G11** (the block list lives in the memory of one process): fix it, or keep it as a written limit. Then close P6 and start P8.
+**P8 so far:**
+- **G57 fixed:** the probing rule counts from the time of the event. 60 lab replays (10 seeds, 3 speeds, development and C7) are identical with and without the fix, and equal `multiseed_p5_fixes`. Tests: `backend/tests/test_directory_probing.py`.
+- **Path traversal rule widened** from the training split and general knowledge: train 37 to 75 of 75, validation 13 to 21 of 24 (public samples 5 to 13 of 16), no ordinary text flagged. The training figure is in-sample; quote validation or the final test. Files: `eval/results/p8_path.json`, `evasion_p8_path.json`.
+- **I36 fixed:** `lab/correlation_eval.py` had been broken since P6.1 (its stand-in for the risk engine did not accept `resume`, so every event counted as crashed). The stored `correlation.*` is older than P6.1 and not affected. The lab now stops when a part of the analysis crashes.
+- **8.2 built:** `lab/adaptive.py` (five attacks, seven strategies, three speeds) and `lab/p8_eval.py`. Results: `lab/results/p8_adaptive.md`, if the run finished.
 
-**The user must decide or do:** (1) push the commits (CI has not seen G58, G41, G49 and G45 yet); (2) G11; (3) whether to clear old test rows from the local database (below); (4) submission deadline (Q1); (5) later: live run in the VM with and without `DEMOBANK_BLOCKLIST`.
+**Rules, windows and limits are frozen from here on.** Do not change them because of a P8 result. If a real fault must be fixed, say so and re-run what depends on it, before 8.6.
 
-**Half-finished:** nothing. Files of G49: `backend/app/audit/monitor.py`, `backend/app/api/v1/audit.py`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/.env.example`, `backend/app/services/grc_catalog.py`, `backend/tests/test_audit_monitor.py`, `frontend/src/App.jsx`, `frontend/src/components/AuditAlarm.jsx`, `docs/06`, `12`, `13`, `14`.
+**Next steps:**
+1. Check `lab/results/p8_adaptive.md`; write down what adapting costs and what risk and correlation recover (G24, G34).
+2. 8.1: re-run with the frozen code `lab.risk_eval final`, `lab.correlation_eval final` (seeds 11 to 20) and `lab.multiseed --name p8 --seeds 10 --workers 9`. Say what changed. Do not overwrite `baseline.json` or `multiseed_baseline.*`. All earlier lab results already have 10 seeds and intervals; tuning runs have 5 on purpose; the live VM run is one run without an interval.
+3. 8.3: exact sign-flip test paired by seed with Holm correction for RQ1 (full engine against same source IP) and RQ2 (risk against alerts, against the count); precision-recall curve of the tickets. No scipy or matplotlib is installed; write it in plain Python and draw SVG.
+4. 8.4: threshold sweep (ticket limit, and the count) as an SVG chart.
+5. 8.5: load test on a throwaway PostgreSQL (binaries in `C:/Program Files/PostgreSQL/16/bin`, `initdb` in the scratchpad, own port, delete afterwards), `INGEST_RATE_PER_SECOND=0`: throughput and p95 latency, block check on and off, 1 and several senders, audit log chained (G14, G36, G50).
+6. All tests, lint, build, `scripts/audit_log.py verify`. Then 8.6, **once**: `lab.p8_eval held-out --final`, `lab.multiseed --name p8_final --include-held-out`, and `eval.run_eval --final --splits test --out p8_final_test.json`. Report the result whatever it is and change nothing afterwards.
+7. Tests for the new lab scripts; `lab/README.md` (limitation 3 is fixed; adaptive attackers), `docs/05` and `docs/14` (path traversal, probing), `ROADMAP.md` 8.1 to 8.6, gaps G14, G24, G34, G36, G40, G50, G57 and I6 here, metrics and session log. G18 needs a download of public benign traffic, which needs the user's yes: name it as a limitation.
+
+**The user must decide or do:** (1) submission deadline (Q1; asked before, do not ask again); (2) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (3) a login with a real phone app. Old test rows stay in the local database (they do no harm).
 
 **G45 in short:** each backend test run works in a schema of its own (`test_...`) on the local PostgreSQL server, with its own signing key and signature file; `backend/tests/conftest.py` sets this up before the app is imported and refuses connections to the real tables. Several runs can go on at once. Schemas of killed runs are dropped by the next run. CI fails if the tests leave rows. Limit: SQL that names `public.` itself is not refused locally; only the check in CI would notice it. Tests: `backend/tests/test_isolation.py`.
 - **Old test rows are still in the local database**, mixed with rows of simulations. `deploy/windows/reset.ps1` clears all events, alerts, incidents and blocks (not only test rows) and also resets the demo bank; the audit log stays. Not run; the user decides.
@@ -27,15 +40,11 @@
 
 **G41 in short:** an address is spared from the automatic block if 5 or more people used it while logged in (`is_used_by_many` in `backend/app/correlation/entities.py`). Grouping of alerts and weak signals still count logins only, so RQ1 and RQ2 did not change. Reasons and numbers: `RISK_DESIGN.md`, Results. `lab/results/risk.*` and `risk_tuning.*` were re-run; the detection numbers in `risk_tuning.md` rose because of the older S3 fix, not because of G41.
 
-**G58 in short** (built and tested 2026-12-27, committed, not pushed): with `DEMOBANK_BLOCKLIST=true` the demo bank refuses addresses that BankShield has blocked. Off by default. Code: `demobank/blocklist.py`, `install` in `demobank/events.py`, `GET /api/v1/ips/blocklist`. Design and limits: `docs/11`, Blocking at the bank. Tests: `demobank/tests/test_blocklist.py`, `test_end_to_end.py`, `backend/tests/test_ingest_auth.py`.
+**G58 in short** (built and tested 2026-12-27): with `DEMOBANK_BLOCKLIST=true` the demo bank refuses addresses that BankShield has blocked. Off by default. Code: `demobank/blocklist.py`, `install` in `demobank/events.py`, `GET /api/v1/ips/blocklist`. Design and limits: `docs/11`, Blocking at the bank. Tests: `demobank/tests/test_blocklist.py`, `test_end_to_end.py`, `backend/tests/test_ingest_auth.py`.
 - Refused requests are reported as ordinary requests with `blocked_address`, so a customer blocked by mistake does not renew the block with wrong passwords or admin pages. Attack texts in them still raise alerts.
 - **Not done:** a live attack in the VM with and without the switch. Start the bank there with `DEMOBANK_BLOCKLIST=true bash deploy/linux/start.sh`.
 
-**Open gaps of P6:** G11 (block list lives in the memory of one process). Then P8.
-
-**Work in one session only.** On 2026-12-27 two sessions edited this folder at the same time.
-
-P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadline (Q1) is still open.
+**Work and ask questions in one session only** (user's wish, 2026-12-27). Side sessions report back and do not ask the user.
 
 **Not tested yet:** `deploy/linux/setup.sh` was changed (two more steps: audit key, login key) and not run in the VM. No real phone app was tried; the codes were made with OpenSSL.
 
@@ -82,10 +91,10 @@ P6 was chosen by the user on 2026-12-27; P8 comes after it. The submission deadl
 
 | Field | Value |
 |---|---|
-| Current phase | **P6 Engineering hardening** (6.1 to 6.8 done, open gaps left). P0, P1, P2, P2b, P3, P4 and P5 are done |
-| Current step | 6.7 and 6.8 done 2026-12-27 |
+| Current phase | **P8 Rigor and experiments** (in progress). P0 to P6 are done |
+| Current step | 8.2 adaptive attackers: built, run started 2026-12-27 |
 | Status | Backend 569/569, lab/eval/demobank/attacks 156/156 (Windows, after G45). Lab after G41, seeds 1 to 3: alerts identical to `multiseed_p5_fixes`. The live VM was not re-run |
-| Next action | The user decides about G11, then P6 is closed |
+| Next action | See the next steps in section 0 |
 | Blocked? | No |
 
 ---
@@ -103,9 +112,9 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 to 6.8 done; G11 open. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
+| P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
 | P7 Analyst console | R | Not started | | | |
-| P8 Rigor and experiments | M | Not started | | | |
+| P8 Rigor and experiments | M | In progress | 2026-12-27 | | G57 and path traversal fixed, rules frozen, adaptive attackers built. |
 | P9 Documentation and delivery | M | Not started | | | |
 
 ---
@@ -148,6 +157,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-27: G41 done: wrong blocks at shared addresses 17 to 2 in 30 lab runs, detection unchanged, 8 new tests. Found and closed on the way: a login that crashes the bank was reported as an ordinary request with the typed name, which could have been used to look like many customers.
 - [x] 2026-12-27: G58 done: the demo bank can refuse addresses that BankShield has blocked, off by default. 36 new tests. Checked over real loopback connections with harmless requests: a block reached the bank after 3.6 s, held while BankShield was down and ended on time.
 - [x] 2026-12-27: G51 fixed: database connections no longer lose 2 seconds on Windows, 4 new tests.
+- [x] 2026-12-27: **P6 done.** All steps and gaps closed, except G11, which is a written limit.
 - [x] 2026-12-27: P6.8 done. Three security scans in CI. 24 findings of `bandit` (20 fixed, 4 explained), 2 of `pip-audit` (explained), 3 of `npm audit` (fixed). Found and fixed I34 and I35. 6.7 and the updated console were checked in the browser on a throwaway database.
 - [x] 2026-12-27: P6.7 done. STRIDE threat model (`docs/14`), 45 threats in seven parts, each with its defence, test and what is open. Audit records for closed alerts, notes, refused requests and reading the log (G52, G60), and the right address in each (I33). 14 new tests; one checks that every test named in the document exists.
 - [x] 2026-12-27: P6.6 done. Compliance list checked against the original texts and corrected; "Implemented" on every control was not true.
@@ -174,7 +184,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I3 | 2026-12-26 | P0 | `winget install Python.Python.3.12` was blocked by auto mode | 0.1 blocked | Resolved | Python 3.12 is installed; setup passed from a fresh clone |
 | I5 | 2026-12-26 | P0 | Silent winget install of PostgreSQL set an unknown superuser password (server on port 5433, listening on 0.0.0.0); Windows blocks uninstall; PowerShell execution policy blocks scripts | Could not use the system server | Resolved | `deploy/windows/pg-local.ps1` creates a private cluster in `.pgdata` on 127.0.0.1:5440 with a generated password (git-ignored); `backend/.env` uses port 5440. Run scripts with `powershell -ExecutionPolicy Bypass -File`. The old system server is unused; stop its service to close the 0.0.0.0 exposure |
 | I8 | 2026-12-26 | P0 | `seed.py` and `app/models/__init__.py` never registered `BlockedIP`, so a fresh DB lacked `blocked_ips` (3 IPS/privilege tests failed) | README test claim only true on an older DB | Resolved | Exported `BlockedIP`, imported in `seed.py`; 25/25 pass |
-| I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Open | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
+| I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Resolved 2026-12-27 | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
 | I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim wrong | Resolved 2026-12-27 | A refused request (`unauthorized_access_attempt`) to `/api/v1/audit` now alerts; an allowed read never does. S3 goes from 0 to 100% at every speed. The rule was fitted to this one known scenario, so that is no evidence of general accuracy |
 | I9 | 2026-12-26 | P0 | Simulation harness prints SUCCESS regardless; only scenario E asserts. Counts also accumulate across runs and pytest (seen again in the fresh clone: C printed 1, but that detection came from pytest). `requests` was missing from requirements | A to D cannot fail | Mostly resolved 2026-12-27 | Each scenario now checks the alerts of its own events, and the harness exits with an error if one is missed. A clean-DB reset is still missing (P6) |
 | I10 | 2026-12-26 | P0 | P0 re-check found: `setup.ps1` required `psql` on PATH (not set by the installer) and never seeded the DB; CI never seeded the DB; `npm audit` reports 3 vulnerabilities (axios, follow-redirects, vite: 2 high, 1 critical) | Fresh clone and CI would fail; frontend deps vulnerable | Setup and CI fixed; npm Open | Update frontend deps in P6 and re-run `npm audit` |
@@ -203,6 +213,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I33 | 2026-12-27 | P6 | Audit records of status changes always named 127.0.0.1, and those of manual blocks the blocked address, never where the person was | The record did not show where an action came from, although the compliance list said so | Resolved 2026-12-27 (6.7) | The address of the request is stored; older rows keep the old values |
 | I34 | 2026-12-27 | P6 | `frontend/vite.config.js` opened the development server to the whole network when started with `npm run dev`. The installed `vite` had a critical flaw exactly for that case | Someone on the same network could have run code on the computer. The start scripts were not affected, they set 127.0.0.1 | Resolved 2026-12-27 (6.8) | Listens on 127.0.0.1, and `vite` is updated |
 | I35 | 2026-12-27 | P6 | `test_parallel_alerts_open_one_incident` failed now and then: random test addresses came from a small range and repeated an address of an earlier run in the local database (G45) | A failing test without a fault in the platform | Resolved 2026-12-27 (6.8) | `new_address()` in `tests/conftest.py` draws from a far larger range. Cause removed with G45 |
+| I36 | 2026-12-27 | P8 | `lab/correlation_eval.py` crashed inside the risk engine on every event since P6.1, and the server's own fault handling hid it | A re-run would have reported wrong numbers; no stored result is affected | Resolved 2026-12-27 | Stand-in accepts all arguments, and the lab stops when a part of the analysis crashes |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -226,7 +237,7 @@ Status values: Open, Workaround, Resolved.
 | G8 | ~~`X-Forwarded-For` first value is trusted unconditionally~~ Resolved 2026-12-27 (6.2): confirmed live that a made-up address in front got past a block. The header now counts only from `TRUSTED_PROXIES` and is read from the right; `X-Real-IP` is ignored; IPv4 written as IPv6 is the same address | Checked | P6 | Done |
 | G9 | ~~Docstring says detection runs asynchronously, but it runs inline~~ Resolved 2026-12-27 (6.1): text corrected | Checked | P6 | Low |
 | G10 | No banking API, so the lab can only generate events. **Addressed by P2b** (demo bank as live target) | Checked | P2 (state limitation), P2b | Medium |
-| G11 | IPS blacklist is in memory only | Reported | P6 / extras | Medium |
+| G11 | The block list, the login and event counters and the unfinished events live in the memory of one server process. With several processes, a new block would reach the others after up to 30 seconds. A restart loses no block, because the list is also in the database | Checked | P9 (limitation). **Decided 2026-12-27: keep it, only one process is used** | Low |
 | G12 | ~~NIST mapping uses CSF 1.1 names (`PR.AC`)~~ Resolved 2026-12-27 (6.6) | Reported | P6 | Done |
 | G13 | ~~Audit log described as "immutable"~~ Resolved 2026-12-27: the log is tamper-evident (X2), and the console, README and `docs/` say so. `plan/` keeps its old text with a note, because it is a historical document | Checked | X2 | Done |
 | G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
@@ -272,7 +283,7 @@ Status values: Open, Workaround, Resolved.
 | G54 | ~~A login with a user name longer than 50 characters probably fails with HTTP 500 and leaves no audit record, because the column holds 50 (found by reading, not run)~~ Resolved 2026-12-27 (6.5): I32 | Reported | P6.5 | Done |
 | G55 | ~~Events may carry any time, also far in the future or past, which can disturb time windows and fading risk. The rules skip values nested inside lists or objects (found by reading)~~ Resolved 2026-12-27 (6.5): I30, I31 | Reported | P6.5 | Done |
 | G56 | An address with logins of 5 or more people is never blocked automatically, so an attacker with 5 accounts avoids the block. Since G41 five people with an open session are enough. With logins in the last 24 hours there is not even a note, only the incident | Checked | P9 (limitation) | Medium |
-| G57 | The rule for directory probing (`NETWORK_RECON_FUZZING`) counts from the server's clock, not from the time of the event, so it misses events that arrive late and never fires in the lab (found by reading) | Reported | P8 | Low |
+| G57 | The rule for directory probing (`NETWORK_RECON_FUZZING`) counts from the server's clock, not from the time of the event, so it misses events that arrive late and never fires in the lab (found by reading) | Fixed 2026-12-27 | P8 | Low |
 | G58 | ~~The automatic block protects only BankShield, so a blocked attacker can go on attacking the bank~~ Resolved 2026-12-27: with `DEMOBANK_BLOCKLIST=true` the bank fetches the list every 5 s and refuses these addresses. Off by default. Limits: the first attacks get through, a delay of up to 5 s, a new address avoids it, G56, and wrong blocks (G41) lock customers out of the bank too. Not measured live | Checked | P6 | Done |
 | G59 | PCI DSS 8.2.8 and 8.3.4 are not met: sessions may idle 60 minutes (allowed: 15) and an open page keeps them alive; wrong passwords block for 5 minutes (required: 30) | Checked | P9 (limitation). **Decided 2026-12-27: keep the current limits** | Medium |
 | G60 | ~~Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4)~~ Resolved 2026-12-27 (6.7). Still without a record, on purpose: requests without a valid login | Checked | P6.7 | Done |
@@ -377,6 +388,7 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-27 | Every refused request of a logged-in user is recorded, those of strangers are not. | The user is known and answers for filling the log. A stranger could fill it unseen. |
 | 2026-12-27 | The demo bank gets a check against the block list (G58), off by default. | User choice. Blocking did not stop an attack on the bank. Off by default keeps earlier live results comparable and allows a with/without measurement. |
 | 2026-12-27 | Backend tests run in a PostgreSQL schema per run, not in a second database or in memory (G45). | The database user may not create databases, and parallel events, locks and migrations need real PostgreSQL. The test that checked the user's own audit log now checks the log of the test run: `audit_log.py verify` and the automatic check cover the real one, and the test itself added rows to it. |
+| 2026-12-27 | P6 is closed with G11 as a written limit. | User choice. The project runs one server process, and a shared list would change no result. |
 
 ---
 
@@ -384,6 +396,8 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P8, first part | Fixed G57 and I36, widened path traversal, built the adaptive attackers, froze the rules. Went on in a new session because of the usage limit. | |
+| 2026-12-27 | P6 closed | Ran all tests again (725 pass), pushed G51, G58, G41, G49 and G45 (CI green), wrote down G11 as a limit, prepared P8. | |
 | 2026-12-27 | P6, G45 | Moved the backend tests into schemas of their own, with a guard and a check in CI. Committed, not pushed. | |
 | 2026-12-27 | Handoff | Brief rewritten for a new session after G58, G41 and G49. | |
 | 2026-12-27 | P6, G49 | Committed G41. Built the alarm for a changed audit log, tried it in the browser, documents and compliance entry updated. Committed, not pushed. | |

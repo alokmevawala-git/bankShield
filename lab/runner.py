@@ -43,6 +43,8 @@ def open_replay(events):
         db.commit()
         db.refresh(row)
         for d in process_security_event(row.id, db):
+            if d.rule_name == "ANALYSIS_INCOMPLETE":  # the server survives a crashed part, an experiment must not
+                raise RuntimeError(f"Part of the analysis crashed on event {row.id}, so the results would be wrong")
             rs = db.query(RiskScore).filter(RiskScore.detection_id == d.id).first()
             dets.append({"lab_id": e["lab_id"], "detection_id": d.id, "timestamp": e["timestamp"].isoformat(), "rule_name": d.rule_name,
                          "severity": d.severity, "risk": float(rs.composite_score) if rs else None})

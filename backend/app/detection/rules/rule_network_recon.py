@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
 from typing import Optional, Dict, Any
 from app.detection.normalizer import inspection_views
 from app.models.telemetry import SecurityEvent
@@ -41,10 +41,11 @@ def evaluate_network_recon(event: SecurityEvent, db=None) -> Optional[Dict[str, 
 
     # 3. Check burst frequency of 404 / recon probes from same IP in short time window
     if db and event.source_ip:
-        window_start = datetime.now(timezone.utc) - timedelta(minutes=3)
+        window_start = event.timestamp - timedelta(minutes=3)
         recent_probes = db.query(SecurityEvent).filter(
             SecurityEvent.source_ip == event.source_ip,
             SecurityEvent.timestamp >= window_start,
+            SecurityEvent.timestamp <= event.timestamp,
             SecurityEvent.severity.in_(["info", "low", "medium"])
         ).count()
 

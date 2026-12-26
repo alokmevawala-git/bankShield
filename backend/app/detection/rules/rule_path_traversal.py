@@ -10,7 +10,17 @@ PATH_TRAVERSAL_PATTERNS = [
     r"(?i)(\/etc\/(?:passwd|shadow|hosts|issue|group))",
     r"(?i)(c:(?:\\|\/)(?:windows|boot\.ini|winnt|system32))",
     r"(?i)(\/proc\/(?:self|version|cmdline|environ))",
-    r"(?i)(WEB-INF\/(?:web\.xml|classes))"
+    r"(?i)(WEB-INF\/(?:web\.xml|classes))",
+    # Widened in P8 from general knowledge of server file layouts and the training split only. An application never needs
+    # an absolute server path or the name of a server's own file in a request. "loans/etc/cards" is not matched.
+    r"(?i)(?<![\w.])/(?:private/)?etc/[\w.-]+",
+    r"(?i)(?<![\w.])/(?:var/(?:log|adm|www|lib|local|mail|spool|run|backups?)|usr/(?:local|share|lib)|root|proc|opt/[\w.-]+/(?:conf|etc|logs?))/[\w.-]+",
+    r"(?i)\b[a-z]:[\\/]+(?:inetpub|wamp\d*|xampp|mysql|apache\d*|php\d*|program files|programdata|boot\.ini)\b",
+    r"(?i)(?:^|[/\\=\s])(?:httpd|nginx|apache2?|vhosts|sshd_config|proftpd|vsftpd)\.conf\b",
+    r"(?i)[/\\](?:php\.ini|my\.(?:cnf|ini)|boot\.ini|win\.ini|system\.ini|global\.asax?|web\.config|\.htpasswd|\.htaccess|\.(?:bash|zsh|sh|mysql|psql)_history)\b",
+    r"(?i)(?:^|[/\\=\s])\.(?:ssh|aws|gnupg|kube|docker|n8n|config)[/\\][\w.-]+",
+    r"(?i)[/\\](?:access|error)[._]log\b|[/\\]logs?[/\\][\w./\\-]+\.(?:log|err)\b",
+    r"(?i)(?:\.\.(?:2f|5c)){2,}",   # the percent sign was removed by a filter
 ]
 
 COMPILED_TRAVERSAL_PATTERNS = [re.compile(p) for p in PATH_TRAVERSAL_PATTERNS]
