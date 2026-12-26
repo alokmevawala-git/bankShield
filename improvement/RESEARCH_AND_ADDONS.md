@@ -126,7 +126,7 @@ Effort is rough focused days. **Core** items form the thesis. **Standard** items
 The old ML phase (P3 in the earlier roadmap) becomes D1. The correlation and RBA work replaces it as the main contribution.
 
 ## 6. Open items I could not resolve
-- Exact text of PCI DSS v4.0.1 10.2, 10.3 and 11.5.1 **[verify]**.
-- Which RBI direction applies to your target institution type, and its SOC requirements **[verify]**.
-- Subcategory-level NIST CSF 1.1 to 2.0 mapping for the ones you cite **[verify]**.
+- ~~Exact text of PCI DSS v4.0.1 10.2, 10.3 and 11.5.1~~ Read 2026-12-27 in a hosted copy, see `docs/13`.
+- ~~Which RBI direction applies to your target institution type, and its SOC requirements~~ RBI/DoS/2026-27/410 for commercial banks, read 2026-12-27, see `docs/13`.
+- ~~Subcategory-level NIST CSF 1.1 to 2.0 mapping for the ones you cite~~ Read 2026-12-27, see `docs/13`.
 - OCSF versus ECS field mapping **[verify]**.

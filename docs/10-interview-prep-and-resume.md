@@ -107,7 +107,7 @@ Each component contributes points up to its defined maximum, producing an explai
 
 ### Q17: What security controls does your project demonstrate?
 **Answer**:
-* **NIST CSF**: `DE.AE` (Anomalies and Events), `PR.AC` (Identity Management and Access Control), `RS.RP` (Response Planning).
-* **PCI-DSS**: Requirement 10 (Log and monitor all access to system components), Requirement 7 (Restrict access by business need-to-know).
+* **NIST CSF 2.0**: `DE.AE` (Adverse Event Analysis), `PR.AA` (Identity Management, Authentication, and Access Control), `RS.MA` (Incident Management).
+* **PCI DSS v4.0.1**: parts of Requirements 8 (login), 10 (logging) and 11.5.1 (intrusion detection). Which parts are missing is in `docs/13-compliance-mapping.md`; say so when asked.
 * **CIS Controls**: Control 6 (Access Control Management), Control 8 (Audit Log Management).
 

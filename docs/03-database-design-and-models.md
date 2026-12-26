@@ -135,8 +135,8 @@ Findings identified through automated security scanners (e.g., OWASP ZAP, Nmap) 
 ### 10. `controls`
 Maps detected threats, vulnerabilities, and incidents directly to formal Governance, Risk & Compliance (GRC) frameworks.
 * `id` (UUID / Integer, Primary Key)
-* `framework` (VARCHAR: e.g., `NIST CSF`, `PCI-DSS v4.0`, `CIS Controls`, `ISO 27001`)
-* `control_id` (VARCHAR: e.g., `PR.AC-1`, `Req-10.2.1`, `AC-2`)
+* `framework` (VARCHAR: e.g., `NIST CSF 2.0`, `PCI DSS v4.0.1`, `RBI Cyber Directions 2026`)
+* `control_id` (VARCHAR: e.g., `PR.AA-03`, `10.3.4`, `Para 215`)
 * `name` (VARCHAR)
 * `description` (TEXT)
 * `mapped_rule` (VARCHAR: references rule name in the Detection Engine)

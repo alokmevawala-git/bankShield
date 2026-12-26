@@ -12,11 +12,15 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5, 6.2 and X2 are done. X2 (tamper-evident audit log) is in the commit titled "X2: tamper-evident audit log".
+**State:** P0 to P5, X2 and P6.1 to 6.6 are done. Left in P6: 6.7 and 6.8, and the open gaps G11, G41, G45, G49, G51, G52, G60. 6.6 is finished and tested but **not committed**; 6.3 to 6.5 are committed (`0bbff55`), not pushed.
 
-**Next: P6.6** (CSF 2.0 names and PCI DSS clauses, checked against the official documents; G12). P6 was chosen by the user on 2026-12-27; 6.1 to 6.5 are done. P8 comes after it. The submission deadline (Q1) is still open.
+**For 6.7** (STRIDE threat model): write `docs/14-threat-model.md`, short, one table per part (demo bank and its events, ingestion, login and sessions, console, detection and blocking, database and audit log, setup and keys). Name for each threat the defence, its test, and what is left. Most material exists: `docs/04` (login), `docs/05` (events), `docs/06` (audit log), `docs/12` (failures), `docs/13` (what is not met), and the gaps G11, G41, G43, G46 to G61. Fix with a test: G52 and G60 (missing audit records). **For 6.8:** `bandit`, `pip-audit` and `npm audit` in CI; ask before installing packages. G51 (`localhost` is slow) must be fixed before P8.5.
+
+**Next: P6.7** (STRIDE threat model; also G52 and G60). P6 was chosen by the user on 2026-12-27; 6.1 to 6.6 are done. P8 comes after it. The submission deadline (Q1) is still open.
 
 **Not tested yet:** `deploy/linux/setup.sh` was changed (two more steps: audit key, login key) and not run in the VM. No real phone app was tried; the codes were made with OpenSSL.
+
+**6.6 in short:** 27 controls of NIST CSF 2.0, PCI DSS v4.0.1 and RBI 2026, each supported, partly or not met, with what is missing. One list: `backend/app/services/grc_catalog.py`. Sources: `docs/13`. RBI replaced its rules on 2026-07-31, so do not cite the 2023 Master Direction for commercial banks. `seed.py` replaces the stored controls.
 
 **6.5 in short:** attacks through the text and dates of events and logins. One event dated 2099 used to switch off automatic blocking for its address. Table and limits: `docs/05`, Untrusted Text and Dates. Tests: `backend/tests/test_poisoning.py`. Lab replays are byte-identical, so the P3 to P5 results stay valid.
 
@@ -41,7 +45,7 @@
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (524 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (525 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (123 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -55,10 +59,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6 Engineering hardening** (6.1 to 6.5 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
-| Current step | 6.3, 6.4 and 6.5 done 2026-12-27. 6.1 pushed (`a9f7169`, CI green). 6.2 and X2 done before |
-| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. X2 finished and pushed 2026-12-27. Backend 524/524, lab/eval/demobank/attacks 123/123 (Windows, after 6.5). The live VM was not re-run |
-| Next action | 6.6 |
+| Current phase | **P6 Engineering hardening** (6.1 to 6.6 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
+| Current step | 6.3 to 6.6 done 2026-12-27. 6.1 pushed (`a9f7169`, CI green). 6.2 and X2 done before |
+| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. X2 finished and pushed 2026-12-27. Backend 525/525, lab/eval/demobank/attacks 123/123 (Windows, after 6.6). The live VM was not re-run |
+| Next action | 6.7 |
 | Blocked? | No |
 
 ---
@@ -76,7 +80,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1, 6.3, 6.4 and 6.5 done. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.1 and 6.3 to 6.6 done. 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -116,6 +120,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: P6.6 done. Compliance list checked against the original texts and corrected; "Implemented" on every control was not true.
 - [x] 2026-12-27: P6.5 done. 49 new tests for poisoned events and forged logs, each attack first tried on a throwaway PostgreSQL. Fixed I30 to I32, G46, G54, G55. Checked in the browser with hostile names and HTML.
 - [x] 2026-12-27: P6.4 done. Second factor for all accounts, rotating refresh tokens, limits on guessing (G53). 35 more tests. Checked in the browser on a throwaway database: first and later login, reused code, logout, six tabs with expired tokens, 25 interrupted reloads. Found and fixed I28 and I29.
 - [x] 2026-12-27: P6.3 done. Size, field and rate limits for ingestion, 45 new tests. Checked live on a throwaway database with a low limit: 120 events sent at once by the bank all arrived, each once. Found and fixed I27.
@@ -189,7 +194,7 @@ Status values: Open, Workaround, Resolved.
 | G9 | ~~Docstring says detection runs asynchronously, but it runs inline~~ Resolved 2026-12-27 (6.1): text corrected | Checked | P6 | Low |
 | G10 | No banking API, so the lab can only generate events. **Addressed by P2b** (demo bank as live target) | Checked | P2 (state limitation), P2b | Medium |
 | G11 | IPS blacklist is in memory only | Reported | P6 / extras | Medium |
-| G12 | NIST mapping uses CSF 1.1 names (`PR.AC`) | Reported | P6 | Medium |
+| G12 | ~~NIST mapping uses CSF 1.1 names (`PR.AC`)~~ Resolved 2026-12-27 (6.6) | Reported | P6 | Done |
 | G13 | ~~Audit log described as "immutable"~~ Resolved 2026-12-27: the log is tamper-evident (X2), and the console, README and `docs/` say so. `plan/` keeps its old text with a note, because it is a historical document | Checked | X2 | Done |
 | G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
@@ -235,6 +240,10 @@ Status values: Open, Workaround, Resolved.
 | G55 | ~~Events may carry any time, also far in the future or past, which can disturb time windows and fading risk. The rules skip values nested inside lists or objects (found by reading)~~ Resolved 2026-12-27 (6.5): I30, I31 | Reported | P6.5 | Done |
 | G56 | An address with logins of 5 or more people is never blocked automatically, so an attacker with 5 accounts avoids the block. With logins in the last 24 hours there is not even a note, only the incident | Checked | P9 (limitation) | Medium |
 | G57 | The rule for directory probing (`NETWORK_RECON_FUZZING`) counts from the server's clock, not from the time of the event, so it misses events that arrive late and never fires in the lab (found by reading) | Reported | P8 | Low |
+| G58 | The automatic block protects only BankShield. The demo bank does not ask for the block list, so a blocked attacker can go on attacking the bank | Checked | P9 (limitation) or P7 | High |
+| G59 | PCI DSS 8.2.8 and 8.3.4 are not met: sessions may idle 60 minutes (allowed: 15) and an open page keeps them alive; wrong passwords block for 5 minutes (required: 30) | Checked | P9 (limitation). **Decided 2026-12-27: keep the current limits** | Medium |
+| G60 | Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4) | Checked | P6.7, with G52 | Medium |
+| G61 | PCI DSS was read in a copy hosted by a university, and RBI's itemised list of repealed circulars could not be opened | Checked | P9: compare with the originals before citing | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -242,7 +251,7 @@ Status values: Open, Workaround, Resolved.
 | Q1 | Submission deadline? It decides whether P6, P7 and extras fit. | Now | |
 | Q2 | Will a thin demo bank API be added later to make the lab a true red team? | After P4 | **Decided 2026-12-26: yes, add a bank system (P2b).** |
 | Q3 | Which GeoIP source for impossible travel (offline GeoLite2 license terms)? | P3 start | **Decided 2026-12-26: none.** Small version with a made-up location table. |
-| Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | |
+| Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | **Answered 2026-12-27:** RBI/DoS/2026-27/410 (31 July 2026) for commercial banks. Paragraph 215 asks for log collection and correlation with a SIEM (`docs/13`). |
 | Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | **Decided 2026-12-26: there is none.** Own design in `CORRELATION_DESIGN.md`, built to industry practice. |
 | Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | **Decided 2026-12-26: VirtualBox** (7.2.6 already installed). |
 | Q7 | Guest OS in the VM? | P2b start | **Decided 2026-12-26: a new Ubuntu Server 24.04 LTS 64-bit VM.** No desktop, so the console is opened from the host browser through an SSH tunnel. |
@@ -278,6 +287,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-27 | Keep the login limits as they are (60 idle minutes, 5 minutes of lockout), although PCI DSS 8.2.8 and 8.3.4 ask for more. | The user's choice: easier for demos. Named as a limitation in `docs/13`. |
 | 2026-12-27 | The second factor is required for every account, with no switch to turn it off (6.4). | The user's choice. The first login sets it up. |
 | 2026-12-26 | Thesis contribution is temporal correlation plus risk-based alerting. ML is optional. | Matches the designed architecture slide and the alert-correlation research. |
 | 2026-12-26 | The red-team lab is event-level (it generates labeled events). It stays the source of the reproducible thesis numbers. | No banking API exists, and event replay is deterministic. |
@@ -334,6 +344,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P6 6.6 | Committed 6.3 to 6.5. Read NIST CSF 2.0, PCI DSS v4.0.1 and the RBI directions of 2026, rebuilt the compliance list and page. | |
 | 2026-12-27 | P6 6.5 | Tried poisoned events, dates, login names and log lines on a throwaway database, fixed what worked, wrote the tests. | |
 | 2026-12-27 | P6 6.4 | Second factor and refresh tokens, backend, console, command line, simulations and tests. Replaced the public example login key (I28). | |
 | 2026-12-27 | P6 6.3 | Pushed 6.1 (CI green). Tried bad events on PostgreSQL first, then added size, field and rate limits, made the bank wait on 429 and refuse oversized requests. 45 new tests. | |

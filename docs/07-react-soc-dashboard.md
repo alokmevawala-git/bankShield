@@ -75,7 +75,7 @@ The user interface is divided into 9 dedicated views to support the complete ana
 8. **Vulnerabilities Tracker**
    * Catalog of known application weaknesses, remediation steps, and patch verification statuses.
 9. **GRC / Control Mapping**
-   * Interactive matrix mapping BankShield detection rules to compliance standards (e.g., NIST CSF PR.AC-1, PCI-DSS Req 10.2).
+   * Matrix of the controls BankShield helps with (NIST CSF 2.0, PCI DSS v4.0.1, RBI 2026): supported, partly or not met, and what is missing.
 
 ---
 

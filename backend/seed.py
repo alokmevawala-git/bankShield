@@ -8,6 +8,8 @@ from app.models import (
     AuditLog, SecurityControl, Vulnerability, BlockedIP
 )
 
+from app.services.grc_catalog import CATALOG
+
 def init_db():
     print("[*] Creating or upgrading the database tables in PostgreSQL...")
     upgrade_database(engine)
@@ -40,20 +42,14 @@ def init_db():
             db.commit()
             print("[+] Seeded default users (admin, manager, analyst, demo_user) and demo account.")
 
-        # 2. Seed Baseline GRC Controls
-        if db.query(SecurityControl).count() == 0:
-            print("[*] Seeding baseline GRC compliance controls...")
-            controls = [
-                SecurityControl(framework="NIST CSF", control_id="PR.AC-1", name="Identity and Credential Management", description="Identities and credentials are authenticated and audited for authorized users and processes."),
-                SecurityControl(framework="NIST CSF", control_id="PR.AC-4", name="Access Permissions & Least Privilege", description="Access permissions are managed, enforcing least privilege and separation of duties."),
-                SecurityControl(framework="NIST CSF", control_id="DE.AE-1", name="Anomaly and Event Baselining", description="A baseline of network operations and expected data flows for users and systems is established and managed."),
-                SecurityControl(framework="NIST CSF", control_id="RS.AN-1", name="Analysis of Security Events", description="Notifications from detection systems are investigated to verify incidents and evaluate impact."),
-                SecurityControl(framework="PCI-DSS", control_id="Req-10.2.1", name="Audit Log Implementation", description="Verify all individual user accesses to financial cardholder data and administrative actions are logged."),
-                SecurityControl(framework="PCI-DSS", control_id="Req-11.4", name="Intrusion Detection/Prevention", description="Use intrusion-detection and/or intrusion-prevention techniques to detect and alert on unauthorized network traffic."),
-            ]
-            db.add_all(controls)
+        # 2. GRC controls: reference data from the catalogue, so an older list is replaced
+        wanted = {(c.framework, c.control_id): (c.name, f"{c.status}: {c.mechanism} {c.gap}".strip()) for c in CATALOG}
+        stored = {(c.framework, c.control_id): (c.name, c.description) for c in db.query(SecurityControl)}
+        if stored != wanted:
+            db.query(SecurityControl).delete()
+            db.add_all(SecurityControl(framework=f, control_id=i, name=n, description=d) for (f, i), (n, d) in wanted.items())
             db.commit()
-            print("[+] Seeded 6 standard GRC compliance controls.")
+            print(f"[+] Stored {len(wanted)} GRC controls.")
 
     finally:
         db.close()

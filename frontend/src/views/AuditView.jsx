@@ -87,7 +87,7 @@ export default function AuditView() {
         </div>
         <h3 className="text-lg font-bold text-slate-100">RBAC Security Boundary Enforced</h3>
         <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-          Access to the audit log is restricted under PCI-DSS Requirement 10 and NIST CSF PR.AC-4.
+          Only people who need the audit log for their work may read it (PCI DSS 10.3.1, NIST CSF 2.0 PR.AA-05).
           Analysts do not have clearance to view audit trail records.
         </p>
         <div className="mt-4 inline-block px-3 py-1 bg-slate-950 border border-slate-800 rounded text-xs font-mono text-slate-300">

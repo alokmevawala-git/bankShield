@@ -41,5 +41,24 @@ def test_grc_compliance_matrix():
 
     matrix = client.get("/api/v1/grc/matrix", headers=headers).json()
     assert len(matrix) >= 5
-    assert any(item["control_id"] == "PR.AC-1" for item in matrix)
+    assert {(c["framework"], c["control_id"]) for c in controls} == {(m["framework"], m["control_id"]) for m in matrix}
+
+
+# Every subcategory of CSF 2.0 in the functions we use, from NIST CSWP 29, Appendix A
+CSF_2_0 = {f"{category}-{number}" for category, numbers in {
+    "PR.AA": "01 02 03 04 05 06", "PR.DS": "01 02 10 11", "PR.PS": "01 02 03 04 05 06", "PR.IR": "01 02 03 04",
+    "DE.CM": "01 02 03 06 09", "DE.AE": "02 03 04 06 07 08", "RS.MA": "01 02 03 04 05", "RS.AN": "03 06 07 08",
+    "RS.CO": "02 03", "RS.MI": "01 02"}.items() for number in numbers.split()}
+
+
+def test_the_catalogue_is_honest_and_uses_current_names():
+    from app.detection.attack_tags import ATTACK_TAGS
+    from app.services.grc_catalog import CATALOG, NIST, PCI, SUPPORTED
+    assert len({(c.framework, c.control_id) for c in CATALOG}) == len(CATALOG)
+    assert {c.control_id for c in CATALOG if c.framework == NIST} <= CSF_2_0
+    assert not any(c.control_id.startswith("11.4") for c in CATALOG if c.framework == PCI)  # penetration testing in v4.0.1
+    for c in CATALOG:
+        assert bool(c.gap) == (c.status != SUPPORTED), c.control_id
+        assert set(c.rules) <= set(ATTACK_TAGS) | {"ACCUMULATED_RISK"}, c.control_id
+        assert len(c.control_id) <= 30 and len(c.name) <= 200
 

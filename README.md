@@ -173,7 +173,7 @@ At the first login the console shows a key for an authenticator app on your phon
 | Audit Log & GRC Compliance Framework                                                    |
 |   • Credential-free log of logins, incident and quarantine actions                      |
 |   • Tamper-evident: hash chain, with signed digests outside the database                |
-|   • Formal mapping against NIST CSF (PR.AC, DE.AE, RS.AN) and PCI-DSS (10.2, 11.4)      |
+|   • Mapping to NIST CSF 2.0, PCI DSS v4.0.1 and RBI 2026, with what is missing (docs/13)|
 +-----------------------------------------------------------------------------------------+
                                              │
                                              ▼

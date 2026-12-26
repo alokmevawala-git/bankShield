@@ -6,8 +6,8 @@ class SecurityControl(Base):
     __tablename__ = "controls"
 
     id = Column(Integer, primary_key=True, index=True)
-    framework = Column(String(50), nullable=False, index=True)   # NIST CSF, PCI-DSS
-    control_id = Column(String(30), nullable=False, index=True)  # PR.AC-1, Req-10.2.1
+    framework = Column(String(50), nullable=False, index=True)   # NIST CSF 2.0, PCI DSS v4.0.1
+    control_id = Column(String(30), nullable=False, index=True)  # PR.AA-03, 10.3.4
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=False)
 
