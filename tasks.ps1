@@ -11,7 +11,7 @@ switch ($Task) {
     "run"            { Push-Location (Join-Path $Root "backend"); & $py -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload; Pop-Location }
     "sim"            { & $py (Join-Path $Root "scripts\run_all_simulations.py") }
     "lab"            { & $py -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay offline }
-    "eval"           { & $py -m eval.run_eval --out baseline.json }
+    "eval"           { & $py -m eval.run_eval }  # prints only: baseline.json is the pre-P3 result
     "lint-frontend"  { Push-Location (Join-Path $Root "frontend"); npm run lint; Pop-Location }
     "build-frontend" { Push-Location (Join-Path $Root "frontend"); npm run build; Pop-Location }
     default          { throw "Unknown task '$Task'." }

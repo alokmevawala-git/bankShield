@@ -1,5 +1,6 @@
 import re
 from typing import Optional, Dict, Any
+from app.detection.normalizer import first_match, path_views
 from app.models.telemetry import SecurityEvent
 
 PATH_TRAVERSAL_PATTERNS = [
@@ -18,27 +19,10 @@ def evaluate_path_traversal(event: SecurityEvent, _db=None) -> Optional[Dict[str
     """
     Detects directory traversal sequences and unauthorized local file inclusion (LFI) attempts.
     """
-    targets_to_inspect = [event.resource or ""]
+    match = first_match(event, COMPILED_TRAVERSAL_PATTERNS, path_views)
+    matched_text = match.group(0)[:50] if match else ""
 
-    if event.metadata_json and isinstance(event.metadata_json, dict):
-        for v in event.metadata_json.values():
-            if isinstance(v, str):
-                targets_to_inspect.append(v)
-
-    matched_pattern = None
-    matched_text = ""
-
-    for target in targets_to_inspect:
-        for pattern in COMPILED_TRAVERSAL_PATTERNS:
-            match = pattern.search(target)
-            if match:
-                matched_pattern = pattern.pattern
-                matched_text = match.group(0)[:50]
-                break
-        if matched_pattern:
-            break
-
-    if matched_pattern or event.event_type in ("path_traversal", "lfi_attempt", "directory_traversal"):
+    if match or event.event_type in ("path_traversal", "lfi_attempt", "directory_traversal"):
         return {
             "rule_name": "PATH_TRAVERSAL_INDICATOR",
             "severity": "high",

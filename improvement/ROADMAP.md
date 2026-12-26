@@ -73,10 +73,10 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 2b.8 Fresh-VM rehearsal in an Ubuntu Server 24.04 VirtualBox VM (`BankShield-Lab`, BIOS, host-only + NAT, snapshot `clean-setup`): clone, `setup.sh`, `start.sh`, then all 6 campaigns over **real sockets** against the demo bank via `attacks/live_rehearsal.sh`, correlated with `attacks/correlate.py`. Result `attacks/results/live_vs_event.md` matches the event-level lab (C1/C2/C3 detected, C4/C5/C6 not — no rule yet). Cleared I16; fixed I17 (BIOS), I18 (openssh-server), I19 (PG socket dir), I20 (preflight grep). 2026-12-26.
 
 ### P3: Detections and hardening
-- [ ] 3.1 `normalizer.py` and unit tests (with a decode loop limit).
-- [ ] 3.2 Evasion suite. Measure the miss rate before normalization.
-- [ ] 3.3 Wire the normalizer in, re-measure, fix new false positives.
-- [ ] 3.4 Add tactic and technique tags to the 7 existing rules.
+- [x] 3.1 `backend/app/detection/normalizer.py` (percent, %u, overlong UTF-8, HTML entities, backslash escapes, NFKC, invisible characters; SQL, shell and path views; at most 5 decode rounds) and unit tests, including hostile-input timing. 2026-12-26.
+- [x] 3.2 Evasion suite `eval/evasion.py` (20 decodable techniques, 7 that need evaluation), measured on the unchanged rules: `eval/results/evasion_before.json`. Uses train+val only. 2026-12-26.
+- [x] 3.3 Normalizer wired into the 4 payload rules (`evasion_wired.json`), then the loose SQL and command patterns tightened on train (`evasion_after.json`, `p3_normalized.json`). 2026-12-26.
+- [x] 3.4 ATT&CK tactic and technique for every rule name (`backend/app/detection/attack_tags.py`, checked on attack.mitre.org), returned by the detections API. Derived from the rule name, so no migration. 2026-12-26.
 - [ ] 3.5 Impossible-travel rule (offline GeoIP, per-user last location) plus tests and lab campaign C5.
 - [ ] 3.6 Password-spraying rule plus tests and lab campaign C3.
 - [ ] 3.7 Structuring rule plus tests and a new development campaign for it (C4 is held out: do not tune on it).

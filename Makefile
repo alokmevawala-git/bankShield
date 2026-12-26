@@ -16,7 +16,7 @@ lab:
 	$(PY) -m lab.run_campaigns --campaigns all --speed fast --seed 1 --replay offline
 
 eval:
-	$(PY) -m eval.run_eval --out baseline.json
+	$(PY) -m eval.run_eval
 
 lint-frontend:
 	cd frontend && npm run lint

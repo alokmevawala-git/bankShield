@@ -28,6 +28,6 @@
 backend\.venv-win\Scripts\python -m eval.fetch_public     # downloads the 139 files into external/raw/ (needs internet)
 backend\.venv-win\Scripts\python -m eval.build_public     # raw files -> data/public_samples.jsonl
 backend\.venv-win\Scripts\python -m eval.build_corpus     # author + public -> data/corpus.jsonl and splits (deterministic)
-backend\.venv-win\Scripts\python -m eval.run_eval --out baseline.json   # train+val only
+backend\.venv-win\Scripts\python -m eval.run_eval   # train+val only; prints. baseline.json is the pre-P3 result, do not overwrite it
 ```
 Splits are frozen by hashes in `data/splits/SHA256SUMS.json`. The runner refuses to evaluate the `test` split unless `--final` is given. The test split has never been evaluated. `results/baseline_author_only.json` is the earlier baseline (270 author-written samples) kept for comparison.

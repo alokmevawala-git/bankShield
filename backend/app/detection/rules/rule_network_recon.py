@@ -1,6 +1,7 @@
 import re
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Any
+from app.detection.normalizer import inspection_views
 from app.models.telemetry import SecurityEvent
 
 SCANNER_SIGNATURES = [
@@ -16,8 +17,8 @@ def evaluate_network_recon(event: SecurityEvent, db=None) -> Optional[Dict[str, 
     # 1. Check User-Agent or metadata for scanner signatures
     if event.metadata_json and isinstance(event.metadata_json, dict):
         user_agent = str(event.metadata_json.get("user_agent", "") or event.metadata_json.get("User-Agent", ""))
-        for pattern in COMPILED_SCANNER_PATTERNS:
-            match = pattern.search(user_agent)
+        for view in inspection_views([user_agent]):
+            match = next((m for m in (p.search(view) for p in COMPILED_SCANNER_PATTERNS) if m), None)
             if match:
                 return {
                     "rule_name": "NETWORK_RECON_SCANNER",

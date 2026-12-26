@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, Text, Float, Boolean, DateTime, 
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.detection.attack_tags import ATTACK_TAGS
 
 class Detection(Base):
     __tablename__ = "detections"
@@ -17,6 +18,17 @@ class Detection(Base):
 
     event = relationship("SecurityEvent")
     risk_score = relationship("RiskScore", back_populates="detection", uselist=False)
+
+    @property
+    def tactic(self):
+        """ATT&CK tactic of the rule, or None for a rule without a tag."""
+        tag = ATTACK_TAGS.get(self.rule_name)
+        return tag.tactic if tag else None
+
+    @property
+    def technique(self):
+        tag = ATTACK_TAGS.get(self.rule_name)
+        return tag.technique if tag else None
 
 class RiskScore(Base):
     __tablename__ = "risk_scores"

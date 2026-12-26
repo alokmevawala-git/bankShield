@@ -8,6 +8,13 @@ from app.models.detection import Detection
 
 router = APIRouter(prefix="/detections", tags=["Detections & Alerts"])
 
+
+def _to_dict(detection: Detection) -> dict:
+    """All stored columns plus the ATT&CK tag, which is derived from the rule."""
+    row = {c.name: getattr(detection, c.name) for c in Detection.__table__.columns}
+    return {**row, "tactic": detection.tactic, "technique": detection.technique}
+
+
 @router.get("", status_code=status.HTTP_200_OK)
 def list_detections(
     skip: int = Query(0, ge=0),
@@ -28,7 +35,7 @@ def list_detections(
         query = query.filter(Detection.is_resolved == is_resolved)
 
     detections = query.order_by(Detection.created_at.desc()).offset(skip).limit(limit).all()
-    return detections
+    return [_to_dict(d) for d in detections]
 
 @router.get("/{detection_id}", status_code=status.HTTP_200_OK)
 def get_detection(
@@ -40,7 +47,7 @@ def get_detection(
     detection = db.query(Detection).filter(Detection.id == detection_id).first()
     if not detection:
         raise HTTPException(status_code=404, detail="Detection not found")
-    return detection
+    return _to_dict(detection)
 
 @router.patch("/{detection_id}/resolve", status_code=status.HTTP_200_OK)
 def resolve_detection(

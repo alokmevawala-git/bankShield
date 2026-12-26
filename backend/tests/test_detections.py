@@ -28,6 +28,9 @@ def test_sql_injection_detection_rule():
     assert len(detections) >= 1
     assert detections[0]["severity"] == "high"
     assert detections[0]["confidence_score"] == 0.90
+    assert (detections[0]["tactic"], detections[0]["technique"]) == ("initial-access", "T1190")
+    one = client.get(f"/api/v1/detections/{detections[0]['id']}", headers={"Authorization": f"Bearer {token}"}).json()
+    assert one == detections[0]
 
 def test_brute_force_detection_rule():
     target_user = "brute_force_victim"

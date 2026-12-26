@@ -1,11 +1,13 @@
 import re
 from typing import Optional, Dict, Any
+from app.detection.normalizer import first_match, shell_views
 from app.models.telemetry import SecurityEvent
 
 CMD_INJECTION_PATTERNS = [
     r"(?i)(;\s*(?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget|chmod|chown)\b)",
     r"(?i)(\|\s*(?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget)\b)",
-    r"(?i)(&{1,2}\s*(?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget)\b)",
+    # "&id=42" is the next query parameter, not a command.
+    r"(?i)(&{1,2}\s*(?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget)\b(?!\s*=))",
     r"(?i)(\$\((?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget)[^\)]*\))",
     r"(?i)(`\s*(?:cat|ls|whoami|id|uname|nc|bash|sh|curl|wget)[^`]*`)",
     r"(?i)(\/bin\/(?:sh|bash|zsh|dash))",
@@ -20,27 +22,10 @@ def evaluate_command_injection(event: SecurityEvent, _db=None) -> Optional[Dict[
     Inspects URL resource path, queries, and payload parameters for Remote Code Execution (RCE)
     and OS command injection metacharacters.
     """
-    targets_to_inspect = [event.resource or ""]
+    match = first_match(event, COMPILED_CMD_PATTERNS, shell_views)
+    matched_text = match.group(0)[:50] if match else ""
 
-    if event.metadata_json and isinstance(event.metadata_json, dict):
-        for v in event.metadata_json.values():
-            if isinstance(v, str):
-                targets_to_inspect.append(v)
-
-    matched_pattern = None
-    matched_text = ""
-
-    for target in targets_to_inspect:
-        for pattern in COMPILED_CMD_PATTERNS:
-            match = pattern.search(target)
-            if match:
-                matched_pattern = pattern.pattern
-                matched_text = match.group(0)[:50]
-                break
-        if matched_pattern:
-            break
-
-    if matched_pattern or event.event_type in ("command_injection", "rce_attempt", "shell_execution"):
+    if match or event.event_type in ("command_injection", "rce_attempt", "shell_execution"):
         return {
             "rule_name": "COMMAND_INJECTION_EXPLOIT",
             "severity": "critical",
