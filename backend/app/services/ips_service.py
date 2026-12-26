@@ -1,15 +1,24 @@
+import ipaddress
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app.models.ips import BlockedIP
-from app.models.detection import Detection, RiskScore
-from app.models.correlation import IncidentMember
-from app.models.incident import Incident, IncidentNote
+from app.models.incident import IncidentNote
 from app.models.audit import AuditLog
+from app.core.config import settings
 from app.core.middleware import IPSFirewallCache
 
-AUTO_BAN_RISK_THRESHOLD = 85.0
+
+def is_protected(ip_address: str) -> bool:
+    """On the allow-list: blocking it would cut off our own systems or staff."""
+    try:
+        address = ipaddress.ip_address(ip_address.strip())
+    except ValueError:
+        return False
+    address = getattr(address, "ipv4_mapped", None) or address
+    networks = [ipaddress.ip_network(n, strict=False) for n in settings.QUARANTINE_ALLOW_LIST]
+    return any(address in n for n in networks if n.version == address.version)
 
 class IPSService:
     @staticmethod
@@ -19,6 +28,7 @@ class IPSService:
         quarantined_by: str = "SOAR-Auto-IPS",
         expires_in_hours: Optional[int] = 2,
         source_detection_id: Optional[int] = None,
+        incident_id: Optional[int] = None,
         db: Session = None
     ) -> BlockedIP:
         """
@@ -26,6 +36,8 @@ class IPSService:
         """
         if not ip_address:
             raise ValueError("IP address is required for quarantine")
+        if is_protected(ip_address):
+            raise ValueError(f"{ip_address} is on the quarantine allow-list")
 
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(hours=expires_in_hours) if expires_in_hours else None
@@ -64,6 +76,9 @@ class IPSService:
             }
         )
         db.add(audit)
+        if incident_id:
+            until = f" until {expires_at:%Y-%m-%d %H:%M} UTC" if expires_at else ""
+            db.add(IncidentNote(incident_id=incident_id, note=f"[SOAR] {ip_address} was blocked{until}. {reason}."))
         db.commit()
         db.refresh(record)
 
@@ -108,52 +123,3 @@ class IPSService:
         if active_only:
             query = query.filter(BlockedIP.is_active == True)
         return query.order_by(BlockedIP.created_at.desc()).all()
-
-    @staticmethod
-    def evaluate_auto_quarantine(
-        detection: Detection,
-        risk_score: RiskScore,
-        db: Session
-    ) -> Optional[BlockedIP]:
-        """
-        Triggered when a detection risk score is calculated. If score >= 85 or severity is CRITICAL,
-        automatically quarantines the offending source IP.
-        """
-        if risk_score.composite_score < AUTO_BAN_RISK_THRESHOLD and detection.severity.lower() != "critical":
-            return None
-
-        if not detection.event or not detection.event.source_ip:
-            return None
-
-        offending_ip = detection.event.source_ip
-
-        reason = (
-            f"Auto-quarantine: {detection.rule_name} triggered with {risk_score.severity_label} "
-            f"risk (score: {risk_score.composite_score:.1f})"
-        )
-
-        blocked_record = IPSService.quarantine_ip(
-            ip_address=offending_ip,
-            reason=reason,
-            quarantined_by="SOAR-Auto-IPS",
-            expires_in_hours=2,
-            source_detection_id=detection.id,
-            db=db
-        )
-
-        # Attach containment note to associated incident if present
-        incident = db.query(Incident).join(IncidentMember).filter(IncidentMember.detection_id == detection.id).first()
-        if incident:
-            note = IncidentNote(
-                incident_id=incident.id,
-                author_username="system:soar_ips",
-                note=(
-                    f"[SOAR AUTO-MITIGATION] Offending IP {offending_ip} has been automatically quarantined "
-                    f"by IPS Perimeter Firewall (Duration: 2 hours, Risk Score: {risk_score.composite_score:.1f})."
-                )
-            )
-            db.add(note)
-            db.commit()
-
-        return blocked_record
-

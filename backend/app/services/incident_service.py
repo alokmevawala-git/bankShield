@@ -13,6 +13,7 @@ from app.models.audit import AuditLog
 log = logging.getLogger("bankshield.incidents")
 
 INCIDENT_THRESHOLD_SCORE = 60.0
+ACCUMULATED_RISK = "ACCUMULATED_RISK"  # weak signals that built up (app/risk); always worth a ticket
 
 ALLOWED_TRANSITIONS = {
     "NEW": ["TRIAGED", "CLOSED"],
@@ -37,7 +38,7 @@ def check_and_create_incident(detection: Detection, risk_score: RiskScore, db: S
     Puts the detection into an incident. It opens one if the composite score is >= 60 or the severity is CRITICAL;
     correlation adds it to an existing one if they are linked, whatever its score.
     """
-    serious = risk_score.composite_score >= INCIDENT_THRESHOLD_SCORE or detection.severity.lower() == "critical"
+    serious = risk_score.composite_score >= INCIDENT_THRESHOLD_SCORE or detection.severity.lower() == "critical" or detection.rule_name == ACCUMULATED_RISK
     if settings.CORRELATION_ENABLED:
         from app.correlation.engine import correlate
         detection_id = detection.id

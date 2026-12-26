@@ -69,7 +69,7 @@ def _attack(make, transport, ip, token=TOKEN):
 def test_live_attack_is_detected(make, bankshield):
     transport, rules = bankshield
     assert _attack(make, transport, ATTACKER) == {"sent": 10, "failed": 0, "dropped": 0, "waiting": 0}
-    assert set(rules()) == {"NETWORK_RECON_SCANNER", "BRUTE_FORCE_SUSPECTED", "PRIVILEGED_ACCESS_ABUSE", "SQL_INJECTION_INDICATOR"}
+    assert set(rules()) - {"ACCUMULATED_RISK"} == {"NETWORK_RECON_SCANNER", "BRUTE_FORCE_SUSPECTED", "PRIVILEGED_ACCESS_ABUSE", "SQL_INJECTION_INDICATOR"}
 
 
 def test_attack_from_the_banks_own_address_does_not_cut_off_the_events(make, bankshield):

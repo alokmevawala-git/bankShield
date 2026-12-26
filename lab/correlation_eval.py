@@ -142,6 +142,8 @@ def run_one(job):
     sys.path.insert(0, str(runner.ROOT / "backend"))
     from app.core.config import settings
     settings.CORRELATION_ENABLED = False  # grouped below, once per method
+    import app.risk.engine
+    app.risk.engine.assess = lambda *_: None  # P4 is measured without the tickets that P5 adds
     with contextlib.redirect_stdout(io.StringIO()):
         db, dets = runner.open_replay(events)
     from app.detection.attack_tags import ATTACK_TAGS

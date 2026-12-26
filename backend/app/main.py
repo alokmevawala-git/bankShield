@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.core.config import settings
-from app.core.database import engine, get_db
+from app.core.database import SessionLocal, engine, get_db
 from app.core.migrate import require_current
 from app.core.middleware import IPSFirewallMiddleware, IPSFirewallCache
 from app.api.v1.auth import router as auth_router
@@ -14,11 +14,15 @@ from app.api.v1.incidents import router as incidents_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.grc import router as grc_router
 from app.api.v1.ips import router as ips_router
+from app.api.v1.risk import router as risk_router
+from app.risk.engine import refresh_ranks
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Prime in-memory IPS firewall cache with active PostgreSQL ban records on startup."""
     require_current(engine)
+    with SessionLocal() as db:
+        refresh_ranks(db)
     IPSFirewallCache.sync_cache(force=True)
     yield
 
@@ -51,6 +55,7 @@ app.include_router(incidents_router, prefix=settings.API_V1_STR)
 app.include_router(audit_router, prefix=settings.API_V1_STR)
 app.include_router(grc_router, prefix=settings.API_V1_STR)
 app.include_router(ips_router, prefix=settings.API_V1_STR)
+app.include_router(risk_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])
 def health_check(db: Session = Depends(get_db)):

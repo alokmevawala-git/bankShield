@@ -11,8 +11,7 @@ import app.models  # noqa: F401  registers all tables
 from app.core.database import Base
 from app.detection.rules.impossible_travel import Place, distance_km, evaluate_impossible_travel, locate
 from app.models.telemetry import SecurityEvent
-from app.services.ips_service import AUTO_BAN_RISK_THRESHOLD
-from app.services.risk_service import SEVERITY_WEIGHTS
+from app.risk.signals import NOT_ABOUT_THE_ADDRESS
 
 START = datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc)
 PUNE, PUNE_2, BUCHAREST, UNKNOWN = "192.0.2.20", "192.0.2.99", "198.51.100.9", "10.0.0.5"
@@ -87,8 +86,6 @@ def test_location_claimed_inside_the_event_is_ignored(login):
     assert login(1, PUNE, metadata={"geo": {"city": "Bucharest", "lat": 44.43, "lon": 26.10}}) is None
 
 
-def test_alert_alone_never_reaches_auto_quarantine(login):
-    login(0, PUNE)
-    result = login(5, BUCHAREST)
-    highest = SEVERITY_WEIGHTS[result["severity"]] + result["confidence_score"] * 25 + 20 + 15  # largest asset and actor weights
-    assert highest < AUTO_BAN_RISK_THRESHOLD
+def test_alert_never_counts_against_the_address():
+    """The rule also fires on the real user's address when they log in after an attacker."""
+    assert "IMPOSSIBLE_TRAVEL" in NOT_ABOUT_THE_ADDRESS

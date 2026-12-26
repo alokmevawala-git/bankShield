@@ -27,14 +27,16 @@ def manual_block_ip(
     current_user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
     """Allows SOC Analysts or Admins to manually quarantine a hostile IP address."""
-    blocked = IPSService.quarantine_ip(
-        ip_address=payload.ip_address,
-        reason=payload.reason,
-        quarantined_by=f"{current_user.role}:{current_user.username}",
-        expires_in_hours=payload.expires_in_hours,
-        db=db
-    )
-    return blocked
+    try:
+        return IPSService.quarantine_ip(
+            ip_address=payload.ip_address,
+            reason=payload.reason,
+            quarantined_by=f"{current_user.role}:{current_user.username}",
+            expires_in_hours=payload.expires_in_hours,
+            db=db
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
 
 @router.delete("/unblock/{ip_address}")
 def unblock_ip(

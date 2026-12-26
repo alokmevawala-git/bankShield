@@ -31,7 +31,7 @@ def normalize_ip(text) -> Optional[str]:
     return str(getattr(address, "ipv4_mapped", None) or address)
 
 
-def _name(value) -> Optional[str]:
+def name(value) -> Optional[str]:
     if not isinstance(value, str):
         return None
     return value.strip().casefold()[:255] or None
@@ -46,10 +46,10 @@ def _is_targeted(event: SecurityEvent, db: Session) -> bool:
     return failures >= THRESHOLD_FAILED_ATTEMPTS
 
 
-def _is_shared_ip(event: SecurityEvent, limit: int, db: Session) -> bool:
+def is_shared_ip(event: SecurityEvent, limit: int, db: Session, window: timedelta = SHARED_IP_WINDOW) -> bool:
     users = db.query(func.count(func.distinct(func.lower(SecurityEvent.username)))).filter(
         SecurityEvent.event_type == "login_success", SecurityEvent.source_ip == event.source_ip,
-        SecurityEvent.timestamp >= event.timestamp - SHARED_IP_WINDOW,
+        SecurityEvent.timestamp >= event.timestamp - window,
         SecurityEvent.timestamp <= event.timestamp).scalar()
     return users >= limit
 
@@ -65,13 +65,13 @@ def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> 
     subject = RULE_SUBJECT.get(detection.rule_name)
     metadata = event.metadata_json if isinstance(event.metadata_json, dict) else {}
     add("event", str(event.id), True)
-    add("session", _name(metadata.get("session_id")), True)
-    add("account", _name(metadata.get("source_account")), True)
-    add("account", _name(metadata.get("destination_account")), subject == "destination")
-    user = _name(event.username)
+    add("session", name(metadata.get("session_id")), True)
+    add("account", name(metadata.get("source_account")), True)
+    add("account", name(metadata.get("destination_account")), subject == "destination")
+    user = name(event.username)
     if user:
         add("user", user, event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
     ip = normalize_ip(event.source_ip)
     if ip and ip not in {normalize_ip(i) for i in settings.CORRELATION_IGNORED_IPS}:
-        add("ip", ip, subject == "ip" or not _is_shared_ip(event, config.shared_ip_users, db))
+        add("ip", ip, subject == "ip" or not is_shared_ip(event, config.shared_ip_users, db))
     return found

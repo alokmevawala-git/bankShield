@@ -37,6 +37,8 @@ def run_ids_ips_simulation():
         }
     }
 
+    # Quarantine needs two alerting events (P5), so the attacker tries twice.
+    requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload)
     event_res = requests.post(f"{BASE_URL}/events", headers=ingest_headers(), json=event_payload)
     if event_res.status_code != 201:
         print("[!] Ingestion failed:", event_res.text)

@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -15,10 +17,10 @@ def get_customer_token():
 
 def test_command_injection_heuristic_and_auto_quarantine():
     """
-    Verifies that a command injection event triggers critical detection,
-    risk score >= 85, and automatic IPS quarantine of the source IP.
+    Verifies that command injection triggers a critical detection, and that the second attempt (not the first)
+    puts the source IP into automatic IPS quarantine.
     """
-    offending_ip = "198.51.100.77"
+    offending_ip = f"2001:db8:77::{uuid.uuid4().hex[:4]}"  # new every time: risk is remembered between test runs
     payload = {
         "source": "web",
         "event_type": "web_request",
@@ -34,6 +36,10 @@ def test_command_injection_heuristic_and_auto_quarantine():
     assert res.json()["detections_triggered"] >= 1
 
     token = get_analyst_token()
+    status_url = f"/api/v1/ips/status/{offending_ip}"
+    assert client.get(status_url, headers={"Authorization": f"Bearer {token}"}).json()["is_blocked"] is False
+    assert client.post("/api/v1/events", json=payload, headers=INGEST_HEADERS).status_code == 201
+
     # Check that detection was created
     detections = client.get(
         "/api/v1/detections?rule_name=COMMAND_INJECTION_EXPLOIT",

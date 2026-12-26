@@ -8,6 +8,7 @@ from app.models.correlation import DetectionEntity, DetectionLink, IncidentMembe
 from app.models.audit import AuditLog
 from app.models.grc import SecurityControl, Vulnerability
 from app.models.ips import BlockedIP
+from app.models.risk import EntityRisk, RiskContribution
 
 __all__ = [
     "User",
@@ -25,4 +26,6 @@ __all__ = [
     "SecurityControl",
     "Vulnerability",
     "BlockedIP",
+    "EntityRisk",
+    "RiskContribution",
 ]

@@ -75,7 +75,7 @@ def _live_engine():
 
 
 # Event-derived tables only. Users, accounts, controls (the seed data) are kept.
-RESET_TABLES = ["detection_links", "detection_entities", "incident_members", "risk_scores", "incident_notes", "incidents", "detections", "blocked_ips", "security_events"]
+RESET_TABLES = ["risk_contributions", "entity_risk", "detection_links", "detection_entities", "incident_members", "risk_scores", "incident_notes", "incidents", "detections", "blocked_ips", "security_events"]
 
 
 def reset_live_db():

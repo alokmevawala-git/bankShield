@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     CORRELATION_ENABLED: bool = True
     # Addresses that never link alerts, such as your own proxies or NAT gateways.
     CORRELATION_IGNORED_IPS: List[str] = []
+    # Addresses or networks that are never blocked, by the system or by hand: your own servers, proxies and offices.
+    QUARANTINE_ALLOW_LIST: List[str] = ["127.0.0.1", "::1"]
 
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"

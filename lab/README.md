@@ -27,6 +27,13 @@ backend\.venv-win\Scripts\python -m lab.correlation_eval final    # frozen setti
 ```
 Each takes a few minutes and writes `lab/results/correlation_tuning.*` or `correlation.*`. The design and metrics are in `improvement/CORRELATION_DESIGN.md`.
 
+## Accumulated risk (P5)
+```powershell
+backend\.venv-win\Scripts\python -m lab.risk_eval tune     # settings and sensitivity, seeds 1 to 5
+backend\.venv-win\Scripts\python -m lab.risk_eval final    # frozen settings, simple count and ablation, seeds 11 to 20
+```
+Replays are kept in `lab/out/risk`. **Delete that folder after changing a rule, a weak signal or the engine.** `final` stops if it does not match the engine. Design: `improvement/RISK_DESIGN.md`.
+
 ## Layout
 | File | Role |
 |---|---|

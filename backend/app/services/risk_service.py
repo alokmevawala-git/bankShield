@@ -93,12 +93,5 @@ def calculate_and_store_risk(detection_id: int, db: Session) -> RiskScore:
     # Check for automatic incident escalation
     check_and_create_incident(detection, risk_record, db)
 
-    # Phase 11: Check for automatic IPS firewall quarantine
-    try:
-        from app.services.ips_service import IPSService
-        IPSService.evaluate_auto_quarantine(detection, risk_record, db)
-    except Exception as e:
-        print(f"[!] Warning: IPS auto-quarantine evaluation failed: {e}")
-
     return risk_record
 

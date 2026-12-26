@@ -1,3 +1,4 @@
+import logging
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -14,6 +15,8 @@ from app.detection.rules.insider_bulk_access import evaluate_insider_bulk_access
 from app.detection.rules.rule_command_injection import evaluate_command_injection
 from app.detection.rules.rule_path_traversal import evaluate_path_traversal
 from app.detection.rules.rule_network_recon import evaluate_network_recon
+
+log = logging.getLogger("bankshield.detection")
 
 RULE_EVALUATORS = [
     evaluate_brute_force,
@@ -62,6 +65,17 @@ def process_security_event(event_id: int, db: Session) -> List[Detection]:
                 calculate_and_store_risk(detection.id, db)
             except ImportError:
                 pass
+
+    # Entity risk (P5): adds up over time, and decides about tickets for weak signals and about quarantine.
+    try:
+        from app.risk.engine import assess
+        ticket = assess(event, created_detections, db)
+        if ticket:
+            created_detections.append(ticket)
+    except Exception:
+        # The alerts and their incidents are already stored; a fault here must not lose the event.
+        db.rollback()
+        log.exception("Entity risk failed for event %s", event_id)
 
     return created_detections
 

@@ -145,7 +145,7 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
                        ▼                                           ▼
 +----------------------------------------------+ +----------------------------------------+
 | Incident Management Engine                   | | SOAR Auto-Quarantine (IPSService)      |
-|   • Auto-tickets if score >= 60              | |   • Triggers when Risk Score >= 85     |
+|   • Auto-tickets if score >= 60              | |   • Entity risk >= 140, 2+ alert events|
 |   • 6-State Lifecycle: NEW -> TRIAGED ->     | |   • Automatically quarantines IP       |
 |     INVESTIGATING -> CONTAINED -> RESOLVED   | |   • Updates in-memory firewall cache   |
 |     -> CLOSED with RBAC gating & notes       | |   • Appends note to incident ticket    |

@@ -95,12 +95,12 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 4.8 Tune the window and transitions on a validation set of campaigns. Freeze them. Window 72 h, 2 shared weak entities, frozen. The transitions were compared on and off, not tuned.
 
 ### P5: Risk-based alerting
-- [ ] 5.1 Entity risk object with decay and tactic-diversity term.
-- [ ] 5.2 Chain-context factor in the explainable breakdown.
-- [ ] 5.3 Tiered thresholds and a protected allow-list.
-- [ ] 5.4 Ablation per factor.
-- [ ] 5.5 Weight and threshold sensitivity (rank stability, false-quarantine rate).
-- [ ] 5.6 Low-and-slow comparison: per-event versus accumulated.
+- [x] 5.1 Entity risk object with decay and tactic-diversity term.
+- [x] 5.2 Chain-context factor in the explainable breakdown. It is stored and shown, but had no measurable effect.
+- [x] 5.3 Tiered thresholds and a protected allow-list. Quarantine now needs alerts from two different events.
+- [x] 5.4 Ablation per factor. Result: `lab/results/risk.md`.
+- [x] 5.5 Weight and threshold sensitivity (rank stability, false-quarantine rate). Result: `lab/results/risk_tuning.md`.
+- [x] 5.6 Low-and-slow comparison: per-event versus accumulated. RQ2 table in `lab/results/risk.md`; also compared with a simple count. C2 and C4 held out until P8.6.
 
 ### P6: Engineering hardening
 - [ ] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down).
