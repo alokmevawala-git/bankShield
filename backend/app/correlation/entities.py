@@ -1,0 +1,77 @@
+"""Who and what a detection is about: event, session, user, IP address and accounts."""
+import ipaddress
+from datetime import timedelta
+from typing import Dict, Optional, Tuple
+
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.detection.rules.brute_force import THRESHOLD_FAILED_ATTEMPTS, WINDOW_SECONDS
+from app.models.detection import Detection
+from app.models.telemetry import SecurityEvent
+
+# In these events the user name is only claimed: whoever sent the request typed it.
+CLAIMED_USER_EVENTS = {"login_failed", "password_reset_requested", "password_reset_failed"}
+# What a rule is about. That entity is strong evidence even where it would normally be weak.
+RULE_SUBJECT = {
+    "PASSWORD_SPRAYING_SUSPECTED": "ip",
+    "DISTRIBUTED_LOGIN_GUESSING": "user",
+    "MULE_FAN_IN_SUSPECTED": "destination",
+}
+SHARED_IP_WINDOW = timedelta(hours=24)
+
+
+def normalize_ip(text) -> Optional[str]:
+    """One spelling per address, or None if it is not an address ("unknown" must never link two alerts)."""
+    try:
+        address = ipaddress.ip_address(str(text).strip())
+    except ValueError:
+        return None
+    return str(getattr(address, "ipv4_mapped", None) or address)
+
+
+def _name(value) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    return value.strip().casefold()[:255] or None
+
+
+def _is_targeted(event: SecurityEvent, db: Session) -> bool:
+    """Many failures for this very user, not just one try among many users."""
+    failures = db.query(func.count(SecurityEvent.id)).filter(
+        SecurityEvent.event_type == "login_failed", SecurityEvent.username == event.username,
+        SecurityEvent.timestamp >= event.timestamp - timedelta(seconds=WINDOW_SECONDS),
+        SecurityEvent.timestamp <= event.timestamp).scalar()
+    return failures >= THRESHOLD_FAILED_ATTEMPTS
+
+
+def _is_shared_ip(event: SecurityEvent, limit: int, db: Session) -> bool:
+    users = db.query(func.count(func.distinct(func.lower(SecurityEvent.username)))).filter(
+        SecurityEvent.event_type == "login_success", SecurityEvent.source_ip == event.source_ip,
+        SecurityEvent.timestamp >= event.timestamp - SHARED_IP_WINDOW,
+        SecurityEvent.timestamp <= event.timestamp).scalar()
+    return users >= limit
+
+
+def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> Dict[Tuple[str, str], bool]:
+    """{(kind, value): strong}. Strong means that sharing it points to the same attack."""
+    found: Dict[Tuple[str, str], bool] = {}
+
+    def add(kind, value, strong):
+        if value and kind in config.kinds:
+            found[kind, value] = found.get((kind, value), False) or strong or not config.use_strength
+
+    subject = RULE_SUBJECT.get(detection.rule_name)
+    metadata = event.metadata_json if isinstance(event.metadata_json, dict) else {}
+    add("event", str(event.id), True)
+    add("session", _name(metadata.get("session_id")), True)
+    add("account", _name(metadata.get("source_account")), True)
+    add("account", _name(metadata.get("destination_account")), subject == "destination")
+    user = _name(event.username)
+    if user:
+        add("user", user, event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
+    ip = normalize_ip(event.source_ip)
+    if ip and ip not in {normalize_ip(i) for i in settings.CORRELATION_IGNORED_IPS}:
+        add("ip", ip, subject == "ip" or not _is_shared_ip(event, config.shared_ip_users, db))
+    return found

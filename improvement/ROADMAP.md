@@ -85,14 +85,14 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 3.10 Command injection recall on public payloads (G20, added by user decision): patterns widened on train only, look-alike tests, validation scored once. Public recall 0.08 to 0.69 on train+val, 0.63 on validation. 2026-12-26.
 
 ### P4: Correlation engine
-- [ ] 4.1 Entity extraction and indexing (user, IP, session, account).
-- [ ] 4.2 Detection graph with windowed entity-sharing edges.
-- [ ] 4.3 Tactic transition table and chain builder.
-- [ ] 4.4 Incident merge (one incident per chain), with a migration for the new fields.
-- [ ] 4.5 `GET /incidents/{id}/chain` and tests.
-- [ ] 4.6 Metrics: alert-to-incident ratio, chain precision and recall, time to first chain alert.
-- [ ] 4.7 Compare correlation against no correlation on C1 to C6 at all speeds.
-- [ ] 4.8 Tune the window and transitions on a validation set of campaigns. Freeze them.
+- [x] 4.1 Entity extraction and indexing (user, IP, session, account).
+- [x] 4.2 Detection graph with windowed entity-sharing edges.
+- [x] 4.3 Tactic transition table and chain builder. The table is ours and had no measurable effect in the lab.
+- [x] 4.4 Incident merge (one incident per chain), with a migration for the new fields.
+- [x] 4.5 `GET /incidents/{id}/chain` and tests.
+- [x] 4.6 Metrics: alert-to-incident ratio, chain precision and recall, time to first chain alert.
+- [x] 4.7 Compare correlation against no correlation on C1 to C6 at all speeds. C1, C3, C5, C6, C7 and S1 to S5 only; C2 and C4 are held out until P8.6. Result: `lab/results/correlation.md`.
+- [x] 4.8 Tune the window and transitions on a validation set of campaigns. Freeze them. Window 72 h, 2 shared weak entities, frozen. The transitions were compared on and off, not tuned.
 
 ### P5: Risk-based alerting
 - [ ] 5.1 Entity risk object with decay and tactic-diversity term.

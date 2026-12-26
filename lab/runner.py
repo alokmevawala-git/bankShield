@@ -16,8 +16,8 @@ def assert_ordered(events):
         raise AssertionError("events are not in timestamp order")
 
 
-def replay_offline(events):
-    """Returns (detections, incidents). detections: list of dicts keyed by lab_id."""
+def open_replay(events):
+    """Runs the events through the real engine on a new in-memory database. Returns (database session, detections)."""
     assert_ordered(events)
     sys.path.insert(0, str(ROOT / "backend"))
     from sqlalchemy import create_engine
@@ -29,7 +29,6 @@ def replay_offline(events):
     import app.models.ips  # noqa: F401  (blocked_ips is not re-exported by app.models)
     from app.detection.engine import process_security_event
     from app.models.detection import Detection, RiskScore
-    from app.models.incident import Incident
     from app.models.telemetry import SecurityEvent
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -44,9 +43,20 @@ def replay_offline(events):
         db.refresh(row)
         for d in process_security_event(row.id, db):
             rs = db.query(RiskScore).filter(RiskScore.detection_id == d.id).first()
-            dets.append({"lab_id": e["lab_id"], "timestamp": e["timestamp"].isoformat(), "rule_name": d.rule_name,
+            dets.append({"lab_id": e["lab_id"], "detection_id": d.id, "timestamp": e["timestamp"].isoformat(), "rule_name": d.rule_name,
                          "severity": d.severity, "risk": float(rs.composite_score) if rs else None})
-    incidents = db.query(Incident).count()
+    return db, dets
+
+
+def replay_offline(events):
+    """Returns (detections, incidents). detections: list of dicts keyed by lab_id."""
+    db, dets = open_replay(events)
+    from app.models.correlation import IncidentMember
+    from app.models.incident import Incident
+    member_of = dict(db.query(IncidentMember.detection_id, IncidentMember.incident_id).all())
+    for d in dets:
+        d["incident_id"] = member_of.get(d.pop("detection_id"))
+    incidents = db.query(Incident).filter(Incident.merged_into_id.is_(None)).count()
     db.close()
     return dets, incidents
 
@@ -65,7 +75,7 @@ def _live_engine():
 
 
 # Event-derived tables only. Users, accounts, controls (the seed data) are kept.
-RESET_TABLES = ["risk_scores", "incident_notes", "incidents", "detections", "blocked_ips", "security_events"]
+RESET_TABLES = ["detection_links", "detection_entities", "incident_members", "risk_scores", "incident_notes", "incidents", "detections", "blocked_ips", "security_events"]
 
 
 def reset_live_db():
@@ -101,15 +111,16 @@ def replay_live(events, base_url="http://127.0.0.1:8000/api/v1", token=None):
     eng = _live_engine()
     with eng.connect() as c:
         rows = c.execute(text(
-            "SELECT d.event_id, d.rule_name, d.severity, r.composite_score "
-            "FROM detections d LEFT JOIN risk_scores r ON r.detection_id = d.id ORDER BY d.id")).all()
-        incidents = c.execute(text("SELECT count(*) FROM incidents")).scalar()
+            "SELECT d.event_id, d.rule_name, d.severity, r.composite_score, m.incident_id "
+            "FROM detections d LEFT JOIN risk_scores r ON r.detection_id = d.id "
+            "LEFT JOIN incident_members m ON m.detection_id = d.id ORDER BY d.id")).all()
+        incidents = c.execute(text("SELECT count(*) FROM incidents WHERE merged_into_id IS NULL")).scalar()
     eng.dispose()
     dets = []
-    for event_id, rule, sev, risk in rows:
+    for event_id, rule, sev, risk, incident_id in rows:
         e = by_event_id.get(event_id)
         if e is None:
             continue
         dets.append({"lab_id": e["lab_id"], "timestamp": e["timestamp"].isoformat(), "rule_name": rule,
-                     "severity": sev, "risk": float(risk) if risk is not None else None})
+                     "severity": sev, "risk": float(risk) if risk is not None else None, "incident_id": incident_id})
     return dets, incidents

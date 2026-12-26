@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
 from app.models.user import User
 from app.models.incident import Incident, IncidentNote
+from app.services.chain_service import build_chain, survivor
 from app.services.incident_service import transition_incident_status
 
 router = APIRouter(prefix="/incidents", tags=["Incident Response"])
@@ -23,11 +24,14 @@ def list_incidents(
     limit: int = Query(50, ge=1, le=200),
     status: Optional[str] = None,
     severity: Optional[str] = None,
+    include_merged: bool = False,
     db: Session = Depends(get_db),
     _user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
-    """Lists incidents with optional status and severity filters."""
+    """Lists incidents with optional status and severity filters. Incidents merged into another one are left out."""
     query = db.query(Incident)
+    if not include_merged and (status or "").upper() != "MERGED":
+        query = query.filter(Incident.merged_into_id.is_(None))
     if status:
         query = query.filter(Incident.status == status.upper())
     if severity:
@@ -46,7 +50,9 @@ def get_incident_details(
     if not incident:
         raise HTTPException(status_code=404, detail="Incident not found")
 
-    notes = db.query(IncidentNote).filter(IncidentNote.incident_id == incident.id).order_by(IncidentNote.created_at.asc()).all()
+    # Notes written on incidents that were merged into this one stay visible here.
+    ids = [incident.id] + [i for i, in db.query(Incident.id).filter(Incident.merged_into_id == incident.id)]
+    notes = db.query(IncidentNote).filter(IncidentNote.incident_id.in_(ids)).order_by(IncidentNote.created_at.asc()).all()
 
     return {
         "incident": incident,
@@ -54,6 +60,20 @@ def get_incident_details(
         "risk_score": incident.detection.risk_score if incident.detection else None,
         "notes": notes
     }
+
+@router.get("/{incident_id}/chain")
+def get_incident_chain(
+    incident_id: int,
+    limit: int = Query(200, ge=1, le=1000, description="Alerts to return. The main path is always complete."),
+    db: Session = Depends(get_db),
+    _user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
+):
+    """The attack chain: stages in order, main path, alerts, links with their reasons and related incidents.
+    For a merged incident this is the chain of the incident it was merged into."""
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return build_chain(survivor(incident, db), limit, db)
 
 @router.patch("/{incident_id}/status")
 def update_status(

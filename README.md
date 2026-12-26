@@ -32,6 +32,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
 ```
 Setup creates `backend\.venv-win`, installs the pinned `backend\requirements.lock`, creates `backend\.env` with demo values and a random event token, starts the private database, creates the BankShield and demo bank databases, seeds both and the demo users, shares the event token, and installs the frontend packages. It is safe to run again.
 
+After pulling a new version, run `seed.py` again from `backend/` (`.venv-win\Scripts\python seed.py`, on Linux `.venv/bin/python seed.py`). It upgrades the database and keeps your data. The backend refuses to start on an outdated database and says so.
+
 Run the tests, then start and stop the platform:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test

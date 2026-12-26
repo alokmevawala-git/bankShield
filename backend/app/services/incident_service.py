@@ -1,11 +1,16 @@
+import logging
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import Optional
 
+from app.core.config import settings
+from app.models.correlation import IncidentMember
 from app.models.incident import Incident, IncidentNote
 from app.models.detection import Detection, RiskScore
 from app.models.audit import AuditLog
+
+log = logging.getLogger("bankshield.incidents")
 
 INCIDENT_THRESHOLD_SCORE = 60.0
 
@@ -15,7 +20,8 @@ ALLOWED_TRANSITIONS = {
     "INVESTIGATING": ["CONTAINED", "CLOSED"],
     "CONTAINED": ["RESOLVED"],
     "RESOLVED": ["CLOSED"],
-    "CLOSED": []
+    "CLOSED": [],
+    "MERGED": []  # set by the correlation engine; work continues in the incident it was merged into
 }
 
 MANAGER_ONLY_STATES = ["RESOLVED", "CLOSED"]
@@ -28,9 +34,20 @@ def generate_incident_number(db: Session) -> str:
 
 def check_and_create_incident(detection: Detection, risk_score: RiskScore, db: Session) -> Optional[Incident]:
     """
-    Automatically creates an Incident ticket if composite score >= 60 or severity is CRITICAL.
+    Puts the detection into an incident. It opens one if the composite score is >= 60 or the severity is CRITICAL;
+    correlation adds it to an existing one if they are linked, whatever its score.
     """
-    if risk_score.composite_score < INCIDENT_THRESHOLD_SCORE and detection.severity.lower() != "critical":
+    serious = risk_score.composite_score >= INCIDENT_THRESHOLD_SCORE or detection.severity.lower() == "critical"
+    if settings.CORRELATION_ENABLED:
+        from app.correlation.engine import correlate
+        detection_id = detection.id
+        try:
+            return correlate(detection, risk_score, serious, db)
+        except Exception:
+            # A fault in correlation must never hide an alert: fall back to one incident for this alert.
+            db.rollback()
+            log.exception("Correlation failed for detection %s", detection_id)
+    if not serious:
         return None
 
     # Check if incident already spawned for this detection
@@ -46,9 +63,13 @@ def check_and_create_incident(detection: Detection, risk_score: RiskScore, db: S
         description=detection.description,
         status="NEW",
         severity=risk_score.severity_label,
-        assigned_to=None
+        assigned_to=None,
+        first_seen=detection.event.timestamp if detection.event else None,
+        last_seen=detection.event.timestamp if detection.event else None
     )
     db.add(incident)
+    db.flush()
+    db.add(IncidentMember(detection_id=detection.id, incident_id=incident.id))
     db.commit()
     db.refresh(incident)
 

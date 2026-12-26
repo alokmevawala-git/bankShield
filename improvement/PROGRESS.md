@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 5 of 11 phases done (P0, P1, P2, P2b, P3). P4 is next.
+**Overall progress:** 6 of 11 phases done (P0, P1, P2, P2b, P3, P4). P5 is next.
 
 ---
 
@@ -12,17 +12,19 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0, P1, P2, P2b done. P3: all 10 steps done. All are pushed (3.10 in the commit titled "P3.10").
+**State:** P0 to P4 done. All are pushed (P4 in the commit titled "P4.1-P4.8").
 
 **Next:**
 1. Check that CI is green for the last push: `gh run list`.
-2. Then **P4, step 4.1** (entity extraction). Open question Q5: is there a design document for temporal correlation? Read the P4 parts of `PLAN.md` and `ROADMAP.md`. Useful input: every rule has a tactic in `attack_tags.py`; every alert still opens its own incident (G25); G28, G29 and G31 affect how chains are built.
+2. Then **P5, step 5.1** (risk-based alerting). Read the P5 parts of `PLAN.md` and `ROADMAP.md`. Useful input: `detection_entities` already stores every alert's user, IP, session and accounts with time and strong or weak evidence.
+
+**Results of P4** (development campaigns, event-level lab; the author wrote attacks, rules and engine): `lab/results/correlation.md`. 7 to 10 alerts per incident at normal load, before 1. Clearly better than one incident per alert everywhere; clearly better than IP-only grouping only under crowded load, and worse on C7. Tactic order had no measurable effect. Design: `CORRELATION_DESIGN.md`.
 
 **Results of P3** (development data, event-level lab; the author wrote both attacks and rules): `lab/results/p3_before_after.md`. C6 86.6/86.9/86.6% of events (fast/normal/slow), C7 70/70/0%, C3 60.2/60.1/20.4%, C5 25.0/7.5/0%. Benign flagged: 360 of 23,553 in the development stream (333 are the misused analyst account's own normal reads, G29) and 80 of 9,122 in C7 (all school fees, G28).
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (220 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (253 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (112 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -36,10 +38,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P4 Correlation engine** (not started). P0, P1, P2, P2b and P3 are done |
-| Current step | P3 finished (3.1 to 3.10). Next: 4.1 |
-| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. P3.1 to 3.4 pushed, 3.5 and 3.6 pushed (`17c172f`), 3.7 to 3.9 pushed (`cefbc5a`), 3.10 pushed. Backend 220/220, lab/eval/demobank/attacks 112/112 (Windows) |
-| Next action | Start 4.1. |
+| Current phase | **P5 Risk-based alerting** (not started). P0, P1, P2, P2b, P3 and P4 are done |
+| Current step | P4 finished (4.1 to 4.8). Next: 5.1 |
+| Status | P4 built, tested, measured and pushed. Backend 253/253, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
+| Next action | Start 5.1. |
 | Blocked? | No |
 
 ---
@@ -55,7 +57,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P2 Event-level red-team lab | M | Done | 2026-12-26 | 2026-12-26 | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. 10-seed baseline with intervals; C2 and C4 held out. |
 | P2b Demo bank and live red team (VM) | M for live tests | Done | 2026-12-26 | 2026-12-26 | Vulnerable demo bank, attack scripts, one-clone `deploy/linux`+`deploy/windows` (no Docker), and 2b.8 fresh-VM live rehearsal: 6 campaigns over real sockets in an Ubuntu VM, detections match the event-level lab (`attacks/results/live_vs_event.md`). Cleared I16. |
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
-| P4 Correlation engine | M | Not started | | | |
+| P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Not started | | | |
 | P6 Engineering hardening | R | Not started | | | |
 | P7 Analyst console | R | Not started | | | |
@@ -92,6 +94,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 - [x] 2026-12-26: P3.1 to P3.4 done. Payloads that a rule catches undisguised no longer escape when disguised with a decodable trick (pooled escape rate: SQLi 48.7% to 0.1%, command injection 87.0% to 1.6%, path 77.0% to 0.2%, scanner 50% to 0%). Wiring the normalizer in raised false positives on URL-encoded ordinary text from 3/97 to 18/97, the same as plain text; tightening the SQL and command patterns brought both to 1/97 and lost 6 SQLi true positives and 11 any-rule ones. Tricks that need evaluation still work (escape 38% to 100%). Rules cost 0.15 ms per event, up from 0.03. Lab campaign coverage unchanged (3 seeds, 3 speeds, development set).
 
+- [x] 2026-12-26: P4.1 to P4.8 done. Correlation engine (`backend/app/correlation/`), Alembic migrations, `GET /incidents/{id}/chain`, 33 new backend tests, evaluation `lab/correlation_eval.py`. Frozen: 72 h window, 2 shared weak entities.
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
@@ -144,7 +147,7 @@ Status values: Open, Workaround, Resolved.
 | G1 | ~~Tests and simulations not run~~ Resolved 2026-12-26: 25/25 tests, 5 simulations run (A to D do not assert, I9) | Checked | P0 | Done |
 | G2 | Dependencies frozen (`requirements.lock`); CI installs from the lockfile and the first run is green (2026-12-26). CI also runs the lab, eval and demo bank tests | Checked | P0 | Done |
 | G3 | ~~No labeled data or detection metrics~~ Resolved in P1 and P2: 806-sample corpus, 10-seed lab baseline | Checked | P1 | Done |
-| G4 | Detectors are independent, with no correlation across events | Checked | P4 | High |
+| G4 | ~~Detectors are independent, with no correlation across events~~ Resolved 2026-12-26 (P4) | Checked | P4 | Done |
 | G5 | ~~Regex rules bypassable by encoding~~ Confirmed and fixed for decodable tricks 2026-12-26 (3.1 to 3.3). Still open for tricks that need evaluation: string concatenation, `CHAR()`, shell variables and wildcards, more than 5 encoding layers | Checked | P3, P9 (limitation) | Medium |
 | G6 | Risk is per event. Weights 40/25/20/15 and thresholds 60/85 are unjustified | Checked | P5 | High |
 | G7 | ~~`/events` ingestion has no authentication dependency~~ Resolved 2026-12-26 (2b.4): service token, refused when none is configured. Rate and size limits remain (P6.3) | Checked | P2b | Done |
@@ -165,14 +168,19 @@ Status values: Open, Workaround, Resolved.
 | G22 | While building P3 the author-written payload list in `eval/build_corpus.py` was read, and it contains samples that later went to the test split. The test split was not opened or evaluated, and patterns were tuned on train errors only | Checked | P9 (threat to validity) | Low |
 | G23 | The spraying rule counts users per address, so five customers behind one shared address who fail and never log in within 24 h raise a false alert. In the lab every customer has their own IP, so its zero false positives do not cover this | Checked | P8 / P9 | Medium |
 | G24 | A spray that uses each address for fewer than 5 users is missed by design. Detecting it needs evidence accumulated across addresses | Checked | P5 (RQ2), P8 adaptive attacker | Medium |
-| G25 | During a fast spray, the brute-force and spraying rules can both fire on one failed login, and every alert opens its own incident | Checked | P4 | Medium |
+| G25 | ~~Two rules on one failed login each open their own incident~~ Resolved 2026-12-26: alerts on one event share an incident | Checked | P4 | Done |
 | G26 | Impossible travel uses made-up locations, with every attacker range far from every customer. It shows the logic works and says nothing about accuracy with real GeoIP, VPN users or travellers, and its extra C1 and C3 detections follow from that placement | Checked | P9 (limitation) | Medium |
 | G27 | In campaign C5 the attack events carry a `geo` value and benign events do not, so a rule reading it would see the label. The rule ignores it (tested) | Checked | P9 (threat to validity) | Low |
 | G28 | Mule fan-in cannot tell a mule from a school, landlord or shop that receives large payments from many customers (80 of 240 school-fee payments in C7 flagged). It needs account type or age, or a known-payee list, which events do not carry | Checked | P5 (allow-list), P9 (limitation) | High |
-| G29 | Once an account crosses the insider limit, its normal reads are flagged too for up to 24 h (333 of 688 in the lab, one alert each) | Checked | P4 (merge into one incident) | Medium |
+| G29 | Once an account crosses the insider limit, its normal reads are flagged too for up to 24 h (333 of 688 in the lab, one alert each) | Checked | Reduced in P4: C6 alerts now form one incident. The reads are still flagged | Medium |
 | G30 | The insider limits are fixed numbers set against the lab's one analyst (1 to 19 records per read). Real staff differ, so they need per-user baselines. Sources without record counts, such as the demo bank, rely on the resource count, which finds only 24.7% of C6 at fast speed and 0% when slower | Checked | X5, P9 (limitation) | Medium |
-| G31 | T1530 is named for cloud storage; the T1213 family (information repositories) may fit a bank database better. An export also gets the collection tag although C6 labels it exfiltration, which can affect chain order | Reported, check on attack.mitre.org | P4 (4.3) | Low |
+| G31 | T1530 is named for cloud storage; the T1213 family (information repositories) may fit a bank database better. An export also gets the collection tag although C6 labels it exfiltration, which can affect chain order | Reported, check on attack.mitre.org | P9. No effect on chains in P4: collection and exfiltration may follow each other | Low |
 | G32 | Structuring and fan-in spread over days (low-and-slow) are missed: 0% of C7. A 7-day window did not help at the chosen counts | Checked | P5 (RQ2) | Medium |
+| G33 | Correlation is clearly better than IP-only grouping only when many attacks overlap, and worse on C7, where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly | Checked | P8, P9 | High |
+| G34 | Tactic order changed nothing measurable, because all lab attacks run in kill-chain order. An attack in unusual order, or background alerts in reverse order, would be needed to test it | Checked | P8 (adaptive attacker), P9 | Medium |
+| G35 | One spray from many addresses still gives about 6 incidents (C3, fast), and the largest holds 43% of its alerts | Checked | P5, P9 | Medium |
+| G36 | Grouping takes one database-wide lock, so alerts are grouped one at a time. Throughput was not measured | Checked | P8 (G14) | Medium |
+| G37 | The console does not show chains or merged incidents yet; only the API does | Checked | P7 | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -181,7 +189,7 @@ Status values: Open, Workaround, Resolved.
 | Q2 | Will a thin demo bank API be added later to make the lab a true red team? | After P4 | **Decided 2026-12-26: yes, add a bank system (P2b).** |
 | Q3 | Which GeoIP source for impossible travel (offline GeoLite2 license terms)? | P3 start | **Decided 2026-12-26: none.** Small version with a made-up location table. |
 | Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | |
-| Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | |
+| Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | **Decided 2026-12-26: there is none.** Own design in `CORRELATION_DESIGN.md`, built to industry practice. |
 | Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | **Decided 2026-12-26: VirtualBox** (7.2.6 already installed). |
 | Q7 | Guest OS in the VM? | P2b start | **Decided 2026-12-26: a new Ubuntu Server 24.04 LTS 64-bit VM.** No desktop, so the console is opened from the host browser through an SSH tunnel. |
 | Q8 | GitHub remote URL and public or private repo? Push only after the user approves. | P2b end | **Decided 2026-12-26: `origin` = `alokmevawala-git/bankShield`, stays public.** |
@@ -192,7 +200,7 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 220 / 220 (2026-12-26, after P3.10); repo-root tests 112 / 112 | all |
+| pytest passed / total | ? / 25 | 253 / 253 (2026-12-26, after P4); repo-root tests 112 / 112 | all |
 | Simulation scenarios passing | ? / 5 | 4 / 5 produce a detection; C gives 0 (2026-12-26, clean DB) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
@@ -200,8 +208,8 @@ Status values: Open, Workaround, Resolved.
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
-| Alerts per incident (with correlation) | | | |
-| Chain precision / recall | | | |
+| Alerts per incident (with correlation) | 1.0 | Normal load, seeds 11 to 20, fast / normal / low-and-slow: 10.2 / 8.8 / 7.2 | |
+| Chain precision / recall (BCubed) | 1.000 / 0.180, 0.160, 0.141 (one incident per alert) | Normal load, fast / normal / low-and-slow: 0.789/0.682, 0.841/0.684, 0.914/0.881. Attack alerts only, precision is 0.980 to 1.000 | |
 | Low-and-slow detection rate (per-event) | | | |
 | Low-and-slow detection rate (accumulated risk) | | | |
 | Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21). After P3.8: 2.5/1.8/0.4% (G29); C7 stream 1.3/1.3/0% (G28) | |
@@ -247,6 +255,9 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | Path traversal is tagged collection / T1005, not T1083 as in campaign C2. | In ATT&CK, T1083 belongs to discovery. C2 is frozen, so its label stays; its tactic (collection) is the same. |
 | 2026-12-26 | The attack VM uses legacy **BIOS** firmware (not EFI), and the installer must install OpenSSH server. | VirtualBox + Ubuntu with EFI hung at the firmware logo (I17); the VBox unattended installer omits sshd (I18). BIOS boots reliably. |
 | 2026-12-26 | 2b.8 live attacker source IPs are loopback `127.0.0.2-4` (never `.1`). | `.1` is how the demo bank delivers events to BankShield; keeping it out of the attack pool means an IPS block can never cut the event feed. Single-host lab, so geo/impossible-travel (C5) can't map these to locations — a documented live limitation. |
+| 2026-12-26 | Correlation uses strong and weak evidence, never reopens closed incidents and never merges two incidents in progress. | Same as Microsoft Defender and Google SecOps where documented; protects work already done. |
+| 2026-12-26 | Correlation settings frozen: 72 h window, 2 shared weak entities. | Highest mean F1 on seeds 1 to 5 (`lab/results/correlation_tuning.md`), but 48 h is practically equal. |
+| 2026-12-26 | Database changes go through Alembic migrations; `seed.py` applies them and the backend refuses an outdated database. | Existing databases keep their incidents, and a missing column fails at start with a clear message. |
 
 ---
 
@@ -254,6 +265,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P4 4.1 to 4.8 | Correlation engine, migrations, chain API, 33 backend tests, tuning and final comparison. Pushed. | |
 | 2026-12-26 | P3 3.10 | Pushed 3.7 to 3.9 (`cefbc5a`, CI green). Widened the command injection rule, 61 more backend tests, P1, evasion and lab re-run. Pushed. | |
 | 2026-12-26 | P3 3.7 to 3.9 | Pushed 3.5 and 3.6 (`17c172f`, CI green). Structuring, mule fan-in and insider rules with 28 backend tests, campaign C7, threshold comparison, full P1 and P2 re-run. P3 finished and pushed. | |
 | 2026-12-26 | Handoff | Next-session brief rewritten and shortened. Older briefs removed (they are in git history). | |

@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     # Service token for POST /api/v1/events (scripts/ingest_token.py creates it). Empty: every event is refused.
     INGEST_TOKEN: str = ""
 
+    # Off: every serious alert opens its own incident, as before P4.
+    CORRELATION_ENABLED: bool = True
+    # Addresses that never link alerts, such as your own proxies or NAT gateways.
+    CORRELATION_IGNORED_IPS: List[str] = []
+
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"
     POSTGRES_PASSWORD: str = "BankShieldSecurePass123!"

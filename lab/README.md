@@ -20,6 +20,13 @@ It writes `lab/results/multiseed_<name>.json` and `.md`. The baseline of the ori
 
 Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `events.jsonl`, `labels.json` (ground truth per event), `manifest.json` (args, git sha, Python version, SHA-256 of the events), and with replay `detections.json`, `coverage.json`, `coverage.md`.
 
+## Correlation (P4)
+```powershell
+backend\.venv-win\Scripts\python -m lab.correlation_eval tune     # settings, seeds 1 to 5
+backend\.venv-win\Scripts\python -m lab.correlation_eval final    # frozen settings against simpler methods, seeds 11 to 20
+```
+Each takes a few minutes and writes `lab/results/correlation_tuning.*` or `correlation.*`. The design and metrics are in `improvement/CORRELATION_DESIGN.md`.
+
 ## Layout
 | File | Role |
 |---|---|

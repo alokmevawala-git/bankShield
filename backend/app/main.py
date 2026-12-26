@@ -4,7 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.core.config import settings
-from app.core.database import get_db
+from app.core.database import engine, get_db
+from app.core.migrate import require_current
 from app.core.middleware import IPSFirewallMiddleware, IPSFirewallCache
 from app.api.v1.auth import router as auth_router
 from app.api.v1.events import router as events_router
@@ -17,6 +18,7 @@ from app.api.v1.ips import router as ips_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Prime in-memory IPS firewall cache with active PostgreSQL ban records on startup."""
+    require_current(engine)
     IPSFirewallCache.sync_cache(force=True)
     yield
 

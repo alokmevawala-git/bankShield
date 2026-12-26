@@ -1,4 +1,5 @@
-from app.core.database import engine, Base, SessionLocal
+from app.core.database import engine, SessionLocal
+from app.core.migrate import upgrade_database
 from app.core.security import get_password_hash
 # Import models to ensure registration with Base.metadata
 from app.models import (
@@ -8,9 +9,9 @@ from app.models import (
 )
 
 def init_db():
-    print("[*] Creating all database tables in PostgreSQL...")
-    Base.metadata.create_all(bind=engine)
-    print("[+] All 11 tables registered and created successfully.")
+    print("[*] Creating or upgrading the database tables in PostgreSQL...")
+    upgrade_database(engine)
+    print("[+] The database schema is up to date.")
 
     db = SessionLocal()
     try:

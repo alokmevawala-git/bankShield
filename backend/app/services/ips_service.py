@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models.ips import BlockedIP
 from app.models.detection import Detection, RiskScore
+from app.models.correlation import IncidentMember
 from app.models.incident import Incident, IncidentNote
 from app.models.audit import AuditLog
 from app.core.middleware import IPSFirewallCache
@@ -141,7 +142,7 @@ class IPSService:
         )
 
         # Attach containment note to associated incident if present
-        incident = db.query(Incident).filter(Incident.detection_id == detection.id).first()
+        incident = db.query(Incident).join(IncidentMember).filter(IncidentMember.detection_id == detection.id).first()
         if incident:
             note = IncidentNote(
                 incident_id=incident.id,
