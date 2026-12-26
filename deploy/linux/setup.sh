@@ -53,7 +53,10 @@ if [ ! -f "$PG_DATA/PG_VERSION" ]; then
     chmod 600 "$PG_PWFILE"
     echo "[*] Running initdb in $PG_DATA ..."
     "$INITDB" -D "$PG_DATA" -U postgres --auth=scram-sha-256 --pwfile="$PG_PWFILE" -E UTF8 --locale=C >/dev/null
-    printf "\nlisten_addresses = '127.0.0.1'\nport = %s\n" "$PG_PORT" >> "$PG_DATA/postgresql.conf"
+    # Debian's PostgreSQL defaults the socket dir to /var/run/postgresql (root-owned), which this
+    # unprivileged cluster cannot write to; point it at the data dir so the server can start.
+    printf "\nlisten_addresses = '127.0.0.1'\nport = %s\nunix_socket_directories = '%s'\n" \
+        "$PG_PORT" "$PG_DATA" >> "$PG_DATA/postgresql.conf"
 fi
 pg_start
 

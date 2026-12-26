@@ -1,0 +1,366 @@
+{
+  "runs": [
+    {
+      "campaign": "C1",
+      "held_out": false,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 16,
+      "total_events": 16,
+      "detections": 9,
+      "incidents": 9,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.5625,
+      "step_rate": 0.5,
+      "steps_detected": 3,
+      "steps_total": 6,
+      "any_detection": true,
+      "rules_fired": {
+        "NETWORK_RECON_SCANNER": 4,
+        "BRUTE_FORCE_SUSPECTED": 4,
+        "PRIVILEGED_ACCESS_ABUSE": 1
+      },
+      "max_risk": 86.25,
+      "steps": [
+        {
+          "campaign": "C1",
+          "step": "credential_stuffing",
+          "tactic": "credential-access",
+          "actions": 8,
+          "events": 8,
+          "detected_events": 4,
+          "rules": {
+            "BRUTE_FORCE_SUSPECTED": 4
+          }
+        },
+        {
+          "campaign": "C1",
+          "step": "enumerate",
+          "tactic": "discovery",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C1",
+          "step": "large_transfer",
+          "tactic": "impact",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C1",
+          "step": "privilege_abuse",
+          "tactic": "privilege-escalation",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 1,
+          "rules": {
+            "PRIVILEGED_ACCESS_ABUSE": 1
+          }
+        },
+        {
+          "campaign": "C1",
+          "step": "recon",
+          "tactic": "reconnaissance",
+          "actions": 4,
+          "events": 4,
+          "detected_events": 4,
+          "rules": {
+            "NETWORK_RECON_SCANNER": 4
+          }
+        },
+        {
+          "campaign": "C1",
+          "step": "successful_login",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        }
+      ]
+    },
+    {
+      "campaign": "C2",
+      "held_out": true,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 16,
+      "total_events": 16,
+      "detections": 20,
+      "incidents": 20,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.875,
+      "step_rate": 0.8,
+      "steps_detected": 4,
+      "steps_total": 5,
+      "any_detection": true,
+      "rules_fired": {
+        "SQL_INJECTION_INDICATOR": 9,
+        "NETWORK_RECON_SCANNER": 5,
+        "COMMAND_INJECTION_EXPLOIT": 3,
+        "PATH_TRAVERSAL_INDICATOR": 3
+      },
+      "max_risk": 78.75,
+      "steps": [
+        {
+          "campaign": "C2",
+          "step": "command_injection",
+          "tactic": "execution",
+          "actions": 3,
+          "events": 3,
+          "detected_events": 3,
+          "rules": {
+            "COMMAND_INJECTION_EXPLOIT": 3,
+            "PATH_TRAVERSAL_INDICATOR": 1
+          }
+        },
+        {
+          "campaign": "C2",
+          "step": "foothold",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C2",
+          "step": "path_traversal",
+          "tactic": "collection",
+          "actions": 3,
+          "events": 3,
+          "detected_events": 2,
+          "rules": {
+            "PATH_TRAVERSAL_INDICATOR": 2
+          }
+        },
+        {
+          "campaign": "C2",
+          "step": "scanning",
+          "tactic": "reconnaissance",
+          "actions": 5,
+          "events": 5,
+          "detected_events": 5,
+          "rules": {
+            "SQL_INJECTION_INDICATOR": 5,
+            "NETWORK_RECON_SCANNER": 5
+          }
+        },
+        {
+          "campaign": "C2",
+          "step": "sqli",
+          "tactic": "initial-access",
+          "actions": 4,
+          "events": 4,
+          "detected_events": 4,
+          "rules": {
+            "SQL_INJECTION_INDICATOR": 4
+          }
+        }
+      ]
+    },
+    {
+      "campaign": "C3",
+      "held_out": false,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 81,
+      "total_events": 81,
+      "detections": 49,
+      "incidents": 49,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.6049382716049383,
+      "step_rate": 0.5,
+      "steps_detected": 1,
+      "steps_total": 2,
+      "any_detection": true,
+      "rules_fired": {
+        "BRUTE_FORCE_SUSPECTED": 49
+      },
+      "max_risk": 78.75,
+      "steps": [
+        {
+          "campaign": "C3",
+          "step": "spray",
+          "tactic": "credential-access",
+          "actions": 80,
+          "events": 80,
+          "detected_events": 49,
+          "rules": {
+            "BRUTE_FORCE_SUSPECTED": 49
+          }
+        },
+        {
+          "campaign": "C3",
+          "step": "spray_success",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        }
+      ]
+    },
+    {
+      "campaign": "C4",
+      "held_out": true,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 22,
+      "total_events": 22,
+      "detections": 0,
+      "incidents": 0,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.0,
+      "step_rate": 0.0,
+      "steps_detected": 0,
+      "steps_total": 3,
+      "any_detection": false,
+      "rules_fired": {},
+      "max_risk": null,
+      "steps": [
+        {
+          "campaign": "C4",
+          "step": "enumerate",
+          "tactic": "discovery",
+          "actions": 8,
+          "events": 8,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C4",
+          "step": "login",
+          "tactic": "initial-access",
+          "actions": 8,
+          "events": 8,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C4",
+          "step": "structured_transfers",
+          "tactic": "impact",
+          "actions": 6,
+          "events": 6,
+          "detected_events": 0,
+          "rules": {}
+        }
+      ]
+    },
+    {
+      "campaign": "C5",
+      "held_out": false,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 4,
+      "total_events": 4,
+      "detections": 0,
+      "incidents": 0,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.0,
+      "step_rate": 0.0,
+      "steps_detected": 0,
+      "steps_total": 4,
+      "any_detection": false,
+      "rules_fired": {},
+      "max_risk": null,
+      "steps": [
+        {
+          "campaign": "C5",
+          "step": "enumerate",
+          "tactic": "discovery",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C5",
+          "step": "home_login",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C5",
+          "step": "remote_login",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C5",
+          "step": "transfer",
+          "tactic": "impact",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        }
+      ]
+    },
+    {
+      "campaign": "C6",
+      "held_out": false,
+      "target": "http://127.0.0.1:8100",
+      "hardened": false,
+      "total_requests": 32,
+      "total_events": 32,
+      "detections": 0,
+      "incidents": 0,
+      "unmatched_events": 0,
+      "unmatched_actions": 0,
+      "event_rate": 0.0,
+      "step_rate": 0.0,
+      "steps_detected": 0,
+      "steps_total": 3,
+      "any_detection": false,
+      "rules_fired": {},
+      "max_risk": null,
+      "steps": [
+        {
+          "campaign": "C6",
+          "step": "bulk_access",
+          "tactic": "collection",
+          "actions": 30,
+          "events": 30,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C6",
+          "step": "export",
+          "tactic": "exfiltration",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        },
+        {
+          "campaign": "C6",
+          "step": "off_hours_login",
+          "tactic": "initial-access",
+          "actions": 1,
+          "events": 1,
+          "detected_events": 0,
+          "rules": {}
+        }
+      ]
+    }
+  ]
+}

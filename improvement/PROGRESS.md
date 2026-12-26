@@ -4,13 +4,31 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 to 2b.7 done; 2b.8 left).
+**Overall progress:** 4 of 11 phases done (P0, P1, P2, P2b). Live rehearsal ran in the VM, live-vs-event table produced, 2b.8 committed and pushed. Next: P3.
 
 ---
 
 ## 0. Next session brief
 
 > Rewritten at the end of every session. A new session reads this first.
+
+### Session 5 (2026-12-26) — P2b.8 live rehearsal complete
+
+**Status:** P2b is DONE. The live red-team rehearsal ran end to end inside the VM (all 6 campaigns, exit 0) and the live-vs-event table is in the repo at `attacks/results/live_vs_event.md`. **Next phase: P3 (detections + hardening).**
+
+**First actions in the new session:**
+1. 2b.8 is committed and pushed (`deploy/linux/setup.sh` fix for I19, `attacks/correlate.py`, `attacks/live_rehearsal.sh`, `attacks/results/`). Nothing left to do for it.
+2. Then start **P3** per ROADMAP. Obvious first targets: rules for C5 (impossible travel) and C6 (insider bulk access), both 0% live and in the lab (GeoIP source Q3 needed for C5).
+
+**VM (reusable):** `BankShield-Lab` in VirtualBox on E:, **BIOS** firmware, NAT `2222->22` + host-only `192.168.56.104`, snapshot `clean-setup`. Login user `ubuntu`; the password is not recorded here because this repo is public. Left **running** (services survive via setsid).
+- VM access tools saved at `C:\Users\Alok Mevawala\bankshield-vmtools\` (paramiko is in `backend\.venv-win`). Run in VM: `backend\.venv-win\Scripts\python.exe "C:\Users\Alok Mevawala\bankshield-vmtools\vmrun.py" --cmd "<cmd>"` (`--sudo` for root; `vmscp.py put/get` to copy). SSH: `ssh -i "C:\Users\Alok Mevawala\bankshield-vmtools\vmkey" -p 2222 ubuntu@127.0.0.1`.
+- Dashboard: tunnel `ssh -i ...vmkey -N -L 5173:127.0.0.1:5173 -L 8000:127.0.0.1:8000 -p 2222 ubuntu@127.0.0.1`, then open http://127.0.0.1:5173 (demo-role quick login).
+
+**Results (live vs event-lab fast):** C1 3/6 steps (recon/brute-force/priv-abuse fire), C2 (held-out) 4/5 (SQLi/cmd-inj/traversal/scanner), C3 1/2 (brute-force — matches lab 50%), C4/C5/C6 0 (match lab 0% — no rule yet; P3+ work). **Clears I16.**
+
+**Key lessons (VirtualBox):** use **BIOS** firmware not EFI (EFI hangs at the logo); the unattended installer does **not** install `openssh-server` (add it); and the private PG cluster needs `unix_socket_directories` set on Ubuntu.
+
+> The table below is the previous (session 4) brief, superseded by the above.
 
 | Field | Value |
 |---|---|
@@ -29,9 +47,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P2b Demo bank and live red team**. P0, P1 and P2 are done |
-| Current step | 2b.1 to 2b.7 done. Next: 2b.8 |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 32/32 tests, lab/eval/demobank/attacks 110/110. `deploy/linux` and `deploy/windows` one-clone scripts done (demo bank included) |
-| Next action | Create the Ubuntu Server VM and run the fresh-VM rehearsal + live-vs-event comparison (2b.8). |
+| Current step | 2b.1 to 2b.8 done (P2b complete). Next phase: P3 |
+| Status | P0/P1/P2 done; P2b 2b.1-2b.8 done. Live rehearsal ran in the VM (6 campaigns); `attacks/results/live_vs_event.md` produced. Backend 32/32, lab/eval/demobank/attacks 110/110 (Windows). 2b.8 committed and pushed |
+| Next action | Begin P3 (detections + hardening) at step 3.1. |
 | Blocked? | No |
 
 ---
@@ -45,7 +63,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P0 Baseline and hygiene | M | Done | 2026-12-26 | 2026-12-26 | 0.1 to 0.8 done; 0.1 to 0.6 re-verified on 2026-12-26 (setup, test, eval, lab, frontend lint and build, start/stop, sim). Exit check passed: fresh clone on Windows (after the I12 fix) and CI on Linux |
 | P1 Evaluation foundation | M | Done | 2026-12-26 | 2026-12-26 | 806 samples (270 author-written, 536 public), frozen split, runner with author vs public breakdown, baseline on train+val. Gaps: benign set is author-written only (G18). |
 | P2 Event-level red-team lab | M | Done | 2026-12-26 | 2026-12-26 | Generator, clock, benign model, offline and live replay (identical results), live DB reset, coverage done. 10-seed baseline with intervals; C2 and C4 held out. |
-| P2b Demo bank and live red team (VM) | M for live tests | In progress | 2026-12-26 | | Vulnerable demo bank (own FastAPI app and DB), attack scripts, `deploy/linux` and `deploy/windows` one-clone scripts (demo bank included), no Docker. 2b.1-2b.7 done; 2b.8 (fresh-VM rehearsal + live-vs-event table) left. After P2, before P3. |
+| P2b Demo bank and live red team (VM) | M for live tests | Done | 2026-12-26 | 2026-12-26 | Vulnerable demo bank, attack scripts, one-clone `deploy/linux`+`deploy/windows` (no Docker), and 2b.8 fresh-VM live rehearsal: 6 campaigns over real sockets in an Ubuntu VM, detections match the event-level lab (`attacks/results/live_vs_event.md`). Cleared I16. |
 | P3 Detections and hardening | M | Not started | | | |
 | P4 Correlation engine | M | Not started | | | |
 | P5 Risk-based alerting | M | Not started | | | |
@@ -80,6 +98,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [~] 2026-12-26: P0.5, P0.6, P0.7 drafted, uncommitted and not run: hygiene checked (`backend/.env` is git-ignored and untracked, only `.env.example` is tracked), `Makefile`, `.github/workflows/ci.yml`, `.venv-win/` added to `.gitignore`.
 - [x] 2026-12-26: Read the 5 `scripts/sim_*.py`: they only send HTTP to 127.0.0.1:8000, with no `subprocess`, sockets or file deletion.
 
+- [x] 2026-12-26: P2b.8 done. Fresh Ubuntu Server 24.04 VirtualBox VM (`BankShield-Lab`, BIOS, NAT 2222->22 + host-only, snapshot `clean-setup`); `git clone` + `deploy/linux/setup.sh` + `start.sh`. Ran all 6 campaigns over **real sockets** against the demo bank via new `attacks/live_rehearsal.sh`, correlated detections with new `attacks/correlate.py` (host unit-tested). Result `attacks/results/live_vs_event.md`: C1 3/6 steps (recon/brute-force/priv-abuse), C2 4/5 (SQLi/cmd-inj/traversal/scanner), C3 1/2 (brute-force, matches lab 50%), C4/C5/C6 0 (match lab 0% — no rule yet). **Clears I16.** Fixed I19 (PG socket dir) in `deploy/linux/setup.sh`.
+
 *(Add one line per finished step: `P2.5 [date]: what was done, result file or commit.`)*
 
 ---
@@ -102,7 +122,11 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I13 | 2026-12-26 | P2b | `scripts/setup_backend_venv.sh` checks for `passlib`, which is not in the requirements (found by reading, not run) | Ubuntu setup will probably fail at that check | Resolved 2026-12-26 | Replaced by `deploy/linux/setup.sh` (2b.6), which has no passlib check. The old script is left in place but the README no longer points to it |
 | I14 | 2026-12-26 | P1 | First CI run of the eval tests failed (`2200101`): the frozen split hashes were taken from CRLF files, and Linux checks them out with LF | `verify_frozen` and `run_eval` would refuse to run on Linux; data unchanged | Resolved (CI green on `dce4e64`, [run](https://github.com/alokmevawala-git/bankShield/actions/runs/51865778197)) | `eval/hashing.py` normalises newlines before hashing. The recorded hashes were not changed |
 | I15 | 2026-12-26 | P2b | An attack from the bank's own address (for example both on 127.0.0.1) makes BankShield quarantine that address, and it then refuses the bank's events with HTTP 403 | Detection goes blind part-way through a same-machine attack | Resolved 2026-12-26 | The IPS quarantine now exempts `POST /events` carrying the valid ingestion token, so a quarantined server keeps reporting. End-to-end test confirms a same-address attack stays fully visible. |
-| I16 | 2026-12-26 | P2b | Auto mode blocked launching BankShield + demo bank together to run live attacks over real sockets (flagged as destructive) | The real-socket live run is unverified this session; in-process end-to-end test still passes | Open | Run it in the VM at 2b.8, or with the user's approval / a Bash permission rule |
+| I16 | 2026-12-26 | P2b | Auto mode blocked launching BankShield + demo bank together to run live attacks over real sockets (flagged as destructive) | The real-socket live run is unverified this session; in-process end-to-end test still passes | Resolved 2026-12-26 | Ran all 6 campaigns over real sockets in the isolated VM (2b.8). Detections match the event-level lab; see `attacks/results/live_vs_event.md` |
+| I17 | 2026-12-26 | P2b | VirtualBox VM with EFI firmware hung at the VirtualBox logo after install (no bootloader found) | First Ubuntu install never booted; SSH never came up | Resolved 2026-12-26 | Recreated the VM with **legacy BIOS** firmware (fresh disk) and reinstalled; boots cleanly. Use BIOS for VBox+Ubuntu VMs |
+| I18 | 2026-12-26 | P2b | VBox unattended install does not install `openssh-server` in the final system (only the installer has sshd) | Host could reach port 2222 but got connection aborts; no SSH into the VM | Resolved 2026-12-26 | Installed it from the VM console (`apt-get install -y openssh-server`). For the user's own VM, tick "Install OpenSSH server" in the installer |
+| I19 | 2026-12-26 | P2b | On Ubuntu the private `.pgdata` cluster failed to start: `could not create lock file /var/run/postgresql/.s.PGSQL.5440.lock: Permission denied` (Debian defaults the socket dir to a root-owned path) | `deploy/linux/setup.sh` aborted at the cluster start | Resolved 2026-12-26 | `setup.sh` now appends `unix_socket_directories = '<PG_DATA>'` to postgresql.conf |
+| I20 | 2026-12-26 | P2b | `attacks/live_rehearsal.sh` preflight grepped `'"vulnerable"'` but the health JSON is `"warning":"intentionally vulnerable"`, so the check failed | Rehearsal aborted before any attack (cosmetic; attack code checks vulnerability itself) | Resolved 2026-12-26 | Grep changed to `vulnerable` |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -196,6 +220,8 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | IPS quarantine exempts `POST /events` sent with the valid ingestion token. | A monitored server that shares the attacker's address (or is the target) must keep delivering telemetry; losing it would blind detection and understate results. The token is the gate, so a quarantined IP still cannot reach anything else. |
 | 2026-12-26 | The ingestion token is a separate shared secret, not a user login. With no token configured, every event is refused. One token is shared by all senders. | An analyst session must not be able to inject events, and a forgotten setting must not leave ingestion open. Per-sender tokens would be better practice but are not needed for the lab. |
 | 2026-12-26 | Do not fix I11 (auto-quarantine note author) yet. | Needs a decision on a system author; deferred to P3 or P6 so the baseline stays comparable. |
+| 2026-12-26 | The attack VM uses legacy **BIOS** firmware (not EFI), and the installer must install OpenSSH server. | VirtualBox + Ubuntu with EFI hung at the firmware logo (I17); the VBox unattended installer omits sshd (I18). BIOS boots reliably. |
+| 2026-12-26 | 2b.8 live attacker source IPs are loopback `127.0.0.2-4` (never `.1`). | `.1` is how the demo bank delivers events to BankShield; keeping it out of the attack pool means an IPS block can never cut the event feed. Single-host lab, so geo/impossible-travel (C5) can't map these to locations — a documented live limitation. |
 
 ---
 
@@ -203,6 +229,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P2b 2b.8 | Built the Ubuntu VM (fixed EFI boot I17 -> BIOS; added openssh-server I18), ran `deploy/linux/setup.sh` (fixed PG socket-dir I19), snapshot `clean-setup`, `start.sh`. Wrote + host-unit-tested `attacks/correlate.py` and `attacks/live_rehearsal.sh` (fixed grep I20). Ran all 6 campaigns over real sockets -> `attacks/results/live_vs_event.md`; detections match the event-level lab. Cleared I16. Showed the live dashboard via SSH tunnel. Committed and pushed in the next session. | |
 | 2026-12-26 | P2b 2b.7 | Windows scripts extended for the demo bank (setup/start/stop), new `reset.ps1`, root `SECURITY.md`, README VM safety guide + `deploy/linux` runbook, `demobank/README` status. Verified live: start/reset/stop, both health endpoints, hardened + vulnerable. Tests 32 + 110. Resolved G16. | |
 | 2026-12-26 | P2b 2b.6 | `deploy/linux/` scripts (`_common.sh`, `setup.sh`, `start.sh`, `stop.sh`, `reset.sh`): repo-relative, private `.pgdata` cluster on 5440, `BIND_HOST` override, no Docker. `bash -n` clean; full VM run is 2b.8. Resolved I13, I4, G17. Earlier in the session the first draft was reverted at the user's request, then rewritten under an approved plan. | |
 | 2026-12-26 | P2b 2b.5 start | Added the I15 fix: IPS quarantine exempts authenticated event ingestion (3 new tests). Resolved I15. | |
