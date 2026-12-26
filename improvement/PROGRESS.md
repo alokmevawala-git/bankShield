@@ -20,6 +20,10 @@
 - **I36 fixed:** `lab/correlation_eval.py` had been broken since P6.1 (its stand-in for the risk engine did not accept `resume`, so every event counted as crashed). The stored `correlation.*` is older than P6.1 and not affected. The lab now stops when a part of the analysis crashes.
 - **8.2 built:** `lab/adaptive.py` (five attacks, seven strategies, three speeds) and `lab/p8_eval.py`. Results: `lab/results/p8_adaptive.md`, if the run finished.
 
+- **8.3 and 8.4 written, not run to the end, no tests yet:** `eval/significance.py` (exact sign-flip test paired by seed, Holm, precision-recall, sweep, two SVG charts). It needs the results of `lab.correlation_eval final` and `lab.risk_eval final`. On the older stored results, before the re-run: RQ1 over all streams, full engine against same source IP, -0.2 points F1 (p 0.83, no difference); RQ2 +17.5 points against alerts alone, +3.0 against the count (both clear after correction).
+- **8.5 written, first quick try started, no tests yet:** `scripts/load_test.py` (own PostgreSQL in a temporary folder, deleted afterwards; block check on, on with 10,000 addresses, and off; 1, 4 and 16 senders; growth of the database). No figure of it is valid yet: the try ran beside the adaptive lab run.
+- New scripts stay out of `lab/*.py`: `code_version()` hashes that folder, so a new file there makes all kept replays invalid.
+
 **Rules, windows and limits are frozen from here on.** Do not change them because of a P8 result. If a real fault must be fixed, say so and re-run what depends on it, before 8.6.
 
 **Next steps:**
@@ -92,7 +96,7 @@
 | Field | Value |
 |---|---|
 | Current phase | **P8 Rigor and experiments** (in progress). P0 to P6 are done |
-| Current step | 8.2 adaptive attackers: built, run started 2026-12-27 |
+| Current step | 8.2 run in progress; 8.3 to 8.5 scripts written on 2026-12-27, results outstanding |
 | Status | Backend 569/569, lab/eval/demobank/attacks 156/156 (Windows, after G45). Lab after G41, seeds 1 to 3: alerts identical to `multiseed_p5_fixes`. The live VM was not re-run |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
@@ -396,6 +400,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P8 8.3 to 8.5 | Wrote the significance, sweep and load-test scripts while the adaptive run was going. Session changed at 76% usage, as the user asked. No P8 result is final yet. | |
 | 2026-12-27 | P8, first part | Fixed G57 and I36, widened path traversal, built the adaptive attackers, froze the rules. Went on in a new session because of the usage limit. | |
 | 2026-12-27 | P6 closed | Ran all tests again (725 pass), pushed G51, G58, G41, G49 and G45 (CI green), wrote down G11 as a limit, prepared P8. | |
 | 2026-12-27 | P6, G45 | Moved the backend tests into schemas of their own, with a guard and a check in CI. Committed, not pushed. | |
