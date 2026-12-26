@@ -108,7 +108,9 @@ class DigestFile:
 
 def digest_file_from_settings() -> DigestFile:
     # One file per database, named after its address: a second database must not write into the file of the first.
-    name = re.sub(r"[^A-Za-z0-9.-]", "_", f"{settings.POSTGRES_SERVER}-{settings.POSTGRES_PORT}-{settings.POSTGRES_DB}")
+    # Both spellings of this computer mean the same file, or the log would look broken after changing one to the other.
+    server = "localhost" if settings.POSTGRES_SERVER == "127.0.0.1" else settings.POSTGRES_SERVER
+    name = re.sub(r"[^A-Za-z0-9.-]", "_", f"{server}-{settings.POSTGRES_PORT}-{settings.POSTGRES_DB}")
     return DigestFile(Path(settings.AUDIT_DIGEST_FILE or FOLDER / f"{name}.jsonl"), settings.AUDIT_SIGNING_KEY)
 
 

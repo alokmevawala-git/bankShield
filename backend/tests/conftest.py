@@ -35,8 +35,7 @@ def no_old_attempts():
 def schema():
     """An engine on a new, empty PostgreSQL schema that is dropped afterwards."""
     from app.core.config import settings
-    # On Windows a connection to "localhost" can lose 2 seconds on IPv6 first.
-    url = settings.SQLALCHEMY_DATABASE_URI.replace("@localhost:", "@127.0.0.1:")
+    url = settings.SQLALCHEMY_DATABASE_URI
     name = f"test_{uuid.uuid4().hex}"
     admin = create_engine(url)
     with admin.begin() as c:

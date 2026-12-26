@@ -72,7 +72,9 @@ class Settings(BaseSettings):
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
-        return f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        # On Windows each connection to "localhost" can lose 2 seconds: IPv6 is tried first, and nothing listens there.
+        server = "127.0.0.1" if self.POSTGRES_SERVER == "localhost" else self.POSTGRES_SERVER
+        return f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{server}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
 
     model_config = SettingsConfigDict(env_file=".env", extra="allow", case_sensitive=True)
 

@@ -71,7 +71,7 @@ def _live_engine():
     if host not in ("localhost", "127.0.0.1") or db != "bankshield":
         raise RuntimeError(f"Refusing live reset: only the local 'bankshield' database is allowed (got {db}@{host}).")
     url = (f"postgresql+psycopg2://{cfg['POSTGRES_USER']}:{cfg['POSTGRES_PASSWORD']}"
-           f"@{host}:{cfg.get('POSTGRES_PORT', '5432')}/{db}")
+           f"@127.0.0.1:{cfg.get('POSTGRES_PORT', '5432')}/{db}")
     return create_engine(url)
 
 
