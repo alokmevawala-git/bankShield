@@ -91,7 +91,8 @@ flowchart LR
 
 | | Threat | Defence | Test | Open |
 | :--- | :--- | :--- | :--- | :--- |
-| T | Audit rows changed, deleted, added or rebuilt | Hash chain, and signatures outside the database | `test_an_edited_row_is_found_whatever_was_edited`, `test_a_deleted_row_is_found`, `test_rebuilding_the_whole_chain_is_found`, `test_cutting_off_the_newest_rows_is_found` | Noticed only when someone runs the check (G49). File and key are on the same machine (G48). Other tables are not protected |
+| T | Audit rows changed, deleted, added or rebuilt | Hash chain, and signatures outside the database | `test_an_edited_row_is_found_whatever_was_edited`, `test_a_deleted_row_is_found`, `test_rebuilding_the_whole_chain_is_found`, `test_cutting_off_the_newest_rows_is_found`, `test_the_thread_finds_a_change_by_itself` | Noticed at the next automatic check, up to 10 minutes later. File and key are on the same machine (G48). Other tables are not protected |
+| R | A change is undone, or the check made to crash, to hide it | The warning stays until the server is restarted; a crash is reported like a break | `test_a_change_is_reported_once_and_stays_visible_after_it_was_undone`, `test_a_check_that_crashes_is_an_alarm` | Unnoticed if it is undone before the next check. No email, so someone must look at the console or the server log |
 | R | Code writes a record around the chain | The database refuses rows without a hash | `test_a_writer_that_goes_around_the_chain_is_refused` | Someone with write access can calculate a hash; the missing signature then shows it |
 | I | Secrets in the audit log or a stolen database | No passwords in records. Passwords are hashed, app secrets encrypted, of session tokens only hashes | `test_zero_credential_audit_sanitization`, `test_the_secret_is_encrypted_with_the_login_key` | Events and incidents are stored readable |
 | D | Stranger fills the audit log | Requests without a valid login write nothing, and wrong passwords are limited | `test_strangers_cannot_write_into_the_log`, `test_many_users_from_one_address_are_limited` | A logged-in user can fill it, under their own name. Old rows are never removed |
@@ -131,6 +132,5 @@ Not checked by the scans: findings of low severity (22, all looked at and harmle
 
 1. Blocking stops an attack on the bank only if `DEMOBANK_BLOCKLIST` is on, and then only from the blocked address and after the first attacks (G56).
 2. Server, keys and audit signatures are on one machine (G48).
-3. Nobody is told when the audit log is broken (G49).
-4. There is no TLS. That is acceptable only on one computer or an isolated network.
-5. The block list and all counters are in the memory of one process (G11).
+3. There is no TLS. That is acceptable only on one computer or an isolated network.
+4. The block list and all counters are in the memory of one process (G11).

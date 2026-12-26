@@ -37,3 +37,7 @@ Reading the audit log, refused requests, notes and closed alerts are now recorde
 ## Changed by G58
 
 `RS.MI-01` (incidents are contained) stays "partly". The demo bank can now refuse blocked addresses itself, but only if this is switched on, a few seconds late, and only by address (`docs/11`, Blocking at the bank).
+
+## Changed by G49
+
+PCI DSS `10.3.4` stays "partly". A changed audit log now raises a warning for managers by itself, but only in the console and the server log (`docs/06`, Tamper Evidence).

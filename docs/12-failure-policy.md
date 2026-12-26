@@ -15,6 +15,7 @@ The rule behind every choice: access and changes fail closed, traffic of unknown
 | Database goes away while a stored event is analysed | 201 with `"analysis": "incomplete"`. A background thread finishes it when the database is back | The event is safe, so the sender must not repeat it |
 | Database down when the server starts | **Closed**: the server does not start | Without the block list it would let known attackers in |
 | The audit record cannot be written | The status change, block, release or login is not done either (same transaction) | No action without its record |
+| The automatic check of the audit log crashes | Reported to managers like a break. If only the database is down, the last result stays | An attacker who can make the check crash must not stay unnoticed |
 | The signature file of the audit log cannot be written | **Open**: the action is done, the rows stay unsigned and the check reports them | See `docs/06`, Tamper Evidence |
 | BankShield is down | The bank keeps working; events wait in its memory | The bank must never depend on its monitoring |
 | The bank cannot get the block list (BankShield down, error, unreadable answer), known attacker | **Closed**: the last list stays in force, and blocks still end on time. One warning is logged, and the bank's `/health` shows `"current": false` | Stopping BankShield must not free an attacker |

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.audit.digest import digest_file_of
+from app.audit.monitor import monitor
 from app.audit.verify import verify
 from app.core.database import get_db
 from app.core.deps import require_roles
@@ -48,12 +49,19 @@ def list_audit_logs(
     return logs
 
 
+@router.get("/status")
+def audit_log_status(_user: User = Depends(require_roles(["manager", "administrator"]))):
+    """The result of the last check, without a new one. The console asks every minute, so this is not recorded; it shows no rows."""
+    return monitor.state()
+
+
 @router.get("/verify")
 def verify_audit_log(request: Request, db: Session = Depends(get_db), user: User = Depends(require_roles(["manager", "administrator"]))):
     """Checks the whole log. status: intact, broken (break_row is the first wrong row) or unsigned (the chain fits together,
     but signatures are missing, so it proves less)."""
     digests = digest_file_of(db.connection())
     report = asdict(verify(db))
+    monitor.note(report["status"], report["message"])
     del report["unsigned"]
     record(db, request, user.username, "AUDIT_LOG_CHECKED", "SUCCESS", status=report["status"], checked_rows=report["checked_rows"])
     db.commit()

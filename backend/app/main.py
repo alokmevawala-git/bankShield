@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from app.audit.monitor import monitor
 from app.core.config import is_weak_key, settings
 from app.core.database import SessionLocal, engine, get_db, is_database_down
 from app.core.limits import BodyLimitMiddleware
@@ -40,7 +41,9 @@ async def lifespan(app: FastAPI):
     if not IPSFirewallCache.sync_cache(force=True):
         raise RuntimeError("The block list could not be loaded")
     backlog.start(SessionLocal)
+    monitor.start(SessionLocal)
     yield
+    monitor.stop()
     backlog.stop()
 
 app = FastAPI(

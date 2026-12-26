@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     AUDIT_SIGNING_KEY: str = ""
     # Where the signatures go. Empty: audit-digests/<server>-<port>-<database>.jsonl. Best on another machine or drive.
     AUDIT_DIGEST_FILE: str = ""
+    # Minutes between two automatic checks of the audit log. 0: no automatic check.
+    AUDIT_CHECK_MINUTES: float = Field(10, ge=0)
 
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"

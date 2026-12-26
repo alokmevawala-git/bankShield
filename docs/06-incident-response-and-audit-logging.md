@@ -84,16 +84,20 @@ A change to the log is not prevented, but it is noticed.
 | `broken` | The log or the digest file was changed. Names the first row that is wrong |
 | `unsigned` | The chain fits together, but some or all signatures are missing: no key, a lost digest file, a server that stopped right after a commit, or a row added from outside. Look at the rows, then `python scripts/audit_log.py accept` signs them and records that a person did so |
 
+4. **Alarm.** The server runs this check by itself 10 seconds after its start and then every 10 minutes (`AUDIT_CHECK_MINUTES`, 0 switches it off). If the log is broken, not fully signed, or the check crashes, managers and administrators see a warning on every page of the console, and the server log gets one line (`AUDIT LOG BROKEN: ...`). The check looks twice before it reports a break. The warning stays until the server is restarted, even if someone changes the log back. Analysts are not told, because they may not read the log. The console asks `GET /api/v1/audit/status` every minute; this shows no rows and is not recorded.
+
 The signing key is `AUDIT_SIGNING_KEY` in `backend/.env`, created by the setup scripts. It is never in the repository or the database. An auditor needs only the public key and a copy of the digest file: `python scripts/audit_log.py verify --public-key HEX --digests FILE`.
 
 **What it cannot do**
 * Someone who controls both this server and the signing key can forge the log. Someone who can change both the database and the digest file can cut off the newest rows in both. Copying the digest file to another machine regularly closes this for everything up to the last copy; BankShield does not do that by itself.
 * Rows from before the upgrade are protected only from the upgrade on. The row `AUDIT_CHAIN_STARTED` says how many there are.
 * It cannot tell whether an entry was true when it was written, and it does not notice actions that were never logged.
-* It finds changes only when someone runs the check. Nothing raises an alert by itself.
+* A change is noticed at the next check, so up to about 10 minutes later. A change that is undone before the check stays unnoticed.
+* Nobody gets an email or a message on the phone: someone must have the console open or read the server log. Whoever controls the server can stop the alarm; an outside check is `scripts/audit_log.py verify`, which ends with exit code 0 only if the log is intact.
+* The result is in the memory of one server process and is lost at a restart. The first check after it finds a remaining break again.
 * The key cannot be replaced: old signatures would no longer be valid. A database that is deleted and created again at the same address reports `broken` until its old file in `audit-digests/` is moved away.
 
-**Cost** (development computer, PostgreSQL 16, one row per commit): a write takes 4.7 ms instead of 1.8 ms (median). With 8 writers at once, 313 instead of 884 rows per second, because rows are chained one at a time. Checking takes about 0.4 s for 1,500 rows and 2.5 s for 10,000, and grows with the log.
+**Cost** (development computer, PostgreSQL 16, one row per commit): a write takes 4.7 ms instead of 1.8 ms (median). With 8 writers at once, 313 instead of 884 rows per second, because rows are chained one at a time. Checking takes about 0.4 s for 1,500 rows and 2.5 s for 10,000, and grows with the log. The automatic check reads the whole log each time, so with a very large log it runs less often and never takes more than about 5% of the time.
 
 Not done: revoking `UPDATE` and `DELETE` on `audit_logs` for the application's database user. It owns the table and could grant them back, so this needs a second database user.
 

@@ -9,6 +9,7 @@ import AuditView from './views/AuditView';
 import GrcView from './views/GrcView';
 import IpsView from './views/IpsView';
 import LoginModal from './components/LoginModal';
+import AuditAlarm from './components/AuditAlarm';
 
 export default function App() {
   const { user, logout, loading } = useAuth();
@@ -87,6 +88,8 @@ export default function App() {
           );
         })}
       </nav>
+
+      <AuditAlarm role={user.role} onOpen={() => setActiveTab('audit')} />
 
       {/* Main Content View */}
       <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
