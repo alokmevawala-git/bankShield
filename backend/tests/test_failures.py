@@ -16,7 +16,6 @@ from app.core import middleware
 from app.core.database import Base, get_db, is_database_down
 from app.core.middleware import IPSFirewallCache
 from app.core.migrate import _config
-from app.core.security import create_access_token
 from app.detection import engine as detection
 from app.detection.engine import ANALYSIS_INCOMPLETE, Backlog, process_security_event
 from app.main import app as api
@@ -28,7 +27,7 @@ from app.models.ips import BlockedIP
 from app.models.risk import EntityRisk, RiskContribution
 from app.models.telemetry import SecurityEvent
 from app.services.incident_service import transition_incident_status
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session as login_of
 
 START = datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc)
 ATTACKER, STRANGER = "198.51.100.66", "198.51.100.77"
@@ -199,7 +198,7 @@ def test_the_backlog_waits_while_the_database_is_away(db, make_db, monkeypatch, 
 # ---------------------------------------------------------------- the API without a database
 def test_without_a_database_the_api_refuses_and_says_try_again(no_database):
     client = TestClient(api, raise_server_exceptions=False)
-    session = {"Authorization": f"Bearer {create_access_token(subject='admin', role='administrator')}"}
+    session = login_of("admin")
     event = {"source": "web", "event_type": "x", "source_ip": ATTACKER, "resource": "/"}
     for r in (client.post("/api/v1/auth/login", json={"username": "admin", "password": "AdminPass123!"}),
               client.get("/api/v1/auth/me", headers=session),  # a valid token is not enough: the account may be disabled

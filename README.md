@@ -58,6 +58,10 @@ backend\.venv-win\Scripts\python scripts\ingest_token.py
 ```powershell
 backend\.venv-win\Scripts\python scripts\audit_log.py key
 ```
+- Setup also creates the key that signs logins. If you set up before 2026-12-28, run this before you upgrade the database:
+```powershell
+backend\.venv-win\Scripts\python scripts\mfa.py key
+```
 ```powershell
 cd backend; .\.venv-win\Scripts\python seed.py; cd ..
 ```
@@ -107,7 +111,9 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
 | **Administrator** | `admin` | `AdminPass123!` | Full unrestricted administrative access and system configuration |
 | **Customer** | `demo_user` | `UserPass123!` | Standard retail banking user (demonstrates RBAC restrictions) |
 
-> **Demo credentials only.** These accounts exist so the lab and simulations can log in. They are created by `backend/seed.py` on a local, throwaway database. Never reuse them, never deploy them, and never expose the platform to a network with them in place. Change every password and the `SECRET_KEY` in `backend/.env` for anything beyond a local demo.
+At the first login the console shows a key for an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis). Every later login asks for its six-digit code. Lost phone: `python scripts/mfa.py reset USERNAME`. Details: [docs/04](docs/04-auth-and-rbac.md).
+
+> **Demo credentials only.** These accounts exist for the demo. They are created by `backend/seed.py` on a local, throwaway database. Never reuse them, never deploy them, and never expose the platform to a network with them in place. Change every password and the `SECRET_KEY` in `backend/.env` for anything beyond a local demo.
 
 ---
 

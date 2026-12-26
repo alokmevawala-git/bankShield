@@ -1,13 +1,12 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(app)
 
 def get_token(username, password):
-    res = client.post("/api/v1/auth/login", json={"username": username, "password": password})
-    return res.json()["access_token"]
+    return session(username)["Authorization"].removeprefix("Bearer ")
 
 def test_incident_auto_creation_and_risk_scoring():
     # 1. Trigger brute force alert

@@ -6,8 +6,23 @@ from sqlalchemy import create_engine, text
 
 # Set before the app is imported. Environment variables win over backend/.env, so tests never use the real token.
 os.environ["INGEST_TOKEN"] = "test-only-ingest-token-0123456789abcdef"
+os.environ["SECRET_KEY"] = "test-only-login-key-0123456789abcdef"
 
 INGEST_HEADERS = {"Authorization": f"Bearer {os.environ['INGEST_TOKEN']}"}
+
+
+def session(username, role=None):
+    """Header of a logged-in user. The tests use the real local database, so they never log in there: that would register a
+    second factor for its accounts and lock their owner out. test_auth.py tests the login on databases of its own."""
+    from app.core.security import create_access_token
+    return {"Authorization": f"Bearer {create_access_token(subject=username, role=role or username)}"}
+
+
+@pytest.fixture(autouse=True)
+def no_old_attempts():
+    from app.auth import attempts
+    for limiter in attempts.ALL:
+        limiter.clear()
 
 
 @pytest.fixture

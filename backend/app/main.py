@@ -1,15 +1,18 @@
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from app.core.config import settings
+from app.core.config import is_weak_key, settings
 from app.core.database import SessionLocal, engine, get_db, is_database_down
+from app.core.limits import BodyLimitMiddleware
 from app.core.migrate import require_current
 from app.core.middleware import IPSFirewallMiddleware, IPSFirewallCache
+from app.utils.untrusted import protect_logs
 from app.api.v1.auth import router as auth_router
 from app.api.v1.events import router as events_router
 from app.api.v1.detections import router as detections_router
@@ -25,6 +28,9 @@ from app.risk.engine import refresh_ranks
 async def lifespan(app: FastAPI):
     """Loads what the server needs before it answers anything: block list and unfinished events. Without the database it does
     not start (fail closed): it would not know who is blocked."""
+    protect_logs()
+    if is_weak_key(settings.SECRET_KEY):
+        raise RuntimeError("SECRET_KEY is missing, too short or the public example, so anyone could sign a login. Run: python scripts/mfa.py key")
     require_current(engine)
     if not settings.AUDIT_SIGNING_KEY:
         logging.getLogger("bankshield.audit").warning("No AUDIT_SIGNING_KEY: the audit log is chained but not signed. Run scripts/audit_log.py key")
@@ -52,6 +58,18 @@ def database_error(request, error):
         raise error
     logging.getLogger("bankshield.database").error("%s %r refused, the database is down: %s", request.method, request.url.path, type(error).__name__)
     return JSONResponse({"detail": "The database is not available. Try again later."}, status.HTTP_503_SERVICE_UNAVAILABLE, {"Retry-After": "5"})
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request, error):
+    """Says what is wrong without repeating the input: it can hold a password, or a value that JSON cannot express."""
+    detail = [{k: e[k] for k in ("type", "loc", "msg")} for e in error.errors()]
+    if request.url.path == f"{settings.API_V1_STR}/events" and request.method == "POST":
+        # The sender has a valid token, so this is an event we will never see.
+        logging.getLogger("bankshield.ingest").warning("Refused an invalid event: %s", [(d["loc"], d["msg"]) for d in detail][:5])
+    return JSONResponse({"detail": detail}, 422)
+
+# Innermost: a blocked client is refused before its body is read
+app.add_middleware(BodyLimitMiddleware)
 
 # 1. Perimeter IPS Firewall Middleware (inspects client IP before reaching routes)
 app.add_middleware(IPSFirewallMiddleware)

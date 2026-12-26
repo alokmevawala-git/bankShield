@@ -27,6 +27,7 @@ _BACKSLASH_ESCAPE = re.compile(r"\\(?:x([0-9a-f]{2})|u([0-9a-f]{4}))", re.I)
 _ENTITY = re.compile(r"&(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,31});", re.I)
 _ODD_SPACE = re.compile(r"[\t\v\f\r\x85\xa0]")
 _ELLIPSIS = "\u2026"
+_PLAIN_WORD = re.compile(r"[\w.]*")
 
 
 def _decode_once(text: str) -> str:
@@ -96,11 +97,23 @@ def inspection_views(texts: List[str], language_views=None) -> Iterator[str]:
 
 
 def event_texts(event) -> List[str]:
-    """The attacker-controlled strings of an event: the resource and every string metadata value."""
-    texts = [event.resource or ""]
+    """The attacker-controlled strings of an event: the resource, all text in the metadata at any depth, the names of
+    parameters and the user name. Names that are one plain word cannot hold a payload and are left out, to save time."""
+    texts, names, nested = [event.resource or ""], [event.username or ""], []
     if isinstance(event.metadata_json, dict):
         texts += [v for v in event.metadata_json.values() if isinstance(v, str)]
-    return texts
+        names += event.metadata_json
+        nested = [v for v in event.metadata_json.values() if isinstance(v, (dict, list))]
+    while nested:
+        item = nested.pop()
+        if isinstance(item, dict):
+            names += item
+        for value in item.values() if isinstance(item, dict) else item:
+            if isinstance(value, str):
+                texts.append(value)
+            elif isinstance(value, (dict, list)):
+                nested.append(value)
+    return texts + [n for n in names if not _PLAIN_WORD.fullmatch(n)]
 
 
 def first_match(event, patterns, language_views=None) -> Optional[re.Match]:

@@ -6,13 +6,14 @@ from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 
 from app.core.database import get_db, is_database_down
-from app.core.deps import require_ingest_token, require_roles
+from app.core.deps import require_roles
+from app.core.limits import limit_events
 from app.models.telemetry import SecurityEvent
 from app.schemas.telemetry import SecurityEventCreate, SecurityEventOut, EventStatsSummary
 
 router = APIRouter(prefix="/events", tags=["Telemetry & Events"])
 
-@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ingest_token)])
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_events)])
 def ingest_security_event(
     event_in: SecurityEventCreate,
     db: Session = Depends(get_db)
@@ -22,17 +23,18 @@ def ingest_security_event(
     the detection engine on it before answering.
 
     201: stored. "analysis" is "done", or "incomplete" if some checks failed; those are repeated later, so do not send it again.
-    503: not stored, because the database is down. Send it again later.
+    503 or 429: not stored, because the database is down or you send too fast. Send it again later.
+    413 or 422: refused, too large or not valid. Sending it again does not help.
     500: it is not known whether it was stored. Sending it again could count it twice.
     """
     db_event = SecurityEvent(
-        timestamp=event_in.timestamp or datetime.now(timezone.utc),
+        timestamp=event_in.timestamp,
         source=event_in.source,
         event_type=event_in.event_type,
         username=event_in.username,
         source_ip=event_in.source_ip,
         resource=event_in.resource,
-        severity=event_in.severity.lower(),
+        severity=event_in.severity,
         metadata_json=event_in.metadata
     )
     db.add(db_event)

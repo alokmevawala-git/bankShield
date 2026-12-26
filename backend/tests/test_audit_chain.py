@@ -19,6 +19,7 @@ from app.audit.verify import accept, verify
 from app.core.database import Base, get_db
 from app.core.migrate import _config, upgrade_database
 from app.main import app as api
+from tests.conftest import session
 from app.models.audit import AuditLog
 from app.models.user import User
 from app.services.audit_service import record_audit_event
@@ -371,17 +372,12 @@ def test_upgrade_without_a_key_says_that_nothing_is_signed(schema, tmp_path):
 
 
 # ---------------------------------------------------------------- API and command line
-def _login(client, name):
-    r = client.post("/api/v1/auth/login", json={"username": name, "password": f"{name.capitalize()}Pass123!"})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
-
 def test_the_real_log_is_not_broken_and_only_managers_may_check():
     client = TestClient(api)
     assert client.get("/api/v1/audit/verify").status_code == 401
-    assert client.get("/api/v1/audit/verify", headers=_login(client, "analyst")).status_code == 403
+    assert client.get("/api/v1/audit/verify", headers=session("analyst")).status_code == 403
     for name in ("manager", "admin"):
-        body = client.get("/api/v1/audit/verify", headers=_login(client, name)).json()
+        body = client.get("/api/v1/audit/verify", headers=session(name)).json()
         assert body["status"] != "broken", body
         assert body["checked_rows"] > 0 and "unsigned" not in body
 
@@ -396,11 +392,12 @@ def test_the_api_names_the_first_changed_row(schema, tmp_path):
             yield s
     with Session(engine) as s:
         s.add(User(username="manager", email="m@example.com", hashed_password=get_password_hash("ManagerPass123!"), role="manager"))
+        s.add(AuditLog(actor_username="manager", action="TEST", resource="/", result="SUCCESS", ip_address="127.0.0.1"))
         s.commit()
     api.dependency_overrides[get_db] = db
     try:
         client = TestClient(api)
-        headers = _login(client, "manager")
+        headers = session("manager")
         body = client.get("/api/v1/audit/verify", headers=headers).json()
         assert (body["status"], body["checked_rows"], body["public_key"]) == ("intact", 2, digests(engine).public_key)
         run(engine, "UPDATE audit_logs SET actor_username = 'analyst' WHERE id = 2")

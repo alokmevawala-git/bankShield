@@ -1,11 +1,11 @@
 from fastapi.testclient import TestClient
+from tests.conftest import session
 from app.main import app
 
 client = TestClient(app)
 
 def get_token(username, password):
-    res = client.post("/api/v1/auth/login", json={"username": username, "password": password})
-    return res.json()["access_token"]
+    return session(username)["Authorization"].removeprefix("Bearer ")
 
 def test_audit_rbac_restriction():
     analyst_token = get_token("analyst", "AnalystPass123!")

@@ -5,6 +5,7 @@ live:    HTTP POST to a running BankShield /api/v1/events (PostgreSQL). Events a
 """
 import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -105,7 +106,8 @@ def replay_live(events, base_url="http://127.0.0.1:8000/api/v1", token=None):
         for e in events:
             body = {k: e[k] for k in ("source", "event_type", "username", "source_ip", "resource", "severity", "metadata")}
             body["timestamp"] = e["timestamp"].isoformat()
-            r = c.post(f"{base_url}/events", json=body)
+            while (r := c.post(f"{base_url}/events", json=body)).status_code == 429:  # too fast: the event was not stored
+                time.sleep(0.2)
             r.raise_for_status()
             by_event_id[r.json()["event_id"]] = e
     eng = _live_engine()

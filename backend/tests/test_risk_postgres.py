@@ -10,19 +10,14 @@ from app.core.database import SessionLocal
 from app.main import app as api
 from app.risk.config import ACTIVE
 from app.risk.engine import refresh_ranks
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(api)
 
 
-def _login(user, password):
-    r = client.post("/api/v1/auth/login", json={"username": user, "password": password})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
-
 @pytest.fixture(scope="module")
 def analyst():
-    return _login("analyst", "AnalystPass123!")
+    return session("analyst")
 
 
 def test_parallel_events_lose_no_points(analyst):
@@ -52,7 +47,7 @@ def test_api_rights_and_errors(analyst):
     assert client.get("/api/v1/risk/entities/user/nobody-here", headers=analyst).status_code == 404
     assert client.get("/api/v1/risk/entities?kind=planet", headers=analyst).status_code == 422
     assert client.get("/api/v1/risk/entities").status_code in (401, 403)
-    assert client.get("/api/v1/risk/entities", headers=_login("demo_user", "UserPass123!")).status_code == 403
+    assert client.get("/api/v1/risk/entities", headers=session("demo_user")).status_code == 403
 
 
 def test_protected_address_is_refused_by_hand_too(analyst):

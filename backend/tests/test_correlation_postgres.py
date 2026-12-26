@@ -15,7 +15,7 @@ from app.core.database import Base, SessionLocal
 from app.core.migrate import _config, require_current, upgrade_database
 from app.main import app as api
 from app.models.correlation import DetectionEntity, IncidentMember
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(api)
 
@@ -47,8 +47,7 @@ def test_database_from_before_alembic_keeps_its_incidents(schema):
 
 
 def _headers():
-    r = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return session("analyst")
 
 
 def _send(user, ip, event_type="web_request", resource="/api/v1/search?q=' OR 1=1--", **metadata):

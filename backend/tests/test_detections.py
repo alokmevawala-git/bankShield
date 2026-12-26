@@ -1,13 +1,12 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(app)
 
 def get_auth_token():
-    res = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    return res.json()["access_token"]
+    return session("analyst")["Authorization"].removeprefix("Bearer ")
 
 def test_sql_injection_detection_rule():
     payload = {

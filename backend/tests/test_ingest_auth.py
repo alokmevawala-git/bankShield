@@ -5,15 +5,14 @@ from pydantic import ValidationError
 from app.core.config import Settings, settings
 from app.core.middleware import IPSFirewallCache
 from app.main import app
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(app, client=("127.0.0.1", 50000))  # a trusted proxy, so X-Forwarded-For counts
 EVENT = {"source": "web", "event_type": "web_request", "source_ip": "192.0.2.50", "resource": "/ingest-auth-test"}
 
 
 def _login():
-    r = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return session("analyst")
 
 
 def _stored():

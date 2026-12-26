@@ -1,6 +1,7 @@
 import requests
 import sys
 
+from console_session import analyst_headers
 from ingest_token import ingest_headers
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -12,14 +13,8 @@ def run_ids_ips_simulation():
 
     hostile_ip = "198.51.100.77"
 
-    # Step 1: Login as Analyst
-    print("[*] Authenticating as SOC Analyst...")
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    if login_res.status_code != 200:
-        print("[!] Failed to login as analyst:", login_res.text)
-        return False
-    token = login_res.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+    # Step 1: Session as Analyst
+    headers = analyst_headers()
 
     # Step 2: Ingest Hostile Command Injection Exploit
     print(f"[*] Attacker ({hostile_ip}) launches remote shell payload against diagnostic endpoint...")

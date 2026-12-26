@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from urllib.parse import parse_qsl
 
 import httpx
+from fastapi.responses import JSONResponse
 
 log = logging.getLogger("demobank.events")
 
@@ -19,6 +20,11 @@ RESET = "/api/v1/auth/password-reset/"
 TRANSFER = "/api/v1/banking/transfer"
 ADMIN = "/api/v1/admin/"
 MAX_RESOURCE = 255  # column size in BankShield
+# A request that is larger could not be reported in full, and an attack could hide in the part that is left out. The bank
+# refuses it, as web servers do. With these limits an event always stays under BankShield's 64 KB.
+MAX_REQUEST = 8192  # path, query and user agent together, in bytes
+MAX_PARAMETERS = 100
+KEEP = 500  # characters kept from each end of a refused query
 SECRET_WORDS = ("password", "token", "secret")
 
 
@@ -47,16 +53,29 @@ def classify(method, path, status, role):
     return "web_request", "info" if ok else "low"
 
 
+def too_large(request):
+    query = request.scope["query_string"]
+    size = len(request.scope.get("raw_path") or request.scope["path"].encode()) + len(query) + len(request.headers.get("user-agent", ""))
+    return size > MAX_REQUEST or query.count(b"&") >= MAX_PARAMETERS
+
+
 def build_event(request, status):
     path = _clean(request.scope["path"])
     details = getattr(request.state, "event", {})  # set by the endpoints: username, role, transfer fields
     event_type, severity = classify(request.method, path, status, details.get("role"))
     metadata = {"app": "demobank", "method": request.method, "status": status,
                 "user_agent": _clean(request.headers.get("user-agent", ""))}
+    query = request.scope["query_string"].decode("latin-1")
+    if too_large(request):
+        metadata.update(request_too_large=True, query_bytes=len(query), user_agent=metadata["user_agent"][:KEEP])
+        path = path[:MAX_RESOURCE]
+        if not any(w in query.lower() for w in SECRET_WORDS):
+            metadata.update(query_start=_clean(query[:KEEP]), query_end=_clean(query[-KEEP:]))
+        query = ""
     if len(path) > MAX_RESOURCE:
         metadata["full_path"] = path  # nothing can hide behind a long path
     # One string per parameter: the rules skip lists, and the prefix stops ?user_agent=... from replacing real fields
-    for name, value in parse_qsl(request.scope["query_string"].decode("latin-1"), keep_blank_values=True):
+    for name, value in parse_qsl(query, keep_blank_values=True):
         key = base = f"param.{_clean(name)}"
         n = 2
         while key in metadata:
@@ -77,8 +96,8 @@ def build_event(request, status):
 
 
 class EventSender:
-    """Sends events one at a time, in order. While BankShield is unreachable, or says that its database is down
-    (503: not stored), they wait in the queue; when the queue is full, new ones are dropped and counted."""
+    """Sends events one at a time, in order. While BankShield is unreachable, or says "not now"
+    (503: its database is down, 429: too many events), they wait in the queue; when the queue is full, new ones are dropped and counted."""
 
     def __init__(self, url, token="", max_queue=10000, retry_s=1.0, transport=None):
         self.url = url
@@ -138,9 +157,9 @@ class EventSender:
                 self.failed += 1
                 log.warning("Event not confirmed: %s", type(e).__name__)
                 return True
-            if r is None or r.status_code == 503:  # certainly not stored, so sending again cannot duplicate it
+            if r is None or r.status_code in (429, 503):  # certainly not stored, so sending again cannot duplicate it
                 if not warned:
-                    log.warning("BankShield is %s at %s, events are waiting", "unreachable" if r is None else "not ready (HTTP 503)", self.url)
+                    log.warning("BankShield is %s at %s, events are waiting", "unreachable" if r is None else f"not ready (HTTP {r.status_code})", self.url)
                     warned = True
                 if self._stop.wait(self._retry_s):
                     self.failed += 1
@@ -166,7 +185,7 @@ def install(app, sender):
     async def record(request, call_next):
         status = 500  # stays 500 if the endpoint raises
         try:
-            response = await call_next(request)
+            response = JSONResponse({"detail": "Request too large"}, 414) if too_large(request) else await call_next(request)
             status = response.status_code
             return response
         finally:

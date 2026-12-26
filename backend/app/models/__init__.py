@@ -1,5 +1,5 @@
 # Re-export all models for unified metadata registration
-from app.models.user import User
+from app.models.user import RefreshToken, User
 from app.models.banking import Account, Transaction
 from app.models.telemetry import SecurityEvent
 from app.models.detection import Detection, RiskScore
@@ -12,6 +12,7 @@ from app.models.risk import EntityRisk, RiskContribution
 
 __all__ = [
     "User",
+    "RefreshToken",
     "Account",
     "Transaction",
     "SecurityEvent",

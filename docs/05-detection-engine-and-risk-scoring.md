@@ -30,6 +30,26 @@ To avoid building bespoke ingestion channels for each component, BankShield norm
 
 ---
 
+### Limits for event senders
+
+| Limit | Value | Answer |
+|---|---|---|
+| Request body, every endpoint | 64 KB (`MAX_BODY_BYTES`) | 413 |
+| Field lengths | The column sizes, for example 50 for `username` and 255 for `resource` | 422 |
+| Values | No NUL characters, half surrogate pairs, NaN or Infinity; at most 10 levels deep; `severity` from the fixed list | 422 |
+| Events per sender address | 100 per second on average, 200 at once (`INGEST_RATE_PER_SECOND`, `INGEST_BURST`; 0 switches it off) | 429 with `Retry-After` |
+
+- Before these limits, one malformed event made the console's event list fail with HTTP 500, and a 1 MB event took 2 s of rule checks.
+- 429 means "not stored, send it again". The demo bank waits and resends, so a burst arrives late but complete, until its queue of
+  10,000 events is full. 413 and 422 are final; the server logs which field was wrong, never its content.
+- The limit is per address, so someone who stole the token and uses it elsewhere cannot use up the bank's share. It is kept in
+  memory, for one server process.
+- The demo bank refuses requests that it could not report in full (path, query and user agent over 8 KB together, or more than 100
+  parameters) with HTTP 414. The event then holds the first and last 500 characters of the query, unless it seems to hold a secret.
+  Otherwise an attacker could hide a payload behind padding.
+
+---
+
 ## 2. Detection Engine Architecture
 
 The detection engine runs on every ingested event before the request is answered. If a rule crashes, the others still run (`docs/12`). It applies deterministic, rule-based heuristics against single events or rolling time windows.
@@ -126,3 +146,24 @@ You can answer directly from the persisted record:
 * Repetition (Repeated attempts): **9 pts**
 * **Total = 88 / 100 (CRITICAL)**
 
+---
+
+## Untrusted Text and Dates
+
+Attackers choose much of what an event says. The tests in `backend/tests/test_poisoning.py` try to use that against the platform. The first four worked on PostgreSQL before P6.5. The forged log entry was shown with a direct call to the logger; no request that reaches it was found. The missing defence in the last row was found by reading.
+
+| Attack | What happened | Now |
+| :--- | :--- | :--- |
+| Hide a payload in a list, an object, a parameter name or the user name | The payload rules did not see it | They read all text of an event, at any depth |
+| One event dated 2099 | Risk points fade relative to the newest event, so all later alerts on that address counted for nothing and it was never blocked | A date more than 5 minutes ahead or 5 years back is replaced by the time of arrival; the claimed one is kept as `bankshield.claimed_time` |
+| One event dated in the year 9999 | The event list failed for every analyst | As above |
+| Log in with a name that is too long or holds a NUL character | HTTP 500 and no audit record | 401 like any other name, and recorded with hidden characters written out |
+| Line breaks or terminal codes in text that reaches the server log | Forged log entries | Hidden characters are written out (`\x0a`), and the lines of a traceback are marked |
+| Invisible or direction-changing characters in names | `admin` and a copy with an invisible character looked the same | The console shows them, for example `admin⟨U+200B⟩` |
+| HTML in any field | Nothing, React does not run it | Checked in the browser |
+| `X-Forwarded-For` sent to the demo bank from the same computer | The attacker chose the address in the event | The bank ignores the header |
+
+Limits:
+- A wrong date within the allowed range is believed, for example from a sender whose clock is hours behind.
+- An address from which five or more people logged in is not blocked automatically, because it may be an office. An attacker with five accounts can use that. The incident is still opened, and if the logins are older than a day, a note says that the address was spared.
+- Anyone can raise another user's risk by failing logins with that name. It can open a ticket but never blocks.

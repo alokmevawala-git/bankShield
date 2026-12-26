@@ -1,6 +1,7 @@
 import time
 import requests
 
+from console_session import analyst_headers
 from ingest_token import ingest_headers
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -42,8 +43,7 @@ def run_transaction_anomaly():
         )
         time.sleep(0.1)
 
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+    headers = analyst_headers()
 
     detections = requests.get(f"{BASE_URL}/detections?severity=medium", headers=headers).json()
     print(f"\n[+] Total transaction anomaly detections found: {len(detections)}")

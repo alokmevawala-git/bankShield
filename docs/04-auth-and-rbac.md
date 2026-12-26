@@ -1,33 +1,55 @@
 # 04 - Authentication & Role-Based Access Control (RBAC)
 
-## Authentication Architecture
+## Login
 
-BankShield implements a stateless, token-based authentication mechanism using **JSON Web Tokens (JWT)** and cryptographic password hashing with **bcrypt**.
+Every account needs two things to log in: its password and a six-digit code from an authenticator app. There is no switch to turn the code off.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User as Analyst / Manager / Admin
-    participant Client as React Dashboard
-    participant API as FastAPI Backend
-    participant DB as PostgreSQL
+    participant Client as React console
+    participant API as FastAPI backend
 
-    User->>Client: Enters credentials (username, password)
-    Client->>API: POST /api/v1/auth/login (OAuth2 Password Request)
-    API->>DB: Fetch user by username
-    DB-->>API: User record (including hashed_password)
-    API->>API: Verify password using passlib (bcrypt)
-    alt Invalid Password
-        API-->>Client: 401 Unauthorized + write AUDIT_LOG (FAILURE)
-    else Valid Password
-        API->>API: Generate JWT (sub=username, role=user.role, exp=...)
-        API->>DB: Write AUDIT_LOG (LOGIN_SUCCESS)
-        API-->>Client: 200 OK { access_token, token_type: "bearer" }
+    User->>Client: username and password
+    Client->>API: POST /auth/login
+    API-->>Client: mfa = "setup" or "code", and a 5-minute token that only allows the next step
+    opt First login
+        Client->>API: POST /auth/mfa/setup
+        API-->>Client: new secret key, typed into the app by the user
     end
-    Client->>API: GET /api/v1/incidents (Authorization: Bearer <token>)
-    API->>API: Decode JWT & Validate signature + role
-    API-->>Client: Return authorized payload
+    User->>Client: six-digit code
+    Client->>API: POST /auth/mfa/verify
+    API-->>Client: access token (15 minutes) and refresh token (cookie)
+    loop When the access token has expired
+        Client->>API: POST /auth/session/refresh
+        API-->>Client: new access token and new refresh token
+    end
+    Client->>API: POST /auth/session/logout
 ```
+
+| Part | How it works | Code |
+| :--- | :--- | :--- |
+| Password | bcrypt. Unknown users take as long as known ones and get the same answer | `app/core/security.py` |
+| Code | TOTP (RFC 6238): SHA-1, 6 digits, 30 seconds, one step of clock difference allowed. A code works once. Tested with the values of the RFC | `app/auth/totp.py` |
+| Secret of the app | Encrypted in the database with a key made from `SECRET_KEY`, shown once | `app/auth/totp.py` |
+| Access token | JWT, 15 minutes, kept only in the memory of the page. Role and "active" are read from the database for every request | `app/core/deps.py` |
+| Refresh token | Random, only its hash is stored. In a cookie that scripts cannot read and other sites cannot send. A session ends after 60 minutes without a refresh, and always after 8 hours | `app/auth/sessions.py` |
+| Rotation | A refresh token works once. If a used one comes back, someone copied it, so the whole session ends (audit: `AUTH_REFRESH_REUSED`) | `app/auth/sessions.py` |
+| Guessing | 5 wrong passwords per user and address, 30 per address, 5 wrong codes per user, each in 5 minutes. Then 429 | `app/auth/attempts.py` |
+
+**One exception to rotation.** A page that is reloaded during a refresh never receives the new token. The old one therefore works again for 30 seconds, as long as nobody used its replacement, and the replacement becomes invalid. Without this, a quick reload logged the user out and was recorded as a theft (seen in the browser).
+
+**Lost phone:** `python scripts/mfa.py reset USERNAME` on the server. All sessions of the user end and the next login sets up a new app. The reset is in the audit log.
+
+### Limits
+
+- **The first login is trusted.** Until a user has set up the app, the password alone is enough to do it. Someone who knows the password could be first. The demo passwords are public, so set up every account before others can reach the server.
+- A code can be passed on by a fake login page within its 30 seconds. Only hardware keys or passkeys prevent that.
+- `SECRET_KEY` signs logins and protects the app secrets. Who can read `backend/.env` can log in as anyone; the simulations use that on purpose (`scripts/console_session.py`). After changing the key, reset every user with `scripts/mfa.py`. The server does not start with the old public example key.
+- Logout ends the session, but an access token that was already handed out works until it expires, at most 15 minutes.
+- Attempts are counted in memory, for one server process. A restart clears them.
+- Someone at the same address as an analyst (a shared office address) can block that analyst's login for 5 minutes.
 
 ---
 
@@ -52,38 +74,7 @@ The system specifies three internal operational roles:
 
 ## Implementation Details
 
-### 1. Password Hashing
-Password hashing is handled via `passlib[bcrypt]`:
-```python
-from passlib.context import CryptContext
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
-
-def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
-```
-
-### 2. JWT Generation & Validation
-Tokens are signed with a symmetric secret key using `HS256`:
-```python
-from datetime import datetime, timedelta, timezone
-from jose import JWTError, jwt
-
-SECRET_KEY = "CHANGE_IN_PRODUCTION_ENV"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
-
-def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
-    to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-```
-
-### 3. Role-Based FastAPI Dependencies
+### Role-Based FastAPI Dependencies
 Route access is enforced using FastAPI's dependency injection system:
 
 ```python
@@ -126,5 +117,5 @@ def change_user_role(id: str, role: str, user = Depends(require_role(["administr
 ## Security Best Practices
 1. **Never commit secrets**: Store `SECRET_KEY`, `POSTGRES_PASSWORD`, etc., in `.env`.
 2. **Explicit error messages**: Authentication failures should return generic `Incorrect username or password` to prevent username enumeration attacks.
-3. **Audit every auth event**: Every login failure, token issuance, and permission denial triggers an entry in `audit_logs`.
+3. **Audit every auth event**: Accepted passwords, wrong passwords and codes, logins, logouts, enrolments, resets and reused refresh tokens are in `audit_logs`. Refused attempts (429) are not, or an attacker could fill the log.
 

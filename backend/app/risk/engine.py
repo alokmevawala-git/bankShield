@@ -14,7 +14,7 @@ from app.correlation.entities import is_shared_ip
 from app.models.audit import AuditLog
 from app.models.correlation import IncidentMember
 from app.models.detection import Detection
-from app.models.incident import Incident
+from app.models.incident import Incident, IncidentNote
 from app.models.risk import EntityRisk, RiskContribution
 from app.models.telemetry import SecurityEvent
 from app.risk import config as settings
@@ -84,6 +84,7 @@ def _act(event, detections, changes, config, db) -> Optional[Detection]:
         if row.kind == "ip" and detections and row.level == "QUARANTINE" and row.alert_events >= config.quarantine_alerts:
             if is_shared_ip(event, CORRELATION.shared_ip_users, db, timedelta(days=config.shared_ip_days)):
                 logger.warning("Not blocking %s (risk %.0f): many people use it, so a person must decide", row.value, result["score"])
+                _tell_analysts(row, db)
             else:
                 _quarantine(row, result, max(d.id for d in detections), db)
     return ticket
@@ -158,6 +159,15 @@ def _escalate(row, result, db):
     db.add(AuditLog(actor_username="system:risk_engine", action="INCIDENT_ESCALATED", resource=f"/api/v1/incidents/{incident.id}", result="SUCCESS",
                     ip_address="127.0.0.1", details={"entity": f"{row.kind}:{row.value}", "risk_score": round(result["score"], 1)}))
     db.commit()
+
+
+def _tell_analysts(row, db):
+    """Once per incident. An attacker with several accounts can log in with each of them to be spared from the block."""
+    text = (f"[SOAR] {row.value} was not blocked automatically: at least {CORRELATION.shared_ip_users} people logged in from it. "
+            "Check whether they are real customers, and block it by hand if not.")
+    if row.incident_id and not db.scalar(select(IncidentNote.id).where(IncidentNote.incident_id == row.incident_id, IncidentNote.note == text).limit(1)):
+        db.add(IncidentNote(incident_id=row.incident_id, note=text))
+        db.commit()
 
 
 def _quarantine(row, result, detection_id, db):

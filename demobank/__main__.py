@@ -11,4 +11,5 @@ if __name__ == "__main__":
     print(f"  Mode: {'HARDENED' if settings.HARDENED else 'VULNERABLE'}", flush=True)
     app = create_app(settings)
     write_files(app.state.engine, settings.FILES_DIR)
-    uvicorn.run(app, host=settings.LISTEN_HOST, port=settings.LISTEN_PORT)
+    # Events carry the address that really connected. By default uvicorn believes X-Forwarded-For from this computer.
+    uvicorn.run(app, host=settings.LISTEN_HOST, port=settings.LISTEN_PORT, proxy_headers=False)

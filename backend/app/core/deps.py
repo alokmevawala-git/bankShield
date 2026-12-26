@@ -1,14 +1,12 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
-from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.security import is_ingest_token
+from app.core.security import is_ingest_token, read_token
 from app.models.user import User
-from app.schemas.auth import TokenData
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
 ingest_scheme = HTTPBearer(auto_error=False, scheme_name="IngestToken", description="Service token for event senders")
@@ -33,17 +31,11 @@ def get_current_user(
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        username: str = payload.get("sub")
-        role: str = payload.get("role")
-        if username is None or role is None:
-            raise credentials_exception
-        token_data = TokenData(username=username, role=role)
-    except JWTError:
+    username = read_token(token, "access")
+    if username is None:
         raise credentials_exception
 
-    user = db.query(User).filter(User.username == token_data.username).first()
+    user = db.query(User).filter(User.username == username).first()
     if user is None or not user.is_active:
         raise credentials_exception
     return user

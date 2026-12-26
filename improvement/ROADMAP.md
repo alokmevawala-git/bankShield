@@ -105,9 +105,9 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 ### P6: Engineering hardening
 - [x] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down). Done 2026-12-27 (`docs/12-failure-policy.md`).
 - [x] 6.2 `X-Forwarded-For` trusted only from configured proxies, with tests. Done 2026-12-27 (`TRUSTED_PROXIES`).
-- [ ] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4).
-- [ ] 6.4 Analyst MFA (TOTP) and refresh-token rotation.
-- [ ] 6.5 Log-injection and event-poisoning tests.
+- [x] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4). Done 2026-12-27 (`docs/05`, Limits for event senders).
+- [x] 6.4 Analyst MFA (TOTP) and refresh-token rotation. Done 2026-12-27: required for all accounts, limits on guessing, lost-phone reset (`docs/04`).
+- [x] 6.5 Log-injection and event-poisoning tests. Done 2026-12-27: seven weaknesses found and fixed (`docs/05`, Untrusted Text and Dates).
 - [ ] 6.6 CSF 2.0 names, PCI DSS clauses checked against the official PDF. ("immutable" was reworded in X2.)
 - [ ] 6.7 STRIDE threat model of the platform.
 - [ ] 6.8 CI security scans (`bandit`, `pip-audit`, `npm audit`).

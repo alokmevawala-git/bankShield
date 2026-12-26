@@ -1,5 +1,6 @@
 import requests
 
+from console_session import analyst_headers
 from ingest_token import ingest_headers
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -33,8 +34,7 @@ def run_sqli_attack():
         print(f"    --> Event Ingested: ID={res.json().get('event_id')}")
         detected = detected and res.ok and res.json()["detections_triggered"] > 0
 
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+    headers = analyst_headers()
 
     detections = requests.get(f"{BASE_URL}/detections?rule_name=SQL_INJECTION_INDICATOR", headers=headers).json()
     print(f"\n[+] Total SQL_INJECTION_INDICATOR detections: {len(detections)}")

@@ -1,18 +1,31 @@
 import re
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
+
+# In the repository since the first version, so everyone knows it.
+PUBLIC_KEY = "supersecret_bankshield_dev_key_replace_in_production_1234567890"
+
+def is_weak_key(key: str) -> bool:
+    return len(key) < 32 or key == PUBLIC_KEY
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "BankShield Security Platform"
     API_V1_STR: str = "/api/v1"
-    SECRET_KEY: str = "supersecret_bankshield_dev_key_replace_in_production_1234567890"
+    # Signs logins and encrypts the secrets of the authenticator apps (scripts/mfa.py key creates it). The server does not start without it.
+    SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 8  # 8 hours
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15  # then the browser gets a new one with its refresh token
     
     # Service token for POST /api/v1/events (scripts/ingest_token.py creates it). Empty: every event is refused.
     INGEST_TOKEN: str = ""
+
+    # Events per second that one sender may send on average, and how many at once. 0: no limit (for a load test).
+    INGEST_RATE_PER_SECOND: float = Field(100, ge=0)
+    INGEST_BURST: int = Field(200, ge=1)
+    # Largest request body, for every endpoint. The rules need about 0.1 s for an event of this size.
+    MAX_BODY_BYTES: int = Field(64 * 1024, ge=1024)
 
     # Off: every serious alert opens its own incident, as before P4.
     CORRELATION_ENABLED: bool = True

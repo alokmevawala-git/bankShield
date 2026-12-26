@@ -40,6 +40,8 @@ if ($LASTEXITCODE -ne 0) { throw "Could not create the ingestion token" }
 # Key that signs the audit log (kept if it already exists). Before the database is created, so its first rows are signed.
 & backend\.venv-win\Scripts\python.exe scripts\audit_log.py key
 if ($LASTEXITCODE -ne 0) { throw "Could not create the audit signing key" }
+& backend\.venv-win\Scripts\python.exe scripts\mfa.py key
+if ($LASTEXITCODE -ne 0) { throw "Could not create the login key" }
 
 # PostgreSQL: private cluster in .pgdata on 127.0.0.1:5440 (no superuser password prompt, no admin rights)
 & (Join-Path $PSScriptRoot "pg-local.ps1") init

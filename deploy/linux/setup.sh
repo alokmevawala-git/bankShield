@@ -98,6 +98,7 @@ psql_super "REVOKE ALL ON DATABASE demobank FROM PUBLIC" >/dev/null
 "$VENV_PY" "$ROOT/scripts/ingest_token.py"
 # Key that signs the audit log (kept if it already exists). Before seeding, so the first rows are signed.
 "$VENV_PY" "$ROOT/scripts/audit_log.py" key
+"$VENV_PY" "$ROOT/scripts/mfa.py" key
 chmod 600 "$ROOT/backend/.env"
 
 # --- 8. Seed both databases (idempotent) -----------------------------------------------

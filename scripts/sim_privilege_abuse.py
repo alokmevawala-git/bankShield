@@ -1,5 +1,6 @@
 import requests
 
+from console_session import analyst_headers
 from ingest_token import ingest_headers
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -10,9 +11,7 @@ def run_privilege_abuse():
     print("="*60)
 
     # 1. Login as Analyst (unprivileged for audit trail viewing)
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    token = login_res.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = analyst_headers()
 
     # 2. Attempt to read Manager-only audit trail
     print("[*] Analyst user attempting to access restricted endpoint: GET /api/v1/audit...")

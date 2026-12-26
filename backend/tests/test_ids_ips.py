@@ -4,17 +4,15 @@ import uuid
 from fastapi.testclient import TestClient
 from app.main import app
 
-from tests.conftest import INGEST_HEADERS
+from tests.conftest import INGEST_HEADERS, session
 
 client = TestClient(app, client=("127.0.0.1", 50000))  # a trusted proxy, so X-Forwarded-For counts
 
 def get_analyst_token():
-    res = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    return res.json()["access_token"]
+    return session("analyst")["Authorization"].removeprefix("Bearer ")
 
 def get_customer_token():
-    res = client.post("/api/v1/auth/login", json={"username": "demo_user", "password": "UserPass123!"})
-    return res.json()["access_token"]
+    return session("demo_user")["Authorization"].removeprefix("Bearer ")
 
 def test_command_injection_heuristic_and_auto_quarantine():
     """

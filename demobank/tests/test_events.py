@@ -118,6 +118,34 @@ def test_attacker_cannot_hide_a_payload(bank):
     assert ev[-1]["source_ip"] == "testclient"
 
 
+def _event_size(event):
+    return len(json.dumps(event, ensure_ascii=False).encode())
+
+
+@pytest.mark.parametrize("path,headers", [
+    ("/x?q=" + "a" * 9000 + "%27+OR+1%3D1--", {}), ("/x?" + "&".join(["a=1"] * 101), {}), ("/" + "a" * 9000, {}), ("/x", {"User-Agent": "a" * 9000})])
+def test_a_request_too_large_to_report_is_refused_and_reported(bank, path, headers):
+    c, ev = bank()
+    assert c.get(path, headers=headers).status_code == 414
+    m = ev[-1]["metadata"]
+    assert m["status"] == 414 and m["request_too_large"] and _event_size(ev[-1]) < 5000
+    if "OR" in path:
+        assert m["query_end"].endswith("%27+OR+1%3D1--")  # padding in front of an attack does not hide it
+
+
+def test_no_secrets_in_the_event_of_a_refused_request(bank):
+    c, ev = bank()
+    assert c.get("/x", params={"a": "a" * 9000, "access_token": "my-session"}).status_code == 414
+    assert "my-session" not in json.dumps(ev[-1])
+
+
+@pytest.mark.parametrize("query", ["a=" + "%01" * 2700, "a=" + "%22" * 2700, "&".join(["%00=" + "%ff" * 26] * 98), "a=" + "%F0%9F%98%80" * 670])
+def test_the_largest_accepted_request_fits_into_an_event(bank, query):
+    c, ev = bank()
+    assert 7000 < len(query) and c.get("/x?" + query).status_code == 404
+    assert "request_too_large" not in ev[-1]["metadata"] and _event_size(ev[-1]) < 64 * 1024
+
+
 def test_unhandled_error_is_recorded_and_a_broken_sender_does_not_break_the_bank(make):
     c = make()
     c.app.state.sender = ev = Recorder()
@@ -176,9 +204,9 @@ def test_sender_never_repeats_an_event_that_may_have_arrived():
     assert calls == [0, 1, 2, 3] and (s.sent, s.failed) == (1, 3)
 
 
-def test_sender_waits_while_bankshield_has_no_database():
-    """503 means that the event was not stored, so it is sent again, and the later ones wait behind it."""
-    answers, got = [503, 503], []
+def test_sender_waits_while_bankshield_says_not_now():
+    """503 and 429 mean that the event was not stored, so it is sent again, and the later ones wait behind it."""
+    answers, got = [503, 429, 503], []
 
     def handler(request):
         if answers:
@@ -211,3 +239,19 @@ def test_sender_drops_when_full_and_stops_quickly_when_unreachable():
 def test_events_only_go_to_a_local_address(url):
     with pytest.raises(ValidationError):
         Settings(_env_file=None, BANKSHIELD_EVENTS_URL=url)
+
+
+def test_the_bank_does_not_let_a_client_choose_its_address(monkeypatch):
+    """By default uvicorn takes the client address from X-Forwarded-For for connections from this computer."""
+    import runpy
+
+    import uvicorn
+
+    import demobank.main
+    import demobank.seed
+    started = {}
+    monkeypatch.setattr(uvicorn, "run", lambda app, **options: started.update(options))
+    monkeypatch.setattr(demobank.main, "create_app", lambda settings: type("App", (), {"state": type("S", (), {"engine": None})})())
+    monkeypatch.setattr(demobank.seed, "write_files", lambda *a: None)
+    runpy.run_module("demobank", run_name="__main__")
+    assert started["proxy_headers"] is False

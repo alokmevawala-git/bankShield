@@ -1,40 +1,45 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import api, { refreshSession, setAccessToken, setSessionEndHandler } from '../services/api';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('bankshield_token'));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (token) {
-      api.get('/auth/me')
-        .then(res => setUser(res.data))
-        .catch(() => logout())
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
-  }, [token]);
+    localStorage.removeItem('bankshield_token'); // older versions kept the login there
+    setSessionEndHandler(() => setUser(null));
+    refreshSession()
+      .then((data) => setUser({ username: data.username, role: data.role }))
+      .catch(() => {}) // not logged in
+      .finally(() => setLoading(false));
+  }, []);
 
-  const login = async (username, password) => {
-    const res = await api.post('/auth/login', { username, password });
-    localStorage.setItem('bankshield_token', res.data.access_token);
-    setToken(res.data.access_token);
-    setUser({ username: res.data.username, role: res.data.role });
-    return res.data;
+  // Step 1. Returns { mfa: 'setup' | 'code', mfa_token }
+  const checkPassword = async (username, password) => (await api.post('/auth/login', { username, password })).data;
+
+  const setUpMfa = async (mfaToken) => (await api.post('/auth/mfa/setup', { mfa_token: mfaToken })).data;
+
+  // Step 2
+  const checkCode = async (mfaToken, code) => {
+    const { data } = await api.post('/auth/mfa/verify', { mfa_token: mfaToken, code });
+    setAccessToken(data.access_token);
+    setUser({ username: data.username, role: data.role });
   };
 
-  const logout = () => {
-    localStorage.removeItem('bankshield_token');
-    setToken(null);
+  const logout = async () => {
+    try {
+      await api.post('/auth/session/logout');
+    } catch {
+      // The server cannot be reached; the session ends by itself after an hour without use.
+    }
+    setAccessToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, checkPassword, setUpMfa, checkCode, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

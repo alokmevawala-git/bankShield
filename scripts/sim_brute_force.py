@@ -1,6 +1,7 @@
 import time
 import requests
 
+from console_session import analyst_headers
 from ingest_token import ingest_headers
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -37,9 +38,7 @@ def run_brute_force_attack():
         time.sleep(0.2)
 
     print("\n[+] Attack simulation finished. Verifying detection and incident creation...")
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})
-    token = login_res.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = analyst_headers()
 
     detections = requests.get(f"{BASE_URL}/detections?rule_name=BRUTE_FORCE_SUSPECTED", headers=headers).json()
     print(f"[+] Total BRUTE_FORCE_SUSPECTED detections found: {len(detections)}")
