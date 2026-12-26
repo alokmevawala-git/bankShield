@@ -1,11 +1,13 @@
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, status
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
-from app.core.database import SessionLocal, engine, get_db
+from app.core.database import SessionLocal, engine, get_db, is_database_down
 from app.core.migrate import require_current
 from app.core.middleware import IPSFirewallMiddleware, IPSFirewallCache
 from app.api.v1.auth import router as auth_router
@@ -16,18 +18,24 @@ from app.api.v1.audit import router as audit_router
 from app.api.v1.grc import router as grc_router
 from app.api.v1.ips import router as ips_router
 from app.api.v1.risk import router as risk_router
+from app.detection.engine import backlog
 from app.risk.engine import refresh_ranks
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Prime in-memory IPS firewall cache with active PostgreSQL ban records on startup."""
+    """Loads what the server needs before it answers anything: block list and unfinished events. Without the database it does
+    not start (fail closed): it would not know who is blocked."""
     require_current(engine)
     if not settings.AUDIT_SIGNING_KEY:
         logging.getLogger("bankshield.audit").warning("No AUDIT_SIGNING_KEY: the audit log is chained but not signed. Run scripts/audit_log.py key")
     with SessionLocal() as db:
         refresh_ranks(db)
-    IPSFirewallCache.sync_cache(force=True)
+        backlog.load(db)
+    if not IPSFirewallCache.sync_cache(force=True):
+        raise RuntimeError("The block list could not be loaded")
+    backlog.start(SessionLocal)
     yield
+    backlog.stop()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -36,6 +44,14 @@ app = FastAPI(
     redoc_url=f"{settings.API_V1_STR}/redoc",
     lifespan=lifespan
 )
+
+@app.exception_handler(SQLAlchemyError)
+def database_error(request, error):
+    """Database down: refuse (nobody is logged in and nothing is done without it), and say that it is worth trying again."""
+    if not is_database_down(error):
+        raise error
+    logging.getLogger("bankshield.database").error("%s %r refused, the database is down: %s", request.method, request.url.path, type(error).__name__)
+    return JSONResponse({"detail": "The database is not available. Try again later."}, status.HTTP_503_SERVICE_UNAVAILABLE, {"Retry-After": "5"})
 
 # 1. Perimeter IPS Firewall Middleware (inspects client IP before reaching routes)
 app.add_middleware(IPSFirewallMiddleware)
@@ -63,7 +79,10 @@ app.include_router(risk_router, prefix=settings.API_V1_STR)
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])
 def health_check(db: Session = Depends(get_db)):
     """Verifies that the API service and PostgreSQL database are healthy."""
-    db.execute(text("SELECT 1"))
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse({"status": "unhealthy", "service": settings.PROJECT_NAME, "database": "unreachable"}, status.HTTP_503_SERVICE_UNAVAILABLE)
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,

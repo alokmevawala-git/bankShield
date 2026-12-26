@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from app.models.correlation import DetectionEntity
 from app.models.detection import Detection, RiskScore
 from app.models.telemetry import SecurityEvent
 from app.services.incident_service import check_and_create_incident
@@ -37,6 +38,13 @@ def determine_actor_privilege(username: str, db: Session) -> float:
     if user.role in ("manager", "analyst"):
         return 12.0
     return 8.0  # standard customer
+
+def finish_alert(detection: Detection, db: Session) -> None:
+    """Score and incident of an alert. Does only what is missing: an earlier run may have been cut short in between."""
+    if not detection.risk_score:
+        calculate_and_store_risk(detection.id, db)
+    elif not db.query(DetectionEntity.id).filter(DetectionEntity.detection_id == detection.id).first():
+        check_and_create_incident(detection, detection.risk_score, db)
 
 def calculate_and_store_risk(detection_id: int, db: Session) -> RiskScore:
     """

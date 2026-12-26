@@ -176,6 +176,24 @@ def test_sender_never_repeats_an_event_that_may_have_arrived():
     assert calls == [0, 1, 2, 3] and (s.sent, s.failed) == (1, 3)
 
 
+def test_sender_waits_while_bankshield_has_no_database():
+    """503 means that the event was not stored, so it is sent again, and the later ones wait behind it."""
+    answers, got = [503, 503], []
+
+    def handler(request):
+        if answers:
+            return httpx.Response(answers.pop())
+        got.append(json.loads(request.content)["n"])
+        return httpx.Response(201)
+    s = EventSender("http://127.0.0.1:1/events", retry_s=0.01, transport=httpx.MockTransport(handler))
+    for n in range(4):
+        s.put({"n": n})
+    s.start()
+    _wait(lambda: s.sent == 4)
+    s.stop()
+    assert got == [0, 1, 2, 3] and s.failed == 0
+
+
 def test_sender_drops_when_full_and_stops_quickly_when_unreachable():
     def handler(request):
         raise httpx.ConnectError("down")

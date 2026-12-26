@@ -77,8 +77,8 @@ def build_event(request, status):
 
 
 class EventSender:
-    """Sends events one at a time, in order. While BankShield is unreachable they wait in the queue; when the queue is
-    full, new ones are dropped and counted."""
+    """Sends events one at a time, in order. While BankShield is unreachable, or says that its database is down
+    (503: not stored), they wait in the queue; when the queue is full, new ones are dropped and counted."""
 
     def __init__(self, url, token="", max_queue=10000, retry_s=1.0, transport=None):
         self.url = url
@@ -132,18 +132,20 @@ class EventSender:
         while True:
             try:
                 r = client.post(self.url, json=event)
-            except (httpx.ConnectError, httpx.ConnectTimeout):  # never arrived, so sending again cannot duplicate it
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                r = None
+            except Exception as e:  # for example a read timeout: it may have arrived, so do not send it twice
+                self.failed += 1
+                log.warning("Event not confirmed: %s", type(e).__name__)
+                return True
+            if r is None or r.status_code == 503:  # certainly not stored, so sending again cannot duplicate it
                 if not warned:
-                    log.warning("BankShield is unreachable at %s, events are waiting", self.url)
+                    log.warning("BankShield is %s at %s, events are waiting", "unreachable" if r is None else "not ready (HTTP 503)", self.url)
                     warned = True
                 if self._stop.wait(self._retry_s):
                     self.failed += 1
                     return False
                 continue
-            except Exception as e:  # for example a read timeout: it may have arrived, so do not send it twice
-                self.failed += 1
-                log.warning("Event not confirmed: %s", type(e).__name__)
-                return True
             if r.status_code == 201:
                 self.sent += 1
             else:

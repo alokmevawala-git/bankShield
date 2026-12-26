@@ -5,6 +5,7 @@ from sqlalchemy import func
 from typing import Optional
 
 from app.core.config import settings
+from app.core.database import is_database_down
 from app.models.correlation import IncidentMember
 from app.models.incident import Incident, IncidentNote
 from app.models.detection import Detection, RiskScore
@@ -44,9 +45,11 @@ def check_and_create_incident(detection: Detection, risk_score: RiskScore, db: S
         detection_id = detection.id
         try:
             return correlate(detection, risk_score, serious, db)
-        except Exception:
-            # A fault in correlation must never hide an alert: fall back to one incident for this alert.
+        except Exception as error:
             db.rollback()
+            if is_database_down(error):
+                raise  # finished later (detection/engine.py), and then in the right incident
+            # A fault in correlation must never hide an alert: fall back to one incident for this alert.
             log.exception("Correlation failed for detection %s", detection_id)
     if not serious:
         return None
@@ -106,10 +109,7 @@ def transition_incident_status(
         raise PermissionError(f"Role '{actor_role}' is not authorized to transition incident to '{target_status}'. Requires 'manager' or 'administrator'.")
 
     incident.status = target_status
-    db.commit()
-    db.refresh(incident)
-
-    # Audit record for status transition
+    # Audit record in the same transaction: no change without its record
     audit_entry = AuditLog(
         actor_username=actor_username,
         action="INCIDENT_STATUS_TRANSITION",
@@ -120,6 +120,7 @@ def transition_incident_status(
     )
     db.add(audit_entry)
     db.commit()
+    db.refresh(incident)
 
     return incident
 

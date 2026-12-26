@@ -85,7 +85,7 @@ class IPSService:
         db.refresh(record)
 
         # Update in-memory firewall cache immediately
-        IPSFirewallCache.add(ip_address)
+        IPSFirewallCache.add(ip_address, expires_at)
 
         return record
 

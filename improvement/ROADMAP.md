@@ -103,7 +103,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 5.6 Low-and-slow comparison: per-event versus accumulated. RQ2 table in `lab/results/risk.md`; also compared with a simple count. C2 and C4 held out until P8.6.
 
 ### P6: Engineering hardening
-- [ ] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down).
+- [x] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down). Done 2026-12-27 (`docs/12-failure-policy.md`).
 - [x] 6.2 `X-Forwarded-For` trusted only from configured proxies, with tests. Done 2026-12-27 (`TRUSTED_PROXIES`).
 - [ ] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4).
 - [ ] 6.4 Analyst MFA (TOTP) and refresh-token rotation.

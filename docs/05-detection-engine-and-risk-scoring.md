@@ -32,7 +32,7 @@ To avoid building bespoke ingestion channels for each component, BankShield norm
 
 ## 2. Detection Engine Architecture
 
-The detection engine runs synchronously or asynchronously on every ingested event. It applies deterministic, rule-based heuristics against single events or rolling time windows.
+The detection engine runs on every ingested event before the request is answered. If a rule crashes, the others still run (`docs/12`). It applies deterministic, rule-based heuristics against single events or rolling time windows.
 
 ```
 +--------------------------------------------------------------+

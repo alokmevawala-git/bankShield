@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, Query, status, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.exc import SQLAlchemyError
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 
-from app.core.database import get_db
+from app.core.database import get_db, is_database_down
 from app.core.deps import require_ingest_token, require_roles
 from app.models.telemetry import SecurityEvent
 from app.schemas.telemetry import SecurityEventCreate, SecurityEventOut, EventStatsSummary
@@ -14,12 +15,15 @@ router = APIRouter(prefix="/events", tags=["Telemetry & Events"])
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ingest_token)])
 def ingest_security_event(
     event_in: SecurityEventCreate,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     """
-    Ingests a normalized security event from a sender with the service token, persists to PostgreSQL, and dispatches
-    to the Detection Engine asynchronously.
+    Ingests a normalized security event from a sender with the service token, persists to PostgreSQL, and runs
+    the detection engine on it before answering.
+
+    201: stored. "analysis" is "done", or "incomplete" if some checks failed; those are repeated later, so do not send it again.
+    503: not stored, because the database is down. Send it again later.
+    500: it is not known whether it was stored. Sending it again could count it twice.
     """
     db_event = SecurityEvent(
         timestamp=event_in.timestamp or datetime.now(timezone.utc),
@@ -32,17 +36,29 @@ def ingest_security_event(
         metadata_json=event_in.metadata
     )
     db.add(db_event)
-    db.commit()
-    db.refresh(db_event)
+    db.flush()  # if the database is down, this is where it shows, and the answer is 503 (main.py)
+    event_id, timestamp = db_event.id, db_event.timestamp
+    try:
+        db.commit()
+    except Exception as error:
+        if is_database_down(error):
+            raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "The database went away; the event may or may not be stored")
+        raise
 
     # Dispatch to Detection Engine
     from app.detection.engine import process_security_event
-    detections = process_security_event(db_event.id, db)
+    detections = process_security_event(event_id, db)
+    try:
+        complete = db_event.analysis == "done"
+    except SQLAlchemyError:  # the database went away after the event was stored
+        db.rollback()
+        complete = False
 
     return {
         "status": "ingested",
-        "event_id": db_event.id,
-        "timestamp": db_event.timestamp.isoformat(),
+        "event_id": event_id,
+        "timestamp": timestamp.isoformat(),
+        "analysis": "done" if complete else "incomplete",
         "detections_triggered": len(detections)
     }
 

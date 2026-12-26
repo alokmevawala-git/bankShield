@@ -65,6 +65,7 @@ Stores normalized raw security events generated across the application, API, and
 * `resource` (VARCHAR: e.g., `/api/v1/auth/login`, `/api/v1/admin/users`)
 * `severity` (VARCHAR: `info`, `low`, `medium`, `high`, `critical`)
 * `metadata` (JSONB: dynamic extra context such as user-agent, payload snippets, failure reasons)
+* `analysis` (VARCHAR: `pending`, `done`, or `failed` if a rule crashed on the event; see `docs/12`)
 
 ### 5. `detections`
 Created when an ingested event (or cluster of events) trips a rule in the Detection Engine.

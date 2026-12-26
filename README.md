@@ -249,6 +249,7 @@ Detailed engineering guides extracted from the build specification:
 - [**09 — 14-Day Build Plan & Testing Checklist**](docs/09-14-day-build-plan-and-checklist.md)
 - [**10 — Interview Preparation & Resume Guide**](docs/10-interview-prep-and-resume.md)
 - [**11 — Intrusion Detection & Prevention System (IDS/IPS)**](docs/11-ids-ips-active-defense.md)
+- [**12 — Failure Policy (fail open / fail closed)**](docs/12-failure-policy.md)
 
 ---
 

@@ -113,6 +113,10 @@ The firewall uses the address that made the connection. It believes `X-Forwarded
 
 ---
 
+If the database is down, the last known block list stays in force and unknown clients pass (`docs/12-failure-policy.md`).
+
+---
+
 ## 🧪 Simulation Scenario E: Remote Shell Exploit
 
 Execute the automated end-to-end IDS/IPS simulation:

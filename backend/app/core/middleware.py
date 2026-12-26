@@ -1,16 +1,20 @@
 import ipaddress
+import logging
+import threading
 import time
-from typing import Set, Optional
+from typing import Dict, Set, Optional
 from datetime import datetime, timezone
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import is_ingest_token
 from app.correlation.entities import normalize_ip
 from app.models.ips import BlockedIP
+
+log = logging.getLogger("bankshield.ips")
 
 def is_trusted_proxy(ip: str) -> bool:
     address = normalize_ip(ip)
@@ -19,10 +23,18 @@ def is_trusted_proxy(ip: str) -> bool:
 
 
 class IPSFirewallCache:
-    """Thread-safe in-memory cache for ultra-low latency IP quarantine checks."""
+    """In-memory copy of the block list, so that a request needs no database.
+
+    If the database is down, the last known list stays in force: known attackers stay blocked and everyone else gets through
+    (fail open for unknown clients). Refusing everyone would turn a database failure into an outage of the whole API.
+    """
     _blocked_ips: Set[str] = set()
+    _expires: Dict[str, datetime] = {}  # only blocks that end; checked here, so a block ends on time without the database
     _last_sync: float = 0.0
     _sync_interval_seconds: float = 30.0
+    _retry_seconds: float = 5.0  # after a failure; trying at every request would make every request wait
+    _sync_lock = threading.Lock()
+    _changes: int = 0
 
     @classmethod
     def get_client_ip(cls, request: Request) -> str:
@@ -47,61 +59,78 @@ class IPSFirewallCache:
         return normalize_ip(ip) or ip
 
     @classmethod
-    def sync_cache(cls, force: bool = False) -> None:
-        """Syncs in-memory blocklist with active entries in PostgreSQL."""
-        now = time.time()
-        if not force and (now - cls._last_sync < cls._sync_interval_seconds):
-            return
+    def is_due(cls) -> bool:
+        return time.time() - cls._last_sync >= cls._sync_interval_seconds
 
-        db: Optional[Session] = None
+    @classmethod
+    def sync_cache(cls, force: bool = False) -> bool:
+        """Loads the active entries from PostgreSQL if it is time to. False if that failed; the old list then stays.
+        Only one caller loads, the others go on with the list they have."""
+        if not force and not cls.is_due():
+            return True
+        if not cls._sync_lock.acquire(blocking=force):
+            return True
         try:
-            db = SessionLocal()
-            current_time = datetime.now(timezone.utc)
-            active_records = db.query(BlockedIP).filter(
-                BlockedIP.is_active == True
-            ).all()
-
-            valid_ips = set()
-            for record in active_records:
-                if record.expires_at is None:
-                    valid_ips.add(cls._key(record.ip_address))
-                else:
-                    # Ensure timezone awareness comparison
-                    exp = record.expires_at
-                    if exp.tzinfo is None:
-                        exp = exp.replace(tzinfo=timezone.utc)
-                    if exp > current_time:
-                        valid_ips.add(cls._key(record.ip_address))
-                    else:
-                        # Expired: mark inactive
+            cls._last_sync = time.time()
+            changes = cls._changes
+            with SessionLocal() as db:
+                now = datetime.now(timezone.utc)
+                blocked, expires = set(), {}
+                for record in db.query(BlockedIP).filter(BlockedIP.is_active == True):
+                    end = cls._utc(record.expires_at)
+                    if end is not None and end <= now:
                         record.is_active = False
-            
-            db.commit()
-            cls._blocked_ips = valid_ips
-            cls._last_sync = now
-        except Exception as e:
-            # Fail closed or keep existing cache if DB is temporarily unreachable
-            print(f"[!] Warning: Failed to sync IPS firewall cache: {e}")
+                        continue
+                    key = cls._key(record.ip_address)
+                    blocked.add(key)
+                    if end is not None:
+                        expires[key] = end
+                db.commit()
+            if changes == cls._changes:
+                cls._blocked_ips, cls._expires = blocked, expires
+            else:  # an address was blocked or released meanwhile, so what we read may be older than what we have
+                cls._last_sync = 0.0
+            return True
+        except Exception as error:
+            cls._last_sync = time.time() - cls._sync_interval_seconds + cls._retry_seconds
+            log.error("The block list could not be refreshed, the last known one stays in force (%s blocked): %s",
+                      len(cls._blocked_ips), type(error).__name__)
+            return False
         finally:
-            if db:
-                db.close()
+            cls._sync_lock.release()
+
+    @staticmethod
+    def _utc(moment: Optional[datetime]) -> Optional[datetime]:
+        return moment.replace(tzinfo=timezone.utc) if moment is not None and moment.tzinfo is None else moment
 
     @classmethod
     def is_blocked(cls, ip: str) -> bool:
         cls.sync_cache()
-        return cls._key(ip) in cls._blocked_ips
+        key = cls._key(ip)
+        end = cls._expires.get(key)
+        return key in cls._blocked_ips and (end is None or end > datetime.now(timezone.utc))
 
     @classmethod
-    def add(cls, ip: str) -> None:
-        cls._blocked_ips.add(cls._key(ip))
+    def add(cls, ip: str, expires_at: Optional[datetime] = None) -> None:
+        key = cls._key(ip)
+        cls._changes += 1
+        if expires_at is None:
+            cls._expires.pop(key, None)
+        else:
+            cls._expires[key] = cls._utc(expires_at)
+        cls._blocked_ips.add(key)
 
     @classmethod
     def remove(cls, ip: str) -> None:
+        cls._changes += 1
         cls._blocked_ips.discard(cls._key(ip))
+        cls._expires.pop(cls._key(ip), None)
 
     @classmethod
     def clear(cls) -> None:
+        cls._changes += 1
         cls._blocked_ips.clear()
+        cls._expires.clear()
         cls._last_sync = 0.0
 
 
@@ -137,6 +166,9 @@ class IPSFirewallMiddleware(BaseHTTPMiddleware):
 
         client_ip = IPSFirewallCache.get_client_ip(request)
 
+        # The refresh can wait for the database, so it runs in a thread: other requests go on meanwhile
+        if IPSFirewallCache.is_due():
+            await run_in_threadpool(IPSFirewallCache.sync_cache)
         # Check quarantine status
         if IPSFirewallCache.is_blocked(client_ip) and not self.is_trusted_event(request):
             return JSONResponse(
