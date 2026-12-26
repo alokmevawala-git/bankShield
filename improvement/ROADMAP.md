@@ -104,7 +104,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 
 ### P6: Engineering hardening
 - [ ] 6.1 Fail-open / fail-closed policy, documented and tested (engine down, DB down).
-- [ ] 6.2 `X-Forwarded-For` trusted only from configured proxies, with tests.
+- [x] 6.2 `X-Forwarded-For` trusted only from configured proxies, with tests. Done 2026-12-27 (`TRUSTED_PROXIES`).
 - [ ] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4).
 - [ ] 6.4 Analyst MFA (TOTP) and refresh-token rotation.
 - [ ] 6.5 Log-injection and event-poisoning tests.

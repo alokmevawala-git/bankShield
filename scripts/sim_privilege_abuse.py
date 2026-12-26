@@ -20,7 +20,7 @@ def run_privilege_abuse():
     print(f"    --> Response HTTP {res.status_code}: {res.json().get('detail')}")
 
     # 3. Emit security event reflecting policy deviation
-    requests.post(
+    event = requests.post(
         f"{BASE_URL}/events", headers=ingest_headers(),
         json={
             "source": "api",
@@ -35,6 +35,7 @@ def run_privilege_abuse():
 
     detections = requests.get(f"{BASE_URL}/detections?rule_name=PRIVILEGED_ACCESS_ABUSE", headers=headers).json()
     print(f"\n[+] Total PRIVILEGED_ACCESS_ABUSE detections: {len(detections)}")
+    return event.ok and event.json()["detections_triggered"] > 0
 
 if __name__ == "__main__":
     run_privilege_abuse()

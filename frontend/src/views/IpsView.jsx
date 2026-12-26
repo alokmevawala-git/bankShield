@@ -159,7 +159,7 @@ export default function IpsView() {
             <ShieldAlert className="h-4 w-4 text-amber-400" />
           </div>
           <div className="text-2xl font-bold text-slate-100 font-mono mt-2">{soarCount}</div>
-          <div className="text-[10px] text-amber-400 mt-1 font-mono">Score &gt;= 85 Critical triggers</div>
+          <div className="text-[10px] text-amber-400 mt-1 font-mono">Entity risk &gt;= 140, 2+ alert events</div>
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">

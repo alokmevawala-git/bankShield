@@ -45,8 +45,8 @@ export default function AuditView() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-100">Immutable Audit Trail</h2>
-        <p className="text-xs text-slate-400 mt-0.5">Cryptographically non-repudiable log of system actions, role access, and auth events</p>
+        <h2 className="text-xl font-bold text-slate-100">Audit Trail</h2>
+        <p className="text-xs text-slate-400 mt-0.5">Log of system actions, role access and logins. The API offers no way to edit or delete entries.</p>
       </div>
 
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">

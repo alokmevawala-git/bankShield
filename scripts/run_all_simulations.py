@@ -15,11 +15,12 @@ def main():
     print("#"*65)
 
     try:
-        run_brute_force_attack()
-        run_sqli_attack()
-        run_privilege_abuse()
-        run_transaction_anomaly()
-        run_ids_ips_simulation()
+        scenarios = {"A": run_brute_force_attack, "B": run_sqli_attack, "C": run_privilege_abuse,
+                     "D": run_transaction_anomaly, "E": run_ids_ips_simulation}
+        missed = [name for name, run in scenarios.items() if not run()]
+        if missed:
+            print(f"\n[FAILED] Not detected: scenario {', '.join(missed)}", file=sys.stderr)
+            sys.exit(1)
         print("\n" + "="*65)
         print(" [SUCCESS] All 5 controlled attack scenarios executed and verified.")
         print("="*65 + "\n")

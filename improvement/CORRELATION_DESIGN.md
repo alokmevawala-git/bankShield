@@ -63,8 +63,8 @@ BCubed is a standard clustering metric (Amigó et al., 2009, *Information Retrie
 ## Results (short)
 Full tables: `lab/results/correlation.md` and `correlation_tuning.md`. Event-level lab, development campaigns only.
 - **Frozen settings:** 72 h window, 2 shared weak entities. 48 h scores almost the same (0.7399 against 0.7403), so the exact window matters little.
-- **Against one incident per alert:** 7 to 10 alerts per incident at normal load instead of 1, and clearly better grouping everywhere (F1 +21 to +65 points).
-- **Against grouping by source IP only:** clearly better only when many attacks overlap (crowded, fast and normal speed: +2.3 and +6.5 points). Clearly worse on C7 (-6.4 points). No clear difference elsewhere.
+- **Against one incident per alert:** 7 to 10 alerts per incident at normal load instead of 1, and clearly better grouping everywhere (F1 +21 to +62 points).
+- **Against grouping by source IP only:** clearly better only when many attacks overlap (crowded, normal speed: +5.5 points). Clearly worse on C7 (-6.4 points) and at normal load, low-and-slow (-2.6 points). No clear difference elsewhere. Re-run on 2026-12-27 after the S3 fix; before it, crowded and fast was also clearly better (+2.3) and the slow difference was not clear. S3 and C6 misuse the same account, so the engine joins them and is marked down for it.
 - **Weak and strong evidence** matters when addresses are shared or attacks overlap at fast and normal speed (+15 to +21 points). At low-and-slow speed and normal load there is no clear difference.
 - **Tactic order added nothing measurable** on these campaigns, because the lab attacks run in kill-chain order. It is kept because it costs little and orders the chain, but the thesis must not claim a gain from it.
 

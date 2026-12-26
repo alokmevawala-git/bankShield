@@ -12,7 +12,7 @@ Phase 11 introduces active threat containment to BankShield, transforming the pl
 The IDS/IPS vertical adds:
 1. **Perimeter Firewall Middleware**: Sub-millisecond in-memory packet inspection dropping hostile traffic with `HTTP 403 Forbidden` (`SECURITY_QUARANTINE`).
 2. **Advanced IDS Heuristics**: Dedicated detection modules for Remote Code Execution (RCE/Command Injection), Directory Traversal (LFI), and Vulnerability Scanners (Recon).
-3. **SOAR Dynamic Auto-Quarantine**: Automatic firewall isolation when threat alerts reach Critical severity (Composite Risk Score $\ge 85.0$).
+3. **SOAR Dynamic Auto-Quarantine**: Automatic firewall isolation when the accumulated risk of an address reaches 140 and at least two different events raised alerts. Addresses in `QUARANTINE_ALLOW_LIST` are never blocked. See [`RISK_DESIGN.md`](../improvement/RISK_DESIGN.md).
 4. **Analyst SOC Console**: Dedicated React view for monitoring quarantined threat IPs, testing firewall rules in real-time, and performing 1-click ban/unban operations.
 
 ---
@@ -49,8 +49,8 @@ The IDS/IPS vertical adds:
                                                                  │
                                                                  ▼
                                        +----------------------------------------+
-                                       | Multi-Factor Risk Scorer (0 - 100)     |
-                                       | If Risk Score >= 85 (Critical)         |
+                                       | Entity risk, adds up over time         |
+                                       | If >= 140 and 2+ events raised alerts  |
                                        +----------------------------------------+
                                                                  │
                                                                  ▼
@@ -58,7 +58,7 @@ The IDS/IPS vertical adds:
                                        | SOAR Auto-Quarantine (IPSService)      |
                                        |  • Inserts BlockedIP in PostgreSQL     |
                                        |  • Updates in-memory firewall cache    |
-                                       |  • Emits immutable AuditLog record     |
+                                       |  • Emits AuditLog record               |
                                        |  • Attaches note to Incident ticket    |
                                        +----------------------------------------+
 ```
@@ -89,9 +89,9 @@ CREATE INDEX ix_blocked_ips_is_active ON blocked_ips(is_active);
 
 | Rule Name | Target Signatures | Severity | Confidence | Auto-Ban Trigger |
 | :--- | :--- | :---: | :---: | :---: |
-| `COMMAND_INJECTION_EXPLOIT` | `;`, `\|`, `&&`, `$()`, backticks, `/bin/sh`, python reverse shells | Critical | 0.95 | **Yes** ($\ge 85$) |
-| `PATH_TRAVERSAL_INDICATOR` | `../`, `..\`, `%2e%2e%2f`, `/etc/passwd`, `/etc/shadow`, `boot.ini` | High | 0.90 | Contingent on asset |
-| `NETWORK_RECON_SCANNER` | `sqlmap`, `nmap`, `nikto`, `gobuster`, rapid 404 fuzzing clusters | High / Med | 0.85–0.95 | Contingent on asset |
+| `COMMAND_INJECTION_EXPLOIT` | `;`, `\|`, `&&`, `$()`, backticks, `/bin/sh`, python reverse shells | Critical | 0.95 | From the second alerting event |
+| `PATH_TRAVERSAL_INDICATOR` | `../`, `..\`, `%2e%2e%2f`, `/etc/passwd`, `/etc/shadow`, `boot.ini` | High | 0.90 | When the address reaches the limit |
+| `NETWORK_RECON_SCANNER` | `sqlmap`, `nmap`, `nikto`, `gobuster`, rapid 404 fuzzing clusters | High / Med | 0.85–0.95 | When the address reaches the limit |
 
 ---
 
@@ -101,6 +101,15 @@ CREATE INDEX ix_blocked_ips_is_active ON blocked_ips(is_active);
 - `POST /api/v1/ips/block`: Manual IP quarantine by Analyst / Admin.
 - `DELETE /api/v1/ips/unblock/{ip_address}`: Manual release from firewall.
 - `GET /api/v1/ips/status/{ip_address}`: Real-time firewall cache probe.
+
+---
+
+## 🌐 Which client address counts
+
+The firewall uses the address that made the connection. It believes `X-Forwarded-For` only from the proxies in `TRUSTED_PROXIES`
+(default: this machine), and reads it from the right, so a client cannot hide behind a made-up address or get someone else blocked.
+`X-Real-IP` is ignored. If you put a proxy on another machine in front of BankShield, add its address to `TRUSTED_PROXIES` in
+`backend/.env`, for example `TRUSTED_PROXIES=["10.0.0.5"]`, and give Uvicorn the same address in `FORWARDED_ALLOW_IPS`.
 
 ---
 
@@ -115,9 +124,9 @@ Or execute the master harness:
 python scripts/run_all_simulations.py
 ```
 Expected output:
-1. Attacker (`198.51.100.77`) launches `; cat /etc/passwd`.
+1. Attacker (`198.51.100.77`) launches `; cat /etc/passwd` twice.
 2. IDS triggers `COMMAND_INJECTION_EXPLOIT`.
-3. Risk score reaches 87.5 (CRITICAL).
+3. The accumulated risk of the address passes 140, from two alerting events.
 4. SOAR engine quarantines `198.51.100.77`.
 5. Attacker follow-up HTTP requests receive instant `HTTP 403 Forbidden` (`SECURITY_QUARANTINE`).
 6. Analyst unblocks IP via API/Console.

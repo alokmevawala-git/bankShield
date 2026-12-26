@@ -1,0 +1,3612 @@
+{
+ "args": {
+  "name": "p5_fixes",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "speeds": [
+   "fast",
+   "normal",
+   "low-and-slow"
+  ],
+  "noise_ratio": 5.0,
+  "groups": {
+   "development": [
+    "C1",
+    "C3",
+    "C5",
+    "C6",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "development (C7 only)": [
+    "C7"
+   ]
+  }
+ },
+ "git_sha": "945a14b",
+ "summary": {
+  "campaigns": [
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.77,
+     "ci95": [
+      0.7515,
+      0.7885
+     ]
+    },
+    "step_rate": {
+     "mean": 0.88,
+     "ci95": [
+      0.8061,
+      0.9539
+     ]
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.6025,
+     "ci95": [
+      0.5916,
+      0.6133
+     ]
+    },
+    "step_rate": {
+     "mean": 0.75,
+     "ci95": [
+      0.5615,
+      0.9385
+     ]
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.25,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.3333,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.8656,
+     "ci95": [
+      0.8444,
+      0.8868
+     ]
+    },
+    "step_rate": {
+     "mean": 0.6667,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.525,
+     "ci95": [
+      0.4873,
+      0.5627
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.41,
+     "ci95": [
+      0.3949,
+      0.4251
+     ]
+    },
+    "step_rate": {
+     "mean": 0.84,
+     "ci95": [
+      0.7797,
+      0.9003
+     ]
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.6012,
+     "ci95": [
+      0.5887,
+      0.6138
+     ]
+    },
+    "step_rate": {
+     "mean": 0.7,
+     "ci95": [
+      0.5153,
+      0.8847
+     ]
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.175,
+     "ci95": [
+      0.0886,
+      0.2614
+     ]
+    },
+    "step_rate": {
+     "mean": 0.2333,
+     "ci95": [
+      0.1182,
+      0.3485
+     ]
+    },
+    "runs_with_any_detection": 7,
+    "any_detection_ci95": [
+     0.3968,
+     0.8922
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.8688,
+     "ci95": [
+      0.8457,
+      0.8918
+     ]
+    },
+    "step_rate": {
+     "mean": 0.6667,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.2,
+     "ci95": [
+      0.1538,
+      0.2462
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C1",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.4,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 0.8,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C3",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.242,
+     "ci95": [
+      0.211,
+      0.2729
+     ]
+    },
+    "step_rate": {
+     "mean": 0.5,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C5",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.175,
+     "ci95": [
+      0.0886,
+      0.2614
+     ]
+    },
+    "step_rate": {
+     "mean": 0.2333,
+     "ci95": [
+      0.1182,
+      0.3485
+     ]
+    },
+    "runs_with_any_detection": 7,
+    "any_detection_ci95": [
+     0.3968,
+     0.8922
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "C6",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.8656,
+     "ci95": [
+      0.8444,
+      0.8868
+     ]
+    },
+    "step_rate": {
+     "mean": 0.6667,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S1",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.1875,
+     "ci95": [
+      0.1404,
+      0.2346
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S2",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S3",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S4",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development",
+    "campaign": "S5",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development (C7 only)",
+    "campaign": "C7",
+    "speed": "fast",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.705,
+     "ci95": [
+      0.6937,
+      0.7163
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development (C7 only)",
+    "campaign": "C7",
+    "speed": "normal",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.705,
+     "ci95": [
+      0.6937,
+      0.7163
+     ]
+    },
+    "step_rate": {
+     "mean": 1.0,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   },
+   {
+    "group": "development (C7 only)",
+    "campaign": "C7",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "event_rate": {
+     "mean": 0.135,
+     "ci95": [
+      0.1109,
+      0.1591
+     ]
+    },
+    "step_rate": {
+     "mean": 0.5,
+     "ci95": null
+    },
+    "runs_with_any_detection": 10,
+    "any_detection_ci95": [
+     0.7225,
+     1.0
+    ]
+   }
+  ],
+  "benign": [
+   {
+    "group": "development",
+    "speed": "fast",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0247,
+     "ci95": [
+      0.0181,
+      0.0313
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 1462,
+    "incidents": 132
+   },
+   {
+    "group": "development",
+    "speed": "normal",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.018,
+     "ci95": [
+      0.0119,
+      0.024
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 1141,
+    "incidents": 129
+   },
+   {
+    "group": "development",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0036,
+     "ci95": [
+      0.002,
+      0.0051
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 733,
+    "incidents": 139
+   },
+   {
+    "group": "development (C7 only)",
+    "speed": "fast",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0135,
+     "ci95": [
+      0.0127,
+      0.0142
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 182,
+    "incidents": 19
+   },
+   {
+    "group": "development (C7 only)",
+    "speed": "normal",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0132,
+     "ci95": [
+      0.0131,
+      0.0132
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 181,
+    "incidents": 18
+   },
+   {
+    "group": "development (C7 only)",
+    "speed": "low-and-slow",
+    "seeds": 10,
+    "flag_rate": {
+     "mean": 0.0003,
+     "ci95": [
+      0.0,
+      0.0011
+     ]
+    },
+    "hard_negative_flag_rate": {
+     "mean": 0.0,
+     "ci95": null
+    },
+    "detections": 28,
+    "incidents": 28
+   }
+  ]
+ },
+ "runs": [
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 16,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 144,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 24,
+   "hard_negatives": 78,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 22,
+    "IMPOSSIBLE_TRAVEL": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 149,
+   "incidents": 16,
+   "benign_events": 785,
+   "benign_flagged": 23,
+   "hard_negatives": 71,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 21,
+    "IMPOSSIBLE_TRAVEL": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 16,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 5,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 151,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 17,
+   "hard_negatives": 65,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 16,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 135,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 15,
+   "hard_negatives": 80,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "IMPOSSIBLE_TRAVEL": 1,
+    "INSIDER_BULK_ACCESS": 14
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 52,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 151,
+   "incidents": 10,
+   "benign_events": 785,
+   "benign_flagged": 17,
+   "hard_negatives": 86,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 16,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 16,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 26,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 135,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 14,
+   "hard_negatives": 97,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "IMPOSSIBLE_TRAVEL": 3,
+    "INSIDER_BULK_ACCESS": 11
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 144,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 16,
+   "hard_negatives": 94,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "IMPOSSIBLE_TRAVEL": 3,
+    "INSIDER_BULK_ACCESS": 13
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 16,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 143,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 9,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "IMPOSSIBLE_TRAVEL": 3,
+    "INSIDER_BULK_ACCESS": 6
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 5,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 150,
+   "incidents": 11,
+   "benign_events": 785,
+   "benign_flagged": 24,
+   "hard_negatives": 73,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 22,
+    "IMPOSSIBLE_TRAVEL": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "fast",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 15,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 4,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 160,
+   "incidents": 13,
+   "benign_events": 786,
+   "benign_flagged": 35,
+   "hard_negatives": 86,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 33,
+    "IMPOSSIBLE_TRAVEL": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 112,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 13,
+   "hard_negatives": 68,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 12,
+    "ACCUMULATED_RISK": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 9,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 131,
+   "incidents": 16,
+   "benign_events": 786,
+   "benign_flagged": 30,
+   "hard_negatives": 81,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 28,
+    "IMPOSSIBLE_TRAVEL": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 47,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 111,
+   "incidents": 15,
+   "benign_events": 785,
+   "benign_flagged": 11,
+   "hard_negatives": 63,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 11
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 111,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 13,
+   "hard_negatives": 62,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 12,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 52,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 116,
+   "incidents": 10,
+   "benign_events": 785,
+   "benign_flagged": 12,
+   "hard_negatives": 75,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 12
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 50,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 26,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 109,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 10,
+   "hard_negatives": 80,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "IMPOSSIBLE_TRAVEL": 1,
+    "INSIDER_BULK_ACCESS": 8,
+    "ACCUMULATED_RISK": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 9,
+     "steps": 5,
+     "steps_detected": 5
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 113,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 11,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 11
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 106,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 6,
+   "hard_negatives": 69,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "ACCUMULATED_RISK": 1,
+    "INSIDER_BULK_ACCESS": 5
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 49,
+     "steps": 2,
+     "steps_detected": 2
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 113,
+   "incidents": 10,
+   "benign_events": 785,
+   "benign_flagged": 15,
+   "hard_negatives": 75,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 14,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "normal",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 48,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 119,
+   "incidents": 12,
+   "benign_events": 785,
+   "benign_flagged": 20,
+   "hard_negatives": 54,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 19,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 1,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 16,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 68,
+   "incidents": 15,
+   "benign_events": 785,
+   "benign_flagged": 1,
+   "hard_negatives": 76,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 2,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 20,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 77,
+   "incidents": 15,
+   "benign_events": 785,
+   "benign_flagged": 5,
+   "hard_negatives": 70,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 5
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 3,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 22,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 77,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 3,
+   "hard_negatives": 65,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 3
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 4,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 15,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 67,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 2,
+   "hard_negatives": 79,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 1,
+    "IMPOSSIBLE_TRAVEL": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 5,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 25,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 81,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 5,
+   "hard_negatives": 83,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 5
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 6,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 17,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 26,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 68,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 2,
+   "hard_negatives": 78,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 7,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 20,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 76,
+   "incidents": 15,
+   "benign_events": 785,
+   "benign_flagged": 4,
+   "hard_negatives": 73,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 8,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 25,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 29,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 81,
+   "incidents": 12,
+   "benign_events": 786,
+   "benign_flagged": 4,
+   "hard_negatives": 79,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 9,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 18,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 0,
+     "steps": 3,
+     "steps_detected": 0
+    },
+    "C6": {
+     "events": 32,
+     "detected": 27,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 69,
+   "incidents": 13,
+   "benign_events": 785,
+   "benign_flagged": 2,
+   "hard_negatives": 84,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "INSIDER_BULK_ACCESS": 2
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development",
+   "speed": "low-and-slow",
+   "seed": 10,
+   "campaigns": {
+    "C1": {
+     "events": 20,
+     "detected": 8,
+     "steps": 5,
+     "steps_detected": 4
+    },
+    "C3": {
+     "events": 81,
+     "detected": 18,
+     "steps": 2,
+     "steps_detected": 1
+    },
+    "C5": {
+     "events": 4,
+     "detected": 1,
+     "steps": 3,
+     "steps_detected": 1
+    },
+    "C6": {
+     "events": 32,
+     "detected": 28,
+     "steps": 3,
+     "steps_detected": 2
+    },
+    "S1": {
+     "events": 8,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S2": {
+     "events": 3,
+     "detected": 3,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S3": {
+     "events": 1,
+     "detected": 1,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S4": {
+     "events": 6,
+     "detected": 6,
+     "steps": 1,
+     "steps_detected": 1
+    },
+    "S5": {
+     "events": 2,
+     "detected": 2,
+     "steps": 1,
+     "steps_detected": 1
+    }
+   },
+   "detections": 69,
+   "incidents": 14,
+   "benign_events": 785,
+   "benign_flagged": 0,
+   "hard_negatives": 69,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 1,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 22,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 2,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 15,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 19,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 20,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 3,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 30,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 4,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 18,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 5,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 29,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 6,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 29,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 7,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 28,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 8,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 23,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 9,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 19,
+   "incidents": 1,
+   "benign_events": 304,
+   "benign_flagged": 5,
+   "hard_negatives": 29,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "ACCUMULATED_RISK": 1,
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "fast",
+   "seed": 10,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 24,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 1,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 25,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 2,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 15,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 19,
+   "incidents": 1,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 25,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 3,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 28,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 4,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 31,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 5,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 33,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 6,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 25,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 7,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 26,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 8,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 305,
+   "benign_flagged": 4,
+   "hard_negatives": 31,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 9,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 1,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 31,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "normal",
+   "seed": 10,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 14,
+     "steps": 2,
+     "steps_detected": 2
+    }
+   },
+   "detections": 18,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 4,
+   "hard_negatives": 31,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "MULE_FAN_IN_SUSPECTED": 4
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 1,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 3,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 26,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 2,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 3,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 305,
+   "benign_flagged": 0,
+   "hard_negatives": 21,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 3,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 3,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 24,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 4,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 3,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 19,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 5,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 2,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 304,
+   "benign_flagged": 1,
+   "hard_negatives": 18,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {
+    "ACCUMULATED_RISK": 1
+   },
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 6,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 2,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 2,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 33,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 7,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 4,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 4,
+   "incidents": 4,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 29,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 8,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 2,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 2,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 26,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 9,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 3,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 3,
+   "incidents": 3,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 20,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  },
+  {
+   "group": "development (C7 only)",
+   "speed": "low-and-slow",
+   "seed": 10,
+   "campaigns": {
+    "C7": {
+     "events": 20,
+     "detected": 2,
+     "steps": 2,
+     "steps_detected": 1
+    }
+   },
+   "detections": 2,
+   "incidents": 2,
+   "benign_events": 304,
+   "benign_flagged": 0,
+   "hard_negatives": 29,
+   "hard_negatives_flagged": 0,
+   "benign_rules": {},
+   "engine_warnings": {}
+  }
+ ]
+}

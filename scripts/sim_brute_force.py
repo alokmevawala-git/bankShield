@@ -22,7 +22,7 @@ def run_brute_force_attack():
         print(f"    --> Auth API Response HTTP {res.status_code}")
 
         # Also emit normalized security event
-        requests.post(
+        event = requests.post(
             f"{BASE_URL}/events", headers=ingest_headers(),
             json={
                 "source": "web",
@@ -48,6 +48,7 @@ def run_brute_force_attack():
     print(f"[+] Active NEW incidents in triage queue: {len(incidents)}")
     if incidents:
         print(f"    --> Latest Incident: #{incidents[0]['incident_number']} | Title: {incidents[0]['title']}")
+    return event.ok and event.json()["detections_triggered"] > 0
 
 if __name__ == "__main__":
     run_brute_force_attack()

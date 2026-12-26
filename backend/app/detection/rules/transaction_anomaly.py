@@ -2,6 +2,7 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import Optional, Dict, Any
+from app.detection.metadata import number
 from app.models.telemetry import SecurityEvent
 
 HIGH_VALUE_THRESHOLD = 10000.00
@@ -15,7 +16,7 @@ def evaluate_transaction_anomaly(event: SecurityEvent, db: Session) -> Optional[
     if event.event_type != "funds_transferred" or not event.metadata_json:
         return None
 
-    amount = float(event.metadata_json.get("amount", 0.0))
+    amount = number(event.metadata_json, "amount")  # 0 when it is not a number
 
     # Single High-Value Check
     if amount >= HIGH_VALUE_THRESHOLD:

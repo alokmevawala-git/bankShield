@@ -90,7 +90,7 @@ export default function OverviewView() {
             <span className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
             <span className="text-xl font-bold text-emerald-400">OPERATIONAL</span>
           </div>
-          <div className="text-xs text-slate-400 mt-1">PostgreSQL 18 & FastAPI Live</div>
+          <div className="text-xs text-slate-400 mt-1">PostgreSQL & FastAPI</div>
         </div>
       </div>
 

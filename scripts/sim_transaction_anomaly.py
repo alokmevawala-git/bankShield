@@ -12,7 +12,7 @@ def run_transaction_anomaly():
 
     # 1. High Value Single Transfer ($35,000)
     print("[*] Submitting abnormal $35,000.00 wire transfer...")
-    requests.post(
+    transfer = requests.post(
         f"{BASE_URL}/events", headers=ingest_headers(),
         json={
             "source": "api",
@@ -28,7 +28,7 @@ def run_transaction_anomaly():
     # 2. Rapid Velocity Burst (4 transfers within 10 seconds)
     print("[*] Submitting rapid burst of 4 consecutive $4,000 transfers...")
     for i in range(4):
-        requests.post(
+        burst = requests.post(
             f"{BASE_URL}/events", headers=ingest_headers(),
             json={
                 "source": "api",
@@ -47,6 +47,7 @@ def run_transaction_anomaly():
 
     detections = requests.get(f"{BASE_URL}/detections?severity=medium", headers=headers).json()
     print(f"\n[+] Total transaction anomaly detections found: {len(detections)}")
+    return all(r.ok and r.json()["detections_triggered"] > 0 for r in (transfer, burst))
 
 if __name__ == "__main__":
     run_transaction_anomaly()

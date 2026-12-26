@@ -5,7 +5,7 @@ from app.main import app
 
 from tests.conftest import INGEST_HEADERS
 
-client = TestClient(app)
+client = TestClient(app, client=("127.0.0.1", 50000))  # a trusted proxy, so X-Forwarded-For counts
 
 def get_analyst_token():
     res = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "AnalystPass123!"})

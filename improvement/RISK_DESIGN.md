@@ -53,10 +53,10 @@ An address that 5 or more people logged in from within 30 days is not blocked au
 ## Results (short)
 Full tables: `lab/results/risk.md` and `risk_tuning.md`. Event-level lab, development campaigns, seeds 11 to 20.
 - **Frozen settings:** half-life 336 h (14 days), ticket at 70, escalate and quarantine at 140.
-- **RQ2:** at low-and-slow speed, attacks found rise from 50.0% to 88.6% (mean over four streams). C7 is one campaign that goes from 0 to 10 of 10 runs, and it weighs a quarter of that mean. At normal load alone it is 66.7% to 85.6%.
-- **Against a simple count** (5 signals in 30 days): 3.0 points more attacks found (1.6 to 4.3) and fewer false tickets (0.55 against 0.83 per run). A real but small gain: most of the benefit comes from having weak signals at all.
+- **RQ2:** at low-and-slow speed, attacks found rise from 58.3% to 96.9% (mean over four streams; re-run 2026-12-27 after the S3 fix, before it 50.0% to 88.6%). C7 is one campaign that goes from 0 to 10 of 10 runs, and it weighs a quarter of that mean. At normal load alone it is 77.8% to 96.7%.
+- **Against a simple count** (5 signals in 30 days): 3.0 points more attacks found (1.6 to 4.3) and fewer false tickets (0.47 against 0.83 per run). A real but small gain: most of the benefit comes from having weak signals at all.
 - **Ablation:** without weak signals the whole gain disappears. Tactic diversity adds 3.1 points for 0.2 more false tickets per run. **Chain context adds nothing. Fading adds no detection**; it only lowers false tickets slightly. The alert factors for asset and actor change nothing here; severity and confidence only affect how often an address is blocked.
-- **False tickets:** none at normal load, up to 2.3 per run when addresses are shared or customers roam.
+- **False tickets:** none at normal load, up to 1.8 per run when addresses are shared or customers roam.
 - **Wrongful quarantine:** none, except 0.5 to 0.7 per run when attackers and customers share 3 addresses.
 - **Sensitive point:** halving the points of the weak signals loses almost the whole gain (91.5% to 72.8% on the tuning seeds). Other weights matter little.
 
@@ -65,7 +65,7 @@ Changes after the first tuning run and before the final seeds were used: weak si
 ## Known limits
 - 336 h was the longest half-life compared, so the best value may be longer. Half more changed nothing on the tuning seeds.
 - A slow ticket comes late: about 14 days after the start of C5 and 9 days for C7, when money may already be gone.
-- A single denied access (S3) is still never found.
+- A single denied access outside the admin and audit routes is never found. S3 is found since 2026-12-27, by a rule fitted to it.
 - Anyone can raise another user's score by failing logins with that name. This can open a ticket, but never blocks anyone.
 - The lab has only as many kinds of normal behaviour as the author gave it. Real customers change devices, travel and pay large bills more often, so real false-ticket rates will differ.
 - The weak signals were designed by someone who knew the development campaigns.

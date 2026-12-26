@@ -28,12 +28,13 @@ Output: `attacks/out/<run_id>/` with `labels.jsonl` (one row per request), `summ
 | C2 *(held out)* | Web exploitation | scanner probes, SQL injection, path traversal (fake files); command injection is an attempt only (no such endpoint) |
 | C3 | Password spraying | a few common passwords across 40 users, rotated over source IPs |
 | C4 *(held out)* | Structuring | several transfers just under 10,000 into the mule account |
-| C5 | Impossible travel | one user logs in from two source IPs, then transfers (GeoIP mapping is added in P3) |
+| C5 | Impossible travel | one user logs in from two source IPs, then transfers (the P3 rule uses made-up locations) |
 | C6 | Insider bulk access | admin reads 30 accounts, then pulls the user list (no bulk-export endpoint) |
 
 **C2 and C4 are held out** (lab decision): run them for the comparison, never tune detection on their results.
 
 ## Limitations
 - The demo bank has no command-injection or bulk-export endpoint, so those steps are attempts, recorded with a note.
-- Impossible-travel and structuring detectors do not exist yet (P3); these campaigns provide their live traffic.
+- The live results in `results/` are from before P3. The impossible-travel, structuring and insider rules, correlation and entity
+  risk have not been run against these attacks yet.
 - Ground truth says what the attacker did, never whether BankShield caught it.

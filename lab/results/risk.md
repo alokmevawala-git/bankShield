@@ -12,15 +12,15 @@ Development campaigns, seeds 11 to 20, which were not used to choose the setting
 
 | Stream | Speed | Alerts alone | + simple count (5 in 720 h) | + accumulated risk | Accumulated risk minus alerts, points | Accumulated risk minus count, points |
 |---|---|---|---|---|---|---|
-| normal load | fast | 88.9% | 88.9% | 88.9% | +0.0 | +0.0 |
-| normal load | normal | 73.3% (69.2 to 77.4) | 85.6% (81.7 to 89.4) | 88.9% | +15.6 (+11.5 to +19.7) | +3.3 (-0.5 to +7.2) |
-| normal load | low-and-slow | 66.7% | 81.1% (77.3 to 85.0) | 85.6% (81.7 to 89.4) | +18.9 (+15.0 to +22.7) | +4.4 (+0.3 to +8.5) |
-| shared addresses | fast | 77.8% | 77.8% | 84.4% (80.3 to 88.5) | +6.7 (+2.6 to +10.8) | +6.7 (+2.6 to +10.8) |
-| shared addresses | normal | 66.7% | 77.8% | 85.6% (81.7 to 89.4) | +18.9 (+15.0 to +22.7) | +7.8 (+3.9 to +11.6) |
-| shared addresses | low-and-slow | 66.7% | 78.9% (76.4 to 81.4) | 82.2% (78.1 to 86.3) | +15.6 (+11.5 to +19.7) | +3.3 (-0.5 to +7.2) |
-| roaming customers | fast | 88.9% | 88.9% | 88.9% | +0.0 | +0.0 |
-| roaming customers | normal | 73.3% (69.2 to 77.4) | 84.4% (80.3 to 88.5) | 87.8% (85.3 to 90.3) | +14.4 (+10.6 to +18.3) | +3.3 (-0.5 to +7.2) |
-| roaming customers | low-and-slow | 66.7% | 80.0% (76.6 to 83.4) | 86.7% (83.3 to 90.0) | +20.0 (+16.6 to +23.4) | +6.7 (+2.6 to +10.8) |
+| normal load | fast | 100.0% | 100.0% | 100.0% | +0.0 | +0.0 |
+| normal load | normal | 84.4% (80.3 to 88.5) | 96.7% (92.8 to 100.0) | 100.0% | +15.6 (+11.5 to +19.7) | +3.3 (-0.5 to +7.2) |
+| normal load | low-and-slow | 77.8% | 92.2% (88.4 to 96.1) | 96.7% (92.8 to 100.0) | +18.9 (+15.0 to +22.7) | +4.4 (+0.3 to +8.5) |
+| shared addresses | fast | 88.9% | 88.9% | 95.6% (91.5 to 99.7) | +6.7 (+2.6 to +10.8) | +6.7 (+2.6 to +10.8) |
+| shared addresses | normal | 77.8% | 88.9% | 96.7% (92.8 to 100.0) | +18.9 (+15.0 to +22.7) | +7.8 (+3.9 to +11.6) |
+| shared addresses | low-and-slow | 77.8% | 90.0% (87.5 to 92.5) | 93.3% (89.2 to 97.4) | +15.6 (+11.5 to +19.7) | +3.3 (-0.5 to +7.2) |
+| roaming customers | fast | 100.0% | 100.0% | 100.0% | +0.0 | +0.0 |
+| roaming customers | normal | 84.4% (80.3 to 88.5) | 95.6% (91.5 to 99.7) | 98.9% (96.4 to 100.0) | +14.4 (+10.6 to +18.3) | +3.3 (-0.5 to +7.2) |
+| roaming customers | low-and-slow | 77.8% | 91.1% (87.8 to 94.5) | 97.8% (94.4 to 100.0) | +20.0 (+16.6 to +23.4) | +6.7 (+2.6 to +10.8) |
 | C7 | fast | 100.0% | 100.0% | 100.0% | +0.0 | +0.0 |
 | C7 | normal | 100.0% | 100.0% | 100.0% | +0.0 | +0.0 |
 | C7 | low-and-slow | 0.0% | 100.0% | 100.0% | +100.0 | +0.0 |
@@ -49,9 +49,9 @@ Runs in which the attack was found, of 10. *Only by*: missed by the alerts. Dela
 | S2 | fast | 10 | 0 | 0 |  |
 | S2 | normal | 10 | 0 | 0 |  |
 | S2 | low-and-slow | 10 | 0 | 0 |  |
-| S3 | fast | 0 | 0 | 0 |  |
-| S3 | normal | 0 | 0 | 0 |  |
-| S3 | low-and-slow | 0 | 0 | 0 |  |
+| S3 | fast | 10 | 0 | 0 |  |
+| S3 | normal | 10 | 0 | 0 |  |
+| S3 | low-and-slow | 10 | 0 | 0 |  |
 | S4 | fast | 10 | 0 | 0 |  |
 | S4 | normal | 10 | 0 | 0 |  |
 | S4 | low-and-slow | 10 | 0 | 0 |  |
@@ -73,7 +73,7 @@ Per run. *False tickets* come on top of the false alerts. *Benign entities over 
 | normal load | low-and-slow | 3.0 | 6.6 | 0.8 | 0.0 | 0.2 | 5.8 | 0.0 |
 | shared addresses | fast | 17.5 | 0.6 | 0.2 | 0.0 | 0.8 | 8.5 | 0.7 |
 | shared addresses | normal | 10.0 | 2.8 | 0.2 | 0.0 | 0.3 | 8.3 | 0.5 |
-| shared addresses | low-and-slow | 3.0 | 8.9 | 2.5 | 2.3 | 1.8 | 3.3 | 0.5 |
+| shared addresses | low-and-slow | 3.0 | 7.9 | 2.5 | 1.4 | 1.6 | 3.3 | 0.5 |
 | roaming customers | fast | 17.7 | 1.7 | 1.4 | 1.6 | 2.5 | 11.8 | 0.0 |
 | roaming customers | normal | 10.6 | 4.6 | 1.1 | 1.8 | 2.2 | 10.8 | 0.0 |
 | roaming customers | low-and-slow | 3.0 | 7.5 | 2.3 | 0.9 | 1.0 | 5.8 | 0.0 |
@@ -87,14 +87,14 @@ Mean over all streams and speeds. *Lost*: attacks found by the full score minus 
 
 | Method | Attacks found | Lost against the full score | Low-and-slow only | False tickets per run | Quarantines per run | Wrongful per run |
 |---|---:|---|---:|---:|---:|---:|
-| alerts alone | 72.4% | +17.5 (+16.0 to +19.0) | 50.0% | 0.00 | | |
-| accumulated risk | 89.9% |  | 88.6% | 0.55 | 6.41 | 0.14 |
-| simple count (5 in 720 h) | 86.9% | +3.0 (+1.6 to +4.3) | 85.0% | 0.83 |  |  |
-| without weak signals | 72.4% | +17.5 (+16.0 to +19.0) | 50.0% | 0.00 | 6.41 | 0.14 |
-| without fading | 90.5% | -0.6 (-1.3 to +0.2) | 90.3% | 0.70 | 6.41 | 0.14 |
-| without tactic diversity | 86.9% | +3.1 (+1.7 to +4.4) | 84.4% | 0.35 | 6.41 | 0.14 |
-| without chain context | 89.9% | +0.0 | 88.6% | 0.55 | 6.41 | 0.14 |
-| without severity | 89.9% | +0.0 | 88.6% | 0.58 | 5.13 | 0.09 |
-| without confidence | 89.9% | +0.0 | 88.6% | 0.55 | 5.37 | 0.10 |
-| without asset | 89.9% | +0.0 | 88.6% | 0.55 | 6.41 | 0.14 |
-| without actor | 89.9% | +0.0 | 88.6% | 0.55 | 6.41 | 0.14 |
+| alerts alone | 80.7% | +17.5 (+16.0 to +19.0) | 58.3% | 0.00 | | |
+| accumulated risk | 98.2% |  | 96.9% | 0.47 | 6.41 | 0.14 |
+| simple count (5 in 720 h) | 95.3% | +3.0 (+1.6 to +4.3) | 93.3% | 0.83 |  |  |
+| without weak signals | 80.7% | +17.5 (+16.0 to +19.0) | 58.3% | 0.00 | 6.41 | 0.14 |
+| without fading | 98.7% | -0.5 (-1.2 to +0.3) | 98.3% | 0.68 | 6.41 | 0.14 |
+| without tactic diversity | 95.2% | +3.1 (+1.7 to +4.4) | 92.8% | 0.28 | 6.41 | 0.14 |
+| without chain context | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |
+| without severity | 98.2% | +0.0 | 96.9% | 0.52 | 5.13 | 0.09 |
+| without confidence | 98.2% | +0.0 | 96.9% | 0.47 | 5.37 | 0.10 |
+| without asset | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |
+| without actor | 98.2% | +0.0 | 96.9% | 0.47 | 6.41 | 0.14 |

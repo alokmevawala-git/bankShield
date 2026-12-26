@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # Addresses or networks that are never blocked, by the system or by hand: your own servers, proxies and offices.
     QUARANTINE_ALLOW_LIST: List[str] = ["127.0.0.1", "::1"]
 
+    # Proxies (addresses or networks) whose X-Forwarded-For header is believed. Anyone else could write any address in it.
+    # Uvicorn reads the header too, for connections from FORWARDED_ALLOW_IPS (default 127.0.0.1): set both the same.
+    TRUSTED_PROXIES: List[str] = ["127.0.0.1", "::1"]
+
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"
     POSTGRES_PASSWORD: str = "BankShieldSecurePass123!"

@@ -8,6 +8,7 @@ lab/out/risk. Every method is then computed from the same evidence with the engi
 """
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import multiprocessing as mp
@@ -34,6 +35,18 @@ from app.risk.model import State, add, breakdown, level  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
 CACHE = Path(__file__).resolve().parent / "out" / "risk"
+
+
+def code_version():
+    """Changes with every edit to the rules, the engine, the generator or the campaigns, so old replays are never reused."""
+    root = Path(__file__).resolve().parents[1]
+    files = sorted([*(root / "backend/app").rglob("*.py"), *(root / "backend/app").rglob("*.json"), *(root / "lab").glob("*.py"), *(root / "lab/scenarios").glob("*")])
+    digest = hashlib.sha256()
+    for f in files:
+        digest.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()[:12]
+
+
 SPEEDS = sorted(PROFILES, key=PROFILES.get)
 STREAMS = ("normal load", "shared addresses", "roaming customers", "C7")
 TUNE_SEEDS, FINAL_SEEDS = range(1, 6), range(11, 21)
@@ -58,7 +71,7 @@ def roam(events, labels, seed):
 def replay(job):
     """Runs one stream through the engine and returns everything the methods below need."""
     stream, speed, seed = job
-    path = CACHE / f"{stream.replace(' ', '_')}-{speed}-{seed}.pkl"
+    path = CACHE / code_version() / f"{stream.replace(' ', '_')}-{speed}-{seed}.pkl"
     if path.exists():
         return pickle.loads(path.read_bytes())
     events, labels = build_stream(["C7"] if stream == "C7" else holdout.development_ids(), speed, seed)
@@ -99,7 +112,7 @@ def replay(job):
             logins[e["source_ip"]].append((e["timestamp"], e["username"].lower()))
     out = {"job": job, "attacks": start, "alerted": alerted, "false_alerts": false_alerts, "items": items, "engine_tickets": engine_tickets, "engine_blocked": engine_blocked, "logins": dict(logins),
            "benign_ips": {e["source_ip"] for e in events if not labels[e["lab_id"]]["attack"]}}
-    CACHE.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pickle.dumps(out))
     return out
 

@@ -7,7 +7,7 @@ from app.core.middleware import IPSFirewallCache
 from app.main import app
 from tests.conftest import INGEST_HEADERS
 
-client = TestClient(app)
+client = TestClient(app, client=("127.0.0.1", 50000))  # a trusted proxy, so X-Forwarded-For counts
 EVENT = {"source": "web", "event_type": "web_request", "source_ip": "192.0.2.50", "resource": "/ingest-auth-test"}
 
 

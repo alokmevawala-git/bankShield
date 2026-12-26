@@ -12,21 +12,25 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5 done. All are pushed (P5 in the commit titled "P5.1-P5.6").
+**State:** P0 to P5 done and pushed. The fixes of 2026-12-27 (I7, I9, I21, I23, G8/6.2, labels, docs) are pushed in the commit titled "P6.2 and fixes".
 
-**Next:**
-1. Check that CI is green for the last push: `gh run list`.
-2. Then **P6, step 6.1** (fail policy). P6 and P7 are recommended, P8 is mandatory; ask the user about the deadline (Q1) before spending time on P6 and P7.
+**Next: X2, tamper-evident audit log** (the user asked for it on 2026-12-27, Q9). Sources: `RESEARCH_AND_ADDONS.md` 2.7 and row B4.
+- **What it must do:** each row stores a hash of its content plus the previous row's hash. A signed digest of the latest hash is written outside the database, because a chain kept only in the database can be rebuilt by anyone who can write to it. A verify function and an endpoint (manager and administrator only) say whether the log is intact and which row breaks first. Demo and tests: edit, delete, insert, reorder a row, cut off the newest rows, rebuild the whole chain; each must be found.
+- **Where:** `models/audit.py`; rows are created in 8 places with `AuditLog(...)` (`auth.py` twice, `incident_service.py` twice, `ips_service.py` twice, `correlation/engine.py`, `risk/engine.py`) and in `services/audit_service.py`, so hash in one place that none can skip. Next migration is `0004`; existing rows (about 1,500 locally) need a decision: chain them at upgrade and record that the chain only proves things from then on.
+- **Watch out for:** two requests writing at once (`correlation/engine.py` already uses `pg_advisory_xact_lock`), a stable text form of time and JSON on PostgreSQL and on SQLite (the lab), where the signing key lives (never in the repo or the database), and lab speed.
+- **Say plainly what it cannot do:** someone who controls both the server and the key can still forge the log, and rows newer than the last digest are protected only by the chain.
+- **After it works:** the console can say "Tamper-evident audit trail" with the check result, and G13 and the wording in `docs/` can be closed.
+- Do not commit without asking. After X2: ask about P6 or P8 and the deadline (Q1). P6 and P7 are recommended, P8 is mandatory.
 
-**Results of P5** (development campaigns, event-level lab; the author wrote attacks, rules, signals and engine): `lab/results/risk.md`. Low-and-slow attacks found: 50.0% with alerts alone, 85.0% with a simple count, 88.6% with accumulated risk. The gain comes from weak signals; chain context adds nothing. Design: `RISK_DESIGN.md`.
+**Results of P5** (development campaigns, event-level lab; the author wrote attacks, rules, signals and engine): `lab/results/risk.md`. Low-and-slow attacks found: 58.3% with alerts alone, 93.3% with a simple count, 96.9% with accumulated risk (re-run 2026-12-27; before the S3 fix 50.0, 85.0 and 88.6%, with the same gain). The gain comes from weak signals; chain context adds nothing. Design: `RISK_DESIGN.md`.
 
-**Results of P4** (development campaigns, event-level lab; the author wrote attacks, rules and engine): `lab/results/correlation.md`. 7 to 10 alerts per incident at normal load, before 1. Clearly better than one incident per alert everywhere; clearly better than IP-only grouping only under crowded load, and worse on C7. Tactic order had no measurable effect. Design: `CORRELATION_DESIGN.md`.
+**Results of P4** (development campaigns, event-level lab; the author wrote attacks, rules and engine): `lab/results/correlation.md`. 7 to 10 alerts per incident at normal load, before 1. Clearly better than one incident per alert everywhere; clearly better than IP-only grouping only under crowded load at normal speed, and worse on C7 and at normal load low-and-slow (re-run 2026-12-27). Tactic order had no measurable effect. Design: `CORRELATION_DESIGN.md`.
 
 **Results of P3** (development data, event-level lab; the author wrote both attacks and rules): `lab/results/p3_before_after.md`. C6 86.6/86.9/86.6% of events (fast/normal/slow), C7 70/70/0%, C3 60.2/60.1/20.4%, C5 25.0/7.5/0%. Benign flagged: 360 of 23,553 in the development stream (333 are the misused analyst account's own normal reads, G29) and 80 of 9,122 in C7 (all school fees, G28).
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (287 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (321 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (112 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -40,10 +44,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6 Engineering hardening** (not started). P0, P1, P2, P2b, P3, P4 and P5 are done |
-| Current step | P5 finished (5.1 to 5.6). Next: 6.1 |
-| Status | P4 pushed (`1d0e138`, CI green). P5 built, tested, measured and pushed (commit "P5.1-P5.6"). Backend 287/287, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
-| Next action | Ask the user: P6 or P8 next, depending on the deadline (Q1). No phase has been started after P5. |
+| Current phase | **P6 Engineering hardening** (only 6.2 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
+| Current step | P5 finished (5.1 to 5.6). 6.2 done early. Next: X2 |
+| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. Backend 321/321, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
+| Next action | Build X2 (tamper-evident audit log), see section 0. Then ask the user: P6 or P8, depending on the deadline (Q1). |
 | Blocked? | No |
 
 ---
@@ -61,7 +65,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | Not started | | | |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | Only 6.2 done, as a bug fix. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -120,8 +124,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I5 | 2026-12-26 | P0 | Silent winget install of PostgreSQL set an unknown superuser password (server on port 5433, listening on 0.0.0.0); Windows blocks uninstall; PowerShell execution policy blocks scripts | Could not use the system server | Resolved | `deploy/windows/pg-local.ps1` creates a private cluster in `.pgdata` on 127.0.0.1:5440 with a generated password (git-ignored); `backend/.env` uses port 5440. Run scripts with `powershell -ExecutionPolicy Bypass -File`. The old system server is unused; stop its service to close the 0.0.0.0 exposure |
 | I8 | 2026-12-26 | P0 | `seed.py` and `app/models/__init__.py` never registered `BlockedIP`, so a fresh DB lacked `blocked_ips` (3 IPS/privilege tests failed) | README test claim only true on an older DB | Resolved | Exported `BlockedIP`, imported in `seed.py`; 25/25 pass |
 | I6 | 2026-12-26 | P2 | Scanner-fuzzing rule (`NETWORK_RECON_FUZZING`) uses `datetime.now()`, so it cannot fire on simulated timestamps | That rule is not testable in the lab | Open | Fix in P3 or P6 (use `event.timestamp`); noted in `lab/README.md` |
-| I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim wrong | Open (confirmed 2026-12-26: 0 detections on a clean DB) | Fix the rule or the scenario in P3 |
-| I9 | 2026-12-26 | P0 | Simulation harness prints SUCCESS regardless; only scenario E asserts. Counts also accumulate across runs and pytest (seen again in the fresh clone: C printed 1, but that detection came from pytest). `requests` was missing from requirements | A to D cannot fail | Partly fixed (`requests` added) | Add assertions and a clean-DB reset to the harness (P6) |
+| I7 | 2026-12-26 | P2 | Original scenario C (privilege abuse) produces no detection: `/api/v1/audit` is not in `ADMIN_RESOURCES` | README claim wrong | Resolved 2026-12-27 | A refused request (`unauthorized_access_attempt`) to `/api/v1/audit` now alerts; an allowed read never does. S3 goes from 0 to 100% at every speed. The rule was fitted to this one known scenario, so that is no evidence of general accuracy |
+| I9 | 2026-12-26 | P0 | Simulation harness prints SUCCESS regardless; only scenario E asserts. Counts also accumulate across runs and pytest (seen again in the fresh clone: C printed 1, but that detection came from pytest). `requests` was missing from requirements | A to D cannot fail | Mostly resolved 2026-12-27 | Each scenario now checks the alerts of its own events, and the harness exits with an error if one is missed. A clean-DB reset is still missing (P6) |
 | I10 | 2026-12-26 | P0 | P0 re-check found: `setup.ps1` required `psql` on PATH (not set by the installer) and never seeded the DB; CI never seeded the DB; `npm audit` reports 3 vulnerabilities (axios, follow-redirects, vite: 2 high, 1 critical) | Fresh clone and CI would fail; frontend deps vulnerable | Setup and CI fixed; npm Open | Update frontend deps in P6 and re-run `npm audit` |
 | I11 | 2026-12-26 | P2 | `ips_service.evaluate_auto_quarantine` builds `IncidentNote(author_username=...)`, a field that does not exist (model needs `author_id`, a non-null FK). The IP is still quarantined, but the SOAR containment note is never written (9 failures in the live run) | Incident audit trail loses the auto-mitigation entry; warning in logs | Resolved 2026-12-26 (P5) | A note without an author now means that the system wrote it (`author_id` may be empty) |
 | I12 | 2026-12-26 | P0 | Fresh-clone check: `setup.ps1` hangs forever after `initdb`, because `pg-local.ps1` used `Start-Process -Wait`, which also waits for the PostgreSQL server | Setup never finishes on a new Windows machine (hidden when the cluster is already running) | Resolved | Wait only for `pg_ctl` (`-PassThru` and `WaitForExit`). Second fresh clone: setup 84 s with cached pip packages, 25/25 and 26/26 tests, lint and build pass. `baseline-v0` still has the bug |
@@ -133,8 +137,9 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I18 | 2026-12-26 | P2b | VBox unattended install does not install `openssh-server` in the final system (only the installer has sshd) | Host could reach port 2222 but got connection aborts; no SSH into the VM | Resolved 2026-12-26 | Installed it from the VM console (`apt-get install -y openssh-server`). For the user's own VM, tick "Install OpenSSH server" in the installer |
 | I19 | 2026-12-26 | P2b | On Ubuntu the private `.pgdata` cluster failed to start: `could not create lock file /var/run/postgresql/.s.PGSQL.5440.lock: Permission denied` (Debian defaults the socket dir to a root-owned path) | `deploy/linux/setup.sh` aborted at the cluster start | Resolved 2026-12-26 | `setup.sh` now appends `unix_socket_directories = '<PG_DATA>'` to postgresql.conf |
 | I20 | 2026-12-26 | P2b | `attacks/live_rehearsal.sh` preflight grepped `'"vulnerable"'` but the health JSON is `"warning":"intentionally vulnerable"`, so the check failed | Rehearsal aborted before any attack (cosmetic; attack code checks vulnerability itself) | Resolved 2026-12-26 | Grep changed to `vulnerable` |
-| I21 | 2026-12-26 | P3 | The older transfer rule runs `float()` on `amount` without a check, so a transfer event whose amount is not a number raises an error during detection (found by reading, not run) | One malformed event from a trusted sender is not fully analysed | Open | Use `app/detection/metadata.number()` there too (P6.5). The new rules already do |
+| I21 | 2026-12-26 | P3 | The older transfer rule runs `float()` on `amount` without a check, so a transfer event whose amount is not a number raises an error during detection (confirmed live 2026-12-27: HTTP 500, the event was stored but not analysed) | One malformed event from a trusted sender is not fully analysed | Resolved 2026-12-27 | Uses `app/detection/metadata.number()` like the newer rules; 14 tests with broken amounts |
 | I22 | 2026-12-26 | P5 | Changing the half-life made the stored order of risky entities wrong | The list of highest risk was in the wrong order | Resolved 2026-12-26 | The order is recomputed at every start |
+| I23 | 2026-12-27 | P5 | `lab.risk_eval` reused saved replays after a rule changed, so a re-run printed the old results | Old numbers could be reported as new | Resolved 2026-12-27 | Replays are stored per version of the code, so any edit forces a new one |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -155,12 +160,12 @@ Status values: Open, Workaround, Resolved.
 | G5 | ~~Regex rules bypassable by encoding~~ Confirmed and fixed for decodable tricks 2026-12-26 (3.1 to 3.3). Still open for tricks that need evaluation: string concatenation, `CHAR()`, shell variables and wildcards, more than 5 encoding layers | Checked | P3, P9 (limitation) | Medium |
 | G6 | ~~Risk is per event, with unjustified weights~~ Resolved 2026-12-26 (P5): risk per entity, limits tuned, sensitivity measured. The 40/25/20/15 weights are still a choice, but had no effect on what is found | Checked | P5 | Done |
 | G7 | ~~`/events` ingestion has no authentication dependency~~ Resolved 2026-12-26 (2b.4): service token, refused when none is configured. Rate and size limits remain (P6.3) | Checked | P2b | Done |
-| G8 | `X-Forwarded-For` first value is trusted unconditionally | Checked | P6 | High |
+| G8 | ~~`X-Forwarded-For` first value is trusted unconditionally~~ Resolved 2026-12-27 (6.2): confirmed live that a made-up address in front got past a block. The header now counts only from `TRUSTED_PROXIES` and is read from the right; `X-Real-IP` is ignored; IPv4 written as IPv6 is the same address | Checked | P6 | Done |
 | G9 | Docstring says detection runs asynchronously, but it runs inline | Checked | P6 | Low |
 | G10 | No banking API, so the lab can only generate events. **Addressed by P2b** (demo bank as live target) | Checked | P2 (state limitation), P2b | Medium |
 | G11 | IPS blacklist is in memory only | Reported | P6 / extras | Medium |
 | G12 | NIST mapping uses CSF 1.1 names (`PR.AC`) | Reported | P6 | Medium |
-| G13 | Audit log described as "immutable" | Reported | P6 / X2 | Medium |
+| G13 | Audit log described as "immutable". Corrected in the console and README 2026-12-27; `docs/` and `plan/` still say it. Making the log tamper-evident is X2 | Reported | P6 / X2 | Medium |
 | G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
@@ -180,7 +185,7 @@ Status values: Open, Workaround, Resolved.
 | G30 | The insider limits are fixed numbers set against the lab's one analyst (1 to 19 records per read). Real staff differ, so they need per-user baselines. Sources without record counts, such as the demo bank, rely on the resource count, which finds only 24.7% of C6 at fast speed and 0% when slower | Checked | X5, P9 (limitation) | Medium |
 | G31 | T1530 is named for cloud storage; the T1213 family (information repositories) may fit a bank database better. An export also gets the collection tag although C6 labels it exfiltration, which can affect chain order | Reported, check on attack.mitre.org | P9. No effect on chains in P4: collection and exfiltration may follow each other | Low |
 | G32 | ~~Structuring and fan-in spread over days are missed~~ Resolved 2026-12-26 for C7: found in 10 of 10 runs by accumulated risk, about 9 days after the start | Checked | P5 | Done |
-| G33 | Correlation is clearly better than IP-only grouping only when many attacks overlap, and worse on C7, where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly | Checked | P8, P9 | High |
+| G33 | Correlation is clearly better than IP-only grouping only under crowded load at normal speed (+5.5 points, re-run 2026-12-27), and clearly worse at normal load low-and-slow (-2.6) and on C7 (-6.4), where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly | Checked | P8, P9 | High |
 | G34 | Tactic order changed nothing measurable, because all lab attacks run in kill-chain order. An attack in unusual order, or background alerts in reverse order, would be needed to test it | Checked | P8 (adaptive attacker), P9 | Medium |
 | G35 | One spray from many addresses still gives about 6 incidents (C3, fast), and the largest holds 43% of its alerts | Checked | P5, P9 | Medium |
 | G36 | Grouping takes one database-wide lock, so alerts are grouped one at a time. Throughput was not measured | Checked | P8 (G14) | Medium |
@@ -191,6 +196,10 @@ Status values: Open, Workaround, Resolved.
 | G41 | When attackers and customers share a few addresses, 0.5 to 0.7 addresses per run are still blocked wrongly | Checked | P6, P9 | Medium |
 | G42 | Entity risk is not shown in the console yet, only in the API | Checked | P7 | Medium |
 | G43 | Anyone can raise another user's score by failing logins with that name. It can open a ticket but never blocks | Checked | P9 (limitation) | Low |
+| G44 | S3 and C6 both misuse the same `analyst` account, so the engine puts them into one incident and the evaluation counts that as mixing two attacks. This lowers the P4 precision since the S3 fix and comes from how the lab was built | Checked | P8, P9 | Medium |
+| G45 | Some backend tests write to the real local database and leave events and blocked addresses behind (17 records on 2026-12-27). `reset.ps1` clears them | Checked | P6 | Low |
+| G46 | Uvicorn rewrites the client address from `X-Forwarded-For` for connections from 127.0.0.1. The demo bank says it does not trust that header, but on one machine an attacker could still choose the address it reports (found by reading, not run) | Reported | P6 (`proxy_headers=False` in `demobank/__main__.py`) | Medium |
+| G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again | Checked | P9 (say so) | Low |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -203,6 +212,7 @@ Status values: Open, Workaround, Resolved.
 | Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | **Decided 2026-12-26: VirtualBox** (7.2.6 already installed). |
 | Q7 | Guest OS in the VM? | P2b start | **Decided 2026-12-26: a new Ubuntu Server 24.04 LTS 64-bit VM.** No desktop, so the console is opened from the host browser through an SSH tunnel. |
 | Q8 | GitHub remote URL and public or private repo? Push only after the user approves. | P2b end | **Decided 2026-12-26: `origin` = `alokmevawala-git/bankShield`, stays public.** |
+| Q9 | Build the tamper-evident audit log (X2) now, in P6, or not at all? | P6 | **Decided 2026-12-27: now**, before the rest of P6. |
 
 ---
 
@@ -210,18 +220,18 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 287 / 287 (2026-12-26, after P5); repo-root tests 112 / 112 | all |
-| Simulation scenarios passing | ? / 5 | 4 / 5 produce a detection; C gives 0 (2026-12-26, clean DB) | 5 / 5 |
+| pytest passed / total | ? / 25 | 321 / 321 (2026-12-27); repo-root tests 112 / 112 | all |
+| Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | P3.3: 0.505 (author 1.000, public 0.319) / 0.000. Before: 0.444 / 0.000 | |
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
-| Alerts per incident (with correlation) | 1.0 | Normal load, seeds 11 to 20, fast / normal / low-and-slow: 10.2 / 8.8 / 7.2 | |
-| Chain precision / recall (BCubed) | 1.000 / 0.180, 0.160, 0.141 (one incident per alert) | Normal load, fast / normal / low-and-slow: 0.789/0.682, 0.841/0.684, 0.914/0.881. Attack alerts only, precision is 0.980 to 1.000 | |
-| Low-and-slow attacks found, alerts alone | | 50.0% (mean of 4 streams, seeds 11 to 20); normal load 66.7%, C7 0% | |
-| Low-and-slow attacks found, with accumulated risk | | 88.6%; normal load 85.6% (81.7 to 89.4), C7 100% (1 campaign). Simple count: 85.0%. False tickets 0.55 per run over all speeds, wrongful quarantines 0.14 | |
+| Alerts per incident (with correlation) | 1.0 | Normal load, seeds 11 to 20, fast / normal / low-and-slow: 10.3 / 8.9 / 6.9 (2026-12-27) | |
+| Chain precision / recall (BCubed) | 1.000 / 0.180, 0.160, 0.141 (one incident per alert) | Normal load, fast / normal / low-and-slow: 0.781/0.685, 0.828/0.687, 0.903/0.883 (2026-12-27). Attack alerts only, precision is 0.965 to 0.985 | |
+| Low-and-slow attacks found, alerts alone | | 58.3% (2026-12-27; mean of 4 streams, seeds 11 to 20); normal load 77.8%, C7 0% | |
+| Low-and-slow attacks found, with accumulated risk | | 96.9%; normal load 96.7% (92.8 to 100), C7 100% (1 campaign). Simple count: 93.3%. False tickets 0.47 per run over all speeds, wrongful quarantines 0.14 | |
 | Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21). After P3.8: 2.5/1.8/0.4% (G29); C7 stream 1.3/1.3/0% (G28) | |
 | Ingestion throughput (events/s) | | | |
 | Detection latency p95 (ms) | | | |
@@ -279,6 +289,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | Full check, fixes, 6.2 | Pushed P5 (`945a14b`). Ran everything live on a throwaway database, then fixed I7, I21, G8, I9 and I23 with 34 new backend tests, corrected console labels and docs, re-ran the P2, P4 and P5 evaluations. Pushed. Next: X2. | |
 | 2026-12-26 | P5 5.1 to 5.6 | Pushed P4 (`1d0e138`, CI green). Entity risk with weak signals, quarantine on entity evidence, 34 backend tests, tuning, comparison with a simple count, ablation. Committed and pushed on 2026-12-27. | |
 | 2026-12-26 | P4 4.1 to 4.8 | Correlation engine, migrations, chain API, 33 backend tests, tuning and final comparison. Pushed. | |
 | 2026-12-26 | P3 3.10 | Pushed 3.7 to 3.9 (`cefbc5a`, CI green). Widened the command injection rule, 61 more backend tests, P1, evasion and lab re-run. Pushed. | |

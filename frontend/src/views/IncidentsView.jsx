@@ -261,7 +261,7 @@ export default function IncidentsView() {
                     incidentDetail.notes.map((note) => (
                       <div key={note.id} className="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1">
                         <div className="flex justify-between text-[10px] text-slate-400">
-                          <span className="font-semibold text-sky-400">{note.author?.username || 'Analyst'}</span>
+                          <span className="font-semibold text-sky-400">{note.author?.username || 'System'}</span>
                           <span>{new Date(note.created_at).toLocaleTimeString()}</span>
                         </div>
                         <p className="text-slate-200">{note.note}</p>
@@ -269,7 +269,7 @@ export default function IncidentsView() {
                     ))
                   ) : (
                     <div className="p-4 bg-slate-950/50 rounded text-center text-xs text-slate-500">
-                      No analyst remarks logged yet.
+                      No notes yet.
                     </div>
                   )}
                 </div>

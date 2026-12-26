@@ -32,7 +32,7 @@ Each takes a few minutes and writes `lab/results/correlation_tuning.*` or `corre
 backend\.venv-win\Scripts\python -m lab.risk_eval tune     # settings and sensitivity, seeds 1 to 5
 backend\.venv-win\Scripts\python -m lab.risk_eval final    # frozen settings, simple count and ablation, seeds 11 to 20
 ```
-Replays are kept in `lab/out/risk`. **Delete that folder after changing a rule, a weak signal or the engine.** `final` stops if it does not match the engine. Design: `improvement/RISK_DESIGN.md`.
+Replays are kept in `lab/out/risk`, one folder per version of the code, so any edit to the backend or the lab makes new ones (about 4 minutes). Old folders can be deleted. `final` stops if it does not match the engine. Design: `improvement/RISK_DESIGN.md`.
 
 ## Layout
 | File | Role |

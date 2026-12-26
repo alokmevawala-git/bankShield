@@ -3,9 +3,9 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank described below is **in progress (phase P2b)**: the bank, its documented weaknesses and its event feed work, but the live attack scripts and VM setup do not exist yet; see [`demobank/README.md`](demobank/README.md). Verified on 2026-12-26 (P0): the original 25 backend tests pass on Windows after one fix (the `blocked_ips` table was missing from `seed.py`). The five simulation scripts run, but only scenario E asserts a result; scenario C (privilege abuse) produces no detection on a clean database.
+> **Status:** thesis improvement work is in progress; phases P0 to P5 are done (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank ([`demobank/README.md`](demobank/README.md)), its attack scripts ([`attacks/README.md`](attacks/README.md)) and the one-clone setup scripts work, and were rehearsed live in an isolated VM before P3. The rules, correlation and entity risk added in P3 to P5 have been measured in the event-level lab only, not in the VM.
 
-BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, immutable GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
+BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
 ---
 
@@ -154,8 +154,8 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
                        └─────────────────────┬─────────────────────┘
                                              ▼
 +-----------------------------------------------------------------------------------------+
-| Immutable Audit Log & GRC Compliance Framework                                           |
-|   • Zero-credential non-repudiation logging for all state changes & security events     |
+| Audit Log & GRC Compliance Framework                                                    |
+|   • Credential-free logging for all state changes & security events                     |
 |   • Formal mapping against NIST CSF (PR.AC, DE.AE, RS.AN) and PCI-DSS (10.2, 11.4)      |
 +-----------------------------------------------------------------------------------------+
                                              │
@@ -170,27 +170,32 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
 
 ## 🧪 Testing, Quality Assurance & Security Simulations
 
-### 1. Automated Pytest Suite (31 Tests)
-Run the full test suite (Windows PowerShell shown; use `.venv/bin/pytest tests/ -v` on Ubuntu):
+### 1. Automated Pytest Suite
+Run the backend tests (Windows PowerShell shown; use `.venv/bin/pytest tests/ -v` on Ubuntu):
 ```powershell
 cd backend
 .\.venv-win\Scripts\python -m pytest tests -v
 ```
-The original README claimed all 25 tests pass with 0 warnings (verified in P0: all 25 pass on Windows and in CI on Linux; with 1 deprecation warning, not 0). Six ingestion-token tests were added in P2b. Coverage:
+The backend tests need the seeded PostgreSQL database and leave a few test events in it. The lab, evaluation, demo bank and attack tests run from the repo root (command in section 1 above). The current test counts are in [`improvement/PROGRESS.md`](improvement/PROGRESS.md). Coverage of the backend tests:
 - Authentication & Anti-Enumeration (`test_auth.py`)
 - Telemetry Ingestion & Filtering (`test_events.py`)
 - Detection Heuristics (`test_detections.py`)
 - Incident State Machine & RBAC (`test_incidents_and_risk.py`)
 - Audit Trail Sanitization & GRC Mapping (`test_audit_and_grc.py`)
 - System Health (`test_health.py`)
-- Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`)
+- Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`), and which client address it trusts (`test_client_address.py`)
+- Event sender authentication (`test_ingest_auth.py`)
+- Input normalization and rule quality (`test_normalizer.py`, `test_rule_quality.py`)
+- Behavior rules (`test_password_spraying.py`, `test_impossible_travel.py`, `test_structuring.py`, `test_insider_bulk_access.py`)
+- Malformed and refused requests (`test_malformed_and_denied_events.py`)
+- Correlation and entity risk (`test_correlation*.py`, `test_risk*.py`)
 
 ### 2. End-to-End Attack Simulation Harness
 Start the backend first, then run the master simulation against it (these scripts only send HTTP to `127.0.0.1:8000`; attack strings are text in event fields and are never executed):
 ```powershell
 backend\.venv-win\Scripts\python scripts\run_all_simulations.py
 ```
-Executes all 5 controlled attack scenarios:
+Executes all 5 controlled attack scenarios, and fails if one of them raises no alert:
 - **Scenario A**: Credential stuffing & brute-force against `demo_user`.
 - **Scenario B**: SQL injection payload injection (`UNION SELECT`).
 - **Scenario C**: Analyst privileged access violation on sensitive audit routes.
@@ -204,7 +209,7 @@ Executes all 5 controlled attack scenarios:
 | Environment | Role |
 | :--- | :--- |
 | **Windows 11 host** | Primary development: BankShield, the event-level lab, tests |
-| **Isolated VM (Ubuntu 24.04 recommended)** | Planned (P2b): clone the repo, run one setup script, attack the demo bank |
+| **Isolated VM (Ubuntu 24.04 recommended)** | Clone the repo, run one setup script, attack the demo bank |
 
 The project plan and live status are in [`improvement/`](improvement/): [PLAN](improvement/PLAN.md), [ROADMAP](improvement/ROADMAP.md), [PROGRESS](improvement/PROGRESS.md).
 

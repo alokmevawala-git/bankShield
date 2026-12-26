@@ -1,3 +1,4 @@
+import ipaddress
 import time
 from typing import Set, Optional
 from datetime import datetime, timezone
@@ -8,7 +9,14 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import is_ingest_token
+from app.correlation.entities import normalize_ip
 from app.models.ips import BlockedIP
+
+def is_trusted_proxy(ip: str) -> bool:
+    address = normalize_ip(ip)
+    return address is not None and any(
+        ipaddress.ip_address(address) in ipaddress.ip_network(n, strict=False) for n in settings.TRUSTED_PROXIES)
+
 
 class IPSFirewallCache:
     """Thread-safe in-memory cache for ultra-low latency IP quarantine checks."""
@@ -18,22 +26,25 @@ class IPSFirewallCache:
 
     @classmethod
     def get_client_ip(cls, request: Request) -> str:
-        """Extracts the true client IP from proxy headers or connection host."""
-        x_forwarded_for = request.headers.get("x-forwarded-for")
-        if x_forwarded_for:
-            # First element in comma-separated list is the original client IP
-            client_ip = x_forwarded_for.split(",")[0].strip()
-            if client_ip:
-                return client_ip
+        """The address that connected, or the one a trusted proxy reports for it.
 
-        x_real_ip = request.headers.get("x-real-ip")
-        if x_real_ip:
-            return x_real_ip.strip()
+        Each proxy appends the address it saw, so the header is read from the right and only as far as we trust it.
+        Everything to the left was written by the client and can be made up.
+        """
+        client = request.client.host if request.client else "unknown"
+        # All copies of the header: a client may send its own next to the one the proxy adds.
+        hops = [hop.strip() for value in request.headers.getlist("x-forwarded-for") for hop in value.split(",")]
+        while hops and is_trusted_proxy(client):
+            hop = normalize_ip(hops.pop())
+            if hop is None:  # not an address: keep the last one we could verify
+                break
+            client = hop
+        return normalize_ip(client) or client
 
-        if request.client and request.client.host:
-            return request.client.host
-
-        return "127.0.0.1"
+    @staticmethod
+    def _key(ip: str) -> str:
+        """One spelling per address, so ::ffff:1.2.3.4 cannot pass a block on 1.2.3.4."""
+        return normalize_ip(ip) or ip
 
     @classmethod
     def sync_cache(cls, force: bool = False) -> None:
@@ -53,14 +64,14 @@ class IPSFirewallCache:
             valid_ips = set()
             for record in active_records:
                 if record.expires_at is None:
-                    valid_ips.add(record.ip_address)
+                    valid_ips.add(cls._key(record.ip_address))
                 else:
                     # Ensure timezone awareness comparison
                     exp = record.expires_at
                     if exp.tzinfo is None:
                         exp = exp.replace(tzinfo=timezone.utc)
                     if exp > current_time:
-                        valid_ips.add(record.ip_address)
+                        valid_ips.add(cls._key(record.ip_address))
                     else:
                         # Expired: mark inactive
                         record.is_active = False
@@ -78,15 +89,15 @@ class IPSFirewallCache:
     @classmethod
     def is_blocked(cls, ip: str) -> bool:
         cls.sync_cache()
-        return ip in cls._blocked_ips
+        return cls._key(ip) in cls._blocked_ips
 
     @classmethod
     def add(cls, ip: str) -> None:
-        cls._blocked_ips.add(ip)
+        cls._blocked_ips.add(cls._key(ip))
 
     @classmethod
     def remove(cls, ip: str) -> None:
-        cls._blocked_ips.discard(ip)
+        cls._blocked_ips.discard(cls._key(ip))
 
     @classmethod
     def clear(cls) -> None:
