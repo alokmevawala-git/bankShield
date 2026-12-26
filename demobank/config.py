@@ -1,6 +1,7 @@
 """Settings, read from demobank/.env or DEMOBANK_* environment variables."""
 import ipaddress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,6 +13,7 @@ ENV_FILE = Path(__file__).resolve().parent / ".env"
 class Settings(BaseSettings):
     HARDENED: bool = False  # true switches every documented weakness off
     FILES_DIR: Path = Path(__file__).resolve().parents[1] / "run" / "demobank-files"  # statements and planted fake files
+    BANKSHIELD_EVENTS_URL: str = "http://127.0.0.1:8000/api/v1/events"
     LISTEN_HOST: str = "127.0.0.1"
     LISTEN_PORT: int = 8100
     POSTGRES_SERVER: str = "127.0.0.1"
@@ -30,6 +32,15 @@ class Settings(BaseSettings):
         if ip.is_unspecified or not (ip.is_loopback or ip.is_private):
             raise ValueError("must be loopback or the VM's private host-only address, never 0.0.0.0 or a public address")
         return str(ip)
+
+    @field_validator("BANKSHIELD_EVENTS_URL")
+    @classmethod
+    def _events_stay_local(cls, v):
+        url = urlsplit(v)
+        ip = ipaddress.ip_address("127.0.0.1" if url.hostname == "localhost" else url.hostname or "")
+        if url.scheme not in ("http", "https") or ip.is_unspecified or not (ip.is_loopback or ip.is_private):
+            raise ValueError("must be an http(s) URL with a loopback or private address")
+        return v
 
     @field_validator("POSTGRES_DB")
     @classmethod

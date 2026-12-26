@@ -65,7 +65,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 ### P2b: Demo bank and live red team (VM)
 - [x] 2b.1 `demobank/` skeleton: FastAPI app, own database `demobank` with its own login, seed data, health endpoint, 127.0.0.1 binding (0.0.0.0 refused), banner, 8 tests. Database made by `pg-local.ps1 demobank`. 2026-12-26.
 - [x] 2b.2 Bank endpoints and documented weaknesses (SQLi, no rate limit, path traversal, IDOR, no transfer limits, weak reset token), plus the `DEMOBANK_HARDENED` toggle and tests for both modes (`demobank/bank.py`, 38 new tests, also checked on PostgreSQL). 2026-12-26.
-- [ ] 2b.3 Event middleware: every request posts an event to BankShield.
+- [x] 2b.3 Event middleware: every request posts an event to BankShield (`demobank/events.py`, background queue, 16 new tests including an end-to-end attack through BankShield's real endpoint and rules). 2026-12-26.
 - [ ] 2b.4 Ingestion service token on `/api/v1/events` (moved from P6.3), and update the lab client.
 - [ ] 2b.5 `attacks/` scripts for C1 to C6 with ground-truth labels in `attacks/out/`.
 - [ ] 2b.6 `deploy/linux` scripts: `setup.sh`, `start.sh`, `stop.sh`, `reset.sh` (idempotent, relative paths).

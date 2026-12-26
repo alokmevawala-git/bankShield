@@ -3,30 +3,15 @@ import hashlib
 from datetime import datetime, timezone
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from demobank import bank
-from demobank.config import Settings
-from demobank.main import create_app
 from demobank.models import BankAccount
-from demobank.seed import MULE_ACCOUNT, seed, write_files
+from demobank.seed import MULE_ACCOUNT
 
 API = "/api/v1"
 both_modes = pytest.mark.parametrize("hardened", [False, True], ids=["vulnerable", "hardened"])
-
-
-@pytest.fixture
-def make(tmp_path):
-    def _make(hardened=False):
-        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-        seed(engine)
-        write_files(engine, tmp_path / "files")
-        (tmp_path / "outside.txt").write_text("real host file")
-        return TestClient(create_app(Settings(_env_file=None, HARDENED=hardened, FILES_DIR=tmp_path / "files"), engine))
-    return _make
 
 
 def _login(client, username="cust001", password="password123"):

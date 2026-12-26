@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-26
-**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 and 2b.2 done).
+**Overall progress:** 3 of 11 phases done (P0, P1, P2). P2b in progress (2b.1 to 2b.3 done).
 
 ---
 
@@ -14,12 +14,12 @@
 
 | Field | Value |
 |---|---|
-| Written on | 2026-12-26 (session 3, after 2b.2) |
-| Exact next step | **P2b step 2b.3**: a middleware in `demobank/` that posts every request as an event to BankShield `/api/v1/events`. Map outcomes to the event types the rules and the lab already use (`login_failed`, `login_success`, `unauthorized_access_attempt`, `funds_transferred`, `web_request`, `data_access`). Never send passwords or tokens, and keep the bank working when BankShield is down. Then 2b.4 (ingestion service token, also in the lab client). |
-| Commands to run first | PowerShell, repo root. After a reboot, start the database: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (25 pass). Other tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (78 pass). Demo bank: `backend\.venv-win\Scripts\python -m demobank`, then `http://127.0.0.1:8100/health` (database already created and seeded on this PC). |
-| Files changed this session | 2b.2: new `demobank/bank.py` and `demobank/tests/test_bank.py`; changed `demobank/config.py`, `main.py`, `__main__.py`, `seed.py`, `.env.example`, `README.md`, and the tracker files. |
-| Half-finished work | P2b: the demo bank does not send events to BankShield yet (2b.3). `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). `deploy/linux/` not written (2b.6). `Makefile` and the `.sh` scripts untested; `setup_backend_venv.sh` imports `passlib`, which is not installed (I13). For 2b.5: C2 has no live command injection target, and C4 victims need enough balance for several 9,000+ transfers. |
-| Needs from the user | Deadline (Q1): decides whether P2b, P6 and P7 fit. Before 2b.6: create the VirtualBox VM (Ubuntu 24.04 64-bit, NAT for setup, then host-only). GeoIP source (Q3) before P3. Design doc (Q5) before P4. Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
+| Written on | 2026-12-26 (session 3, after 2b.3) |
+| Exact next step | **P2b step 2b.4**: require a service token on BankShield `POST /api/v1/events`, compared in constant time and generated into `backend/.env` and `demobank/.env`. Update every sender: `demobank/events.py`, `lab/runner.py` (`replay_live` already takes `token`), `scripts/sim_*.py`, the backend tests and CI. Then 2b.5 (`attacks/`). |
+| Commands to run first | PowerShell, repo root. After a reboot, start the database: `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps1 start`. Backend tests: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 test` (25 pass). Other tests: `backend\.venv-win\Scripts\python -m pytest lab\tests eval\tests demobank\tests -q` (94 pass). Demo bank: `backend\.venv-win\Scripts\python -m demobank`, then `http://127.0.0.1:8100/health` (database already created and seeded on this PC). |
+| Files changed this session | Committed locally, not pushed: `0445f3b` (2b.2). 2b.3, **not committed**: new `demobank/events.py`, `demobank/tests/conftest.py`, `test_events.py`, `test_end_to_end.py`; changed `demobank/bank.py`, `config.py`, `main.py`, `.env.example`, `README.md`, `tests/test_bank.py`, and the tracker files. |
+| Half-finished work | P2b: event ingestion is still unauthenticated (2b.4). `setup.ps1`, `start.ps1` and `stop.ps1` do not handle the demo bank yet (2b.7). `deploy/linux/` not written (2b.6). `Makefile` and the `.sh` scripts untested; `setup_backend_venv.sh` imports `passlib`, which is not installed (I13). For 2b.5: attack from source addresses other than the bank's own (I15); C2 has no live command injection target, and C4 victims need enough balance for several 9,000+ transfers. |
+| Needs from the user | Deadline (Q1): decides whether P2b, P6 and P7 fit. Before 2b.6: create the VirtualBox VM (Xubuntu 24.04 64-bit, NAT for setup, then host-only). GeoIP source (Q3) before P3. Design doc (Q5) before P4. Approve a public benign dataset download (G18). Optional: stop the old PostgreSQL Windows service (port 5433, listens on 0.0.0.0, unused; needs admin). |
 | Warnings | The demo bank is now exploitable: on the host run only its own tests, and keep it on 127.0.0.1. The GitHub repo is public. C2 and C4 are held out: never tune on them. Never evaluate or tune on `eval/data/splits/test.jsonl` before the final run (`--final` only then). The corpus benign set is author-written only (G18) and public labels are source-asserted (G19). Lab results are event-level only, from rules the author wrote; say so wherever reported. Live attacks only in the isolated VM against the demo bank. `backend/.venv` is a Linux venv: use `backend\.venv-win`. Do not bypass Windows Application Control. `backend/.env` and `.pgdata*` hold secrets and are git-ignored. Simulations A to D never fail (I9); scenario C detects nothing (I7); auto-quarantine notes fail (I11). |
 
 ---
@@ -29,9 +29,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P2b Demo bank and live red team**. P0, P1 and P2 are done |
-| Current step | 2b.1 and 2b.2 done. Next: 2b.3 |
-| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab, eval and demo bank 78/78 |
-| Next action | Build the event middleware (2b.3), then the ingestion token (2b.4). Create the Ubuntu 24.04 VM before 2b.6 |
+| Current step | 2b.1 to 2b.3 done. Next: 2b.4 |
+| Status | P0 0.1 to 0.8 done; P1 done; P2 2.1 to 2.12 done. Backend 25/25 tests, lab, eval and demo bank 94/94 |
+| Next action | Ingestion service token (2b.4), then the live attack scripts (2b.5). Create the Xubuntu 24.04 VM before 2b.6 |
 | Blocked? | No |
 
 ---
@@ -72,6 +72,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P2.1 to P2.11 mostly done (2.6 and 2.8 partial): `lab/` generator with 6 campaigns plus 5 regression scenarios, simulated clock, benign model, in-process offline replay on SQLite, coverage reports, 14 lab tests (20 lab+eval tests pass). Findings (seed 1, existing rules only): C3 spraying is only 12% caught when fast and 0% when slow; C4 structuring, C5 impossible travel and C6 insider bulk access are 0% at every speed; C1 falls from 75% to 35% when slowed; S1 brute force drops from 50% to 0%. Every detection becomes its own incident (89 detections, 89 incidents), which is the no-correlation baseline for RQ1. Scenario S3 (the original privilege-abuse simulation) yields no detection, because `/api/v1/audit` is not in `ADMIN_RESOURCES`, so the README's claim for scenario C looks wrong (to confirm with PostgreSQL in P0).
 - [x] 2026-12-26: P1.2 and P1.9 done. Downloaded 139 text files (2.5 MB) from SecLists, PayloadsAllTheThings and OWASP CRS at pinned commits (user approved). Built `eval/build_public.py` with rule-independent filters, merged into a 806-sample corpus, re-split (near-duplicates forced into train), baseline re-run on train+val. A new test found a dedupe bug (wrapped vs bare payloads) before any result was used; fixed. Main finding: recall on public payloads is far below author-written (command injection 0.07 vs 0.86, path traversal 0.31 vs 0.82, SQL injection 0.58 vs 0.68), so the earlier baseline was optimistic. Old baseline kept as `eval/results/baseline_author_only.json`.
 - [x] 2026-12-26: P2b.2 done. Bank endpoints with six documented weaknesses, each tested as an attack in vulnerable and hardened mode (38 new tests). Also run on PostgreSQL in a temporary schema: injection works only when vulnerable, 15 parallel transfers cannot overdraw, 15 parallel guesses stop at 5 when hardened.
+- [x] 2026-12-26: P2b.3 done. Every bank request becomes a BankShield event through a background queue. An end-to-end test runs a C1-style attack on the bank and BankShield's real endpoint raises four different rules (scanner, brute force, privilege abuse, SQL injection).
 - [~] 2026-12-26: P0.5, P0.6, P0.7 drafted, uncommitted and not run: hygiene checked (`backend/.env` is git-ignored and untracked, only `.env.example` is tracked), `Makefile`, `.github/workflows/ci.yml`, `.venv-win/` added to `.gitignore`.
 - [x] 2026-12-26: Read the 5 `scripts/sim_*.py`: they only send HTTP to 127.0.0.1:8000, with no `subprocess`, sockets or file deletion.
 
@@ -96,6 +97,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I12 | 2026-12-26 | P0 | Fresh-clone check: `setup.ps1` hangs forever after `initdb`, because `pg-local.ps1` used `Start-Process -Wait`, which also waits for the PostgreSQL server | Setup never finishes on a new Windows machine (hidden when the cluster is already running) | Resolved | Wait only for `pg_ctl` (`-PassThru` and `WaitForExit`). Second fresh clone: setup 84 s with cached pip packages, 25/25 and 26/26 tests, lint and build pass. `baseline-v0` still has the bug |
 | I13 | 2026-12-26 | P2b | `scripts/setup_backend_venv.sh` checks for `passlib`, which is not in the requirements (found by reading, not run) | Ubuntu setup will probably fail at that check | Open | Replaced by `deploy/linux/setup.sh` in 2b.6 |
 | I14 | 2026-12-26 | P1 | First CI run of the eval tests failed (`2200101`): the frozen split hashes were taken from CRLF files, and Linux checks them out with LF | `verify_frozen` and `run_eval` would refuse to run on Linux; data unchanged | Resolved (CI green on `dce4e64`, [run](https://github.com/alokmevawala-git/bankShield/actions/runs/51865778197)) | `eval/hashing.py` normalises newlines before hashing. The recorded hashes were not changed |
+| I15 | 2026-12-26 | P2b | An attack from the bank's own address (for example both on 127.0.0.1) makes BankShield quarantine that address, and it then refuses the bank's events with HTTP 403 | Detection goes blind part-way through a same-machine attack | Workaround (confirmed by a test) | Send live attacks from other addresses: 127.0.0.x or a second VM (2b.5). A real fix, such as exempting authenticated event senders, can be decided in 2b.4 or P6 |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Workaround (2026-12-26: scripts now use repo-relative paths and bind 127.0.0.1, via `scripts/_common.sh`; untested) | Replace with `deploy/` scripts bound to 127.0.0.1 (P2b) |
 
 Status values: Open, Workaround, Resolved.
@@ -138,7 +140,7 @@ Status values: Open, Workaround, Resolved.
 | Q4 | Which RBI direction applies, and what do its SOC rules say? | P6 | |
 | Q5 | Is the design document for temporal correlation available to base P4 on? | P4 start | |
 | Q6 | Which hypervisor for the attack VM? Windows 11 Home has no Hyper-V, so VMware Workstation or VirtualBox. | P2b start | **Decided 2026-12-26: VirtualBox** (7.2.6 already installed). |
-| Q7 | Guest OS in the VM? | P2b start | **Decided 2026-12-26: a new Ubuntu 24.04 LTS 64-bit VM.** |
+| Q7 | Guest OS in the VM? | P2b start | **Decided 2026-12-26: a new Xubuntu 24.04 LTS 64-bit VM** (Ubuntu 24.04 with the lighter Xfce desktop, so `deploy/linux` is unchanged). |
 | Q8 | GitHub remote URL and public or private repo? Push only after the user approves. | P2b end | **Decided 2026-12-26: `origin` = `alokmevawala-git/bankShield`, stays public.** |
 
 ---
@@ -184,7 +186,8 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | Lab intervals use the seed as the sampling unit (t interval), never pooled events. | Events within a campaign are not independent, so pooling would give intervals that are too narrow. |
 | 2026-12-26 | Path traversal in the demo bank is real but limited to a folder of planted fake files (`run/demobank-files`). | The attack still succeeds and is logged the same way, but real files on the machine cannot leak. |
 | 2026-12-26 | Hardened limits: 5 logins per user and 20 per IP in 15 minutes, 10,000 per transfer, 20,000 per 24 hours. | Lab choices, not a standard. 10,000 matches the limit that campaign C4 stays under; the daily total is what stops structuring. |
-| 2026-12-26 | Attack VM: VirtualBox with a new Ubuntu 24.04 64-bit VM (4 GB, 2 CPUs, 30 GB). The existing SEED VM is not used. | VirtualBox is installed. SEED is Ubuntu 16.04 32-bit: Python 3.5, no Node 22 build, out of support. |
+| 2026-12-26 | Attack VM: VirtualBox with a new Xubuntu 24.04 64-bit VM (4 GB, 2 CPUs, 30 GB). The existing SEED VM is not used. | VirtualBox is installed. SEED is Ubuntu 16.04 32-bit: Python 3.5, no Node 22 build, out of support. |
+| 2026-12-26 | Bank events carry only what a normal application log knows, never whether a request was an attack (for example, reading another customer's account is not flagged). | A label in the event would leak ground truth and inflate detection results. |
 | 2026-12-26 | Do not fix I11 (auto-quarantine note author) yet. | Needs a decision on a system author; deferred to P3 or P6 so the baseline stays comparable. |
 
 ---
@@ -193,6 +196,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-26 | P2b 2b.3 | Event middleware and background sender, 16 new tests, end-to-end detection check. Found I15. GitHub CLI installed, CI confirmed green on `dce4e64`. VM choice: VirtualBox with Xubuntu 24.04. | |
 | 2026-12-26 | P2b 2b.2 | Bank endpoints, six weaknesses, `DEMOBANK_HARDENED`, 38 new tests, PostgreSQL check, README table. |  |
 | 2026-12-26 | Handoff | CI on `2200101` failed on the frozen-split hash check (I14); reproduced with an LF clone and fixed. Next-session brief rewritten. | |
 | 2026-12-26 | P2b 2b.1 | Demo bank skeleton: app, config guards, models, seed (62 users, 61 accounts, 600 transactions, names match the lab), `pg-local.ps1 demobank`, 8 tests. Ran on the real cluster; BankShield data unchanged. CI now also runs the lab, eval and demo bank tests. | |

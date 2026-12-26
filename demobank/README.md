@@ -2,7 +2,7 @@
 
 > **Intentionally vulnerable. Never expose it to a network.** It is the attack target for the isolated lab VM. All users, balances and passwords are fake.
 
-**Status:** steps 2b.1 and 2b.2 done: database, fake data, bank endpoints, weaknesses and the hardened mode. It does not send events to BankShield yet (step 2b.3).
+**Status:** steps 2b.1 to 2b.3 done: database, fake data, bank endpoints, weaknesses, hardened mode and security events. The events are not authenticated yet (step 2b.4).
 
 ## Run (Windows, repo root, after `deploy\windows\setup.ps1`)
 ```powershell
@@ -39,6 +39,25 @@ Notes:
 - There is no command injection endpoint, so that step of C2 is only an attempt in live runs.
 - The hardened limits are lab choices, not a regulatory standard. Login counters, sessions and reset tokens are in memory and reset on restart.
 - Reset tokens are never returned over HTTP. The "email" is `app.state.outbox`, which only tests read.
+
+## Security events
+Every request except `/health` becomes one BankShield event (`demobank/events.py`), sent in the background and in order.
+
+| Request | Event type | Severity |
+|---|---|---|
+| Login: accepted / refused or rate-limited | `login_success` / `login_failed` | info / medium |
+| Admin route refused | `unauthorized_access_attempt` | high |
+| Transfer: done / refused | `funds_transferred` / `transfer_refused` | info / low |
+| Password reset: requested / done / wrong token | `password_reset_requested` / `password_changed` / `password_reset_failed` | info / info / low |
+| Admin account reads data | `data_access` | low |
+| Anything else: OK / 4xx / 5xx | `web_request` | info / low / medium |
+
+- **No hints:** an event holds only what an ordinary application log would know. Reading someone else's account looks the same as reading your own, because finding that is BankShield's job.
+- **No secrets:** passwords and tokens are never sent. JSON bodies are not logged either, except the username and the transfer fields.
+- **Payloads:** each query parameter is sent decoded once, as `param.<name>`, so BankShield sees double-encoded attacks still encoded.
+- **If BankShield is down,** the bank keeps working. Up to 10,000 events wait in memory, and later ones are dropped and counted. An event that may already have arrived is never sent twice. `GET /health` shows the counts.
+- **Source address:** it is the real peer address, and `X-Forwarded-For` is ignored. Attacks must not come from the bank's own address, or BankShield quarantines the bank and refuses its events (I15).
+- BankShield's quarantine protects BankShield itself. It does not block the attacker at the demo bank.
 
 ## Isolation
 - Path traversal can only read planted fake files. `run/demobank-files/` (written at start-up) acts as the root of the file system, so `../../etc/passwd` returns a fake file and real files are out of reach.

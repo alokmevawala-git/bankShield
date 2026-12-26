@@ -86,6 +86,7 @@ def current_user(request: Request, cred: HTTPAuthorizationCredentials | None = D
     user = db.get(BankUser, user_id) if user_id else None
     if not user:
         raise HTTPException(401, "Not logged in")
+    request.state.event = {"username": user.username, "role": user.role}  # for events.py
     return user
 
 
@@ -120,6 +121,7 @@ class TransferIn(BaseModel):
 
 @router.post("/auth/login", tags=["Auth"])
 def login(body: LoginIn, request: Request, db: Session = Depends(get_db), hardened: bool = Depends(is_hardened)):
+    request.state.event = {"username": body.username}
     state = request.app.state
     user_key, ip_key = f"user:{body.username}", f"ip:{request.client.host}"
     # WEAKNESS CWE-307 (C1, C3): without hardening, passwords can be guessed without limit
@@ -138,6 +140,7 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db), harden
 
 @router.post("/auth/password-reset/request", tags=["Auth"])
 def request_reset(body: ResetRequestIn, request: Request, db: Session = Depends(get_db), hardened: bool = Depends(is_hardened)):
+    request.state.event = {"username": body.username}
     if db.scalar(select(BankUser.id).where(BankUser.username == body.username)):
         if hardened:
             token = secrets.token_urlsafe(32)
@@ -151,6 +154,7 @@ def request_reset(body: ResetRequestIn, request: Request, db: Session = Depends(
 
 @router.post("/auth/password-reset/confirm", tags=["Auth"])
 def confirm_reset(body: ResetConfirmIn, request: Request, db: Session = Depends(get_db)):
+    request.state.event = {"username": body.username}
     state = request.app.state
     token, expiry = state.resets.get(body.username, ("", 0))
     if not token or time.monotonic() > expiry or not secrets.compare_digest(token.encode(), body.token.encode()):
@@ -178,8 +182,10 @@ def balance(number: str, user: BankUser = Depends(current_user), db: Session = D
 
 
 @router.post("/banking/transfer", tags=["Accounts"])
-def transfer(body: TransferIn, user: BankUser = Depends(current_user), db: Session = Depends(get_db),
+def transfer(body: TransferIn, request: Request, user: BankUser = Depends(current_user), db: Session = Depends(get_db),
              hardened: bool = Depends(is_hardened)):
+    request.state.event["metadata"] = {"amount": float(body.amount), "source_account": body.source_account,
+                                       "destination_account": body.destination_account}
     if body.source_account == body.destination_account:
         raise HTTPException(400, "Source and destination are the same")
     # Lock both rows in a fixed order, so parallel transfers can neither overdraw nor deadlock
