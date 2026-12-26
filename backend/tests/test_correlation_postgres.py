@@ -8,10 +8,9 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import select, text
 
 import app.models  # noqa: F401
-from app.core.config import settings
 from app.core.database import Base, SessionLocal
 from app.core.migrate import _config, require_current, upgrade_database
 from app.main import app as api
@@ -19,21 +18,6 @@ from app.models.correlation import DetectionEntity, IncidentMember
 from tests.conftest import INGEST_HEADERS
 
 client = TestClient(api)
-
-
-@pytest.fixture
-def schema():
-    """An engine on a new, empty PostgreSQL schema that is dropped afterwards."""
-    name = f"test_{uuid.uuid4().hex}"
-    admin = create_engine(settings.SQLALCHEMY_DATABASE_URI)
-    with admin.begin() as c:
-        c.execute(text(f"CREATE SCHEMA {name}"))
-    engine = create_engine(settings.SQLALCHEMY_DATABASE_URI, connect_args={"options": f"-csearch_path={name}"})
-    yield engine
-    engine.dispose()
-    with admin.begin() as c:
-        c.execute(text(f"DROP SCHEMA {name} CASCADE"))
-    admin.dispose()
 
 
 def test_new_database_matches_the_models(schema):

@@ -5,7 +5,9 @@ from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import inspect
+from sqlalchemy import inspect, text
+
+from app.audit.digest import digest_file_of
 
 BACKEND = Path(__file__).resolve().parents[2]
 
@@ -21,7 +23,18 @@ def upgrade_database(engine) -> None:
     tables = inspect(engine).get_table_names()
     if "security_events" in tables and "alembic_version" not in tables:
         command.stamp(_config(engine), "0001")
+    chained = _has_audit_chain(engine)
     command.upgrade(_config(engine), "head")
+    if not chained and (digests := digest_file_of(engine)):
+        # Sign the log as the upgrade left it. Only now: signing at any later time could sign a changed log.
+        with engine.connect() as connection:
+            first, last = connection.execute(text("SELECT min(id), max(id) FROM audit_logs")).one()
+            digests.sign(first, last, connection.scalar(text("SELECT hash FROM audit_logs WHERE id = :id"), {"id": last}), "start")
+
+
+def _has_audit_chain(engine) -> bool:
+    inspector = inspect(engine)
+    return inspector.has_table("audit_logs") and any(c["name"] == "hash" for c in inspector.get_columns("audit_logs"))
 
 
 def require_current(engine) -> None:

@@ -1,3 +1,5 @@
+import re
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
@@ -23,6 +25,11 @@ class Settings(BaseSettings):
     # Uvicorn reads the header too, for connections from FORWARDED_ALLOW_IPS (default 127.0.0.1): set both the same.
     TRUSTED_PROXIES: List[str] = ["127.0.0.1", "::1"]
 
+    # Signs the audit log (scripts/audit_log.py key creates it). Empty: rows are chained but not signed.
+    AUDIT_SIGNING_KEY: str = ""
+    # Where the signatures go. Empty: audit-digests/<server>-<port>-<database>.jsonl. Best on another machine or drive.
+    AUDIT_DIGEST_FILE: str = ""
+
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_USER: str = "bankshield_user"
     POSTGRES_PASSWORD: str = "BankShieldSecurePass123!"
@@ -41,6 +48,13 @@ class Settings(BaseSettings):
     def _long_enough_or_empty(cls, v: str) -> str:
         if v and len(v) < 32:
             raise ValueError("must have at least 32 characters; create one with scripts/ingest_token.py")
+        return v
+
+    @field_validator("AUDIT_SIGNING_KEY")
+    @classmethod
+    def _key_or_empty(cls, v: str) -> str:
+        if v and not re.fullmatch(r"[0-9a-f]{64}", v):
+            raise ValueError("must be 64 hexadecimal characters; create one with scripts/audit_log.py key")
         return v
 
     @property

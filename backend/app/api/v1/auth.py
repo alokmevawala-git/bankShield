@@ -16,7 +16,7 @@ def login(
     db: Session = Depends(get_db)
 ):
     """
-    Authenticate user, generate JWT access token, and record immutable audit entry.
+    Authenticate user, generate JWT access token, and record an audit entry.
     Implements anti-enumeration: returns identical 401 for unknown user or wrong password.
     """
     client_ip = request.client.host if request.client else "unknown"

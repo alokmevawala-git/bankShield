@@ -46,7 +46,7 @@ The system specifies three internal operational roles:
 | Generate SOC & Compliance Reports | ❌ | ✅ | ✅ |
 | Manage User Accounts & Assign Roles | ❌ | ❌ | ✅ |
 | Configure Detection Engine Rules & System Settings | ❌ | ❌ | ✅ |
-| View Complete Immutable Audit Logs | ❌ | ✅ | ✅ |
+| View the Audit Log and Check It for Changes | ❌ | ✅ | ✅ |
 
 ---
 

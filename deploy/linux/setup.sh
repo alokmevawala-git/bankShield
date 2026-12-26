@@ -96,6 +96,9 @@ psql_super "REVOKE ALL ON DATABASE demobank FROM PUBLIC" >/dev/null
 
 # --- 7. Shared ingestion token (fills backend/.env, copies it to demobank/.env) --------
 "$VENV_PY" "$ROOT/scripts/ingest_token.py"
+# Key that signs the audit log (kept if it already exists). Before seeding, so the first rows are signed.
+"$VENV_PY" "$ROOT/scripts/audit_log.py" key
+chmod 600 "$ROOT/backend/.env"
 
 # --- 8. Seed both databases (idempotent) -----------------------------------------------
 ( cd "$ROOT/backend" && "$VENV_PY" seed.py )     # backend reads .env relative to its CWD

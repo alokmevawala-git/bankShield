@@ -43,7 +43,7 @@ The user interface is divided into 9 dedicated views to support the complete ana
 +-----------------+-------------------------------------------------------------+
 | [6. Details]    | Incident inspector: Timeline, Associated Events, Notes      |
 +-----------------+-------------------------------------------------------------+
-| [7. Audit Trail]| Immutable chronological log of administrative & auth actions |
+| [7. Audit Trail]| Log of admin and login actions, and a check for tampering   |
 +-----------------+-------------------------------------------------------------+
 | [8. Vulns]      | Tracked vulnerabilities discovered in testing / scans       |
 +-----------------+-------------------------------------------------------------+

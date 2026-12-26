@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.lock }
       - run: pip install -r backend/requirements.lock
+      - name: Create a throwaway key that signs the audit log
+        run: echo "AUDIT_SIGNING_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')" >> "$GITHUB_ENV"
       - run: python seed.py
         working-directory: backend
       - run: python -m pytest tests/ -v

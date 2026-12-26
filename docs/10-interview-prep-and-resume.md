@@ -8,7 +8,7 @@ Copy and adapt this concise, impact-oriented summary for your resume and portfol
 * **BankShield — Cybersecurity Monitoring, Detection, Risk & Incident Response Platform**
   * Developed a localized security operations platform using **Python (FastAPI)**, **PostgreSQL**, and **React** to ingest, detect, and triage application security threats.
   * Architected a deterministic rule-based **Detection Engine** and an explainable **Risk Scoring Algorithm** (0–100 scale) accounting for event severity, asset criticality, user privilege, and occurrence frequency.
-  * Built an end-to-end **Incident Response Lifecycle** (`NEW` $\rightarrow$ `CLOSED`) with immutable audit trails, strict role-based access control (RBAC), and SOC-style analyst dashboards.
+  * Built an end-to-end **Incident Response Lifecycle** (`NEW` $\rightarrow$ `CLOSED`) with a tamper-evident audit trail (hash chain and signed digests), strict role-based access control (RBAC), and SOC-style analyst dashboards.
   * Executed controlled offensive simulations (brute force attacks, SQL injection heuristics, administrative privilege escalation) and collected forensic evidence packages mapped to **NIST CSF** and **PCI-DSS** controls.
 
 ### Paragraph Summary Version
@@ -27,7 +27,7 @@ Maintain clean git hygiene. Follow this 11-step commit timeline to show structur
 5. `05 - Build rule-based detection engine for threat pattern analysis`
 6. `06 - Implement explainable risk scoring algorithm`
 7. `07 - Add incident lifecycle management state machine`
-8. `08 - Implement immutable audit logging and security event hooks`
+8. `08 - Implement audit logging and security event hooks`
 9. `09 - Scaffold and integrate React SOC analyst dashboard`
 10. `10 - Add automated pytest test suite and attack simulation scripts`
 11. `11 - Add comprehensive system documentation, architecture diagrams, and scenario evidence`
@@ -70,13 +70,13 @@ Each component contributes points up to its defined maximum, producing an explai
 **Answer**: RBAC enforces the Principle of Least Privilege. FastAPI dependencies inspect the claims in the caller's JWT before executing handler code. Analysts cannot close incidents or alter user roles; managers cannot alter detection configurations; administrators cannot bypass audit logging.
 
 ### Q10: Why are audit logs important?
-**Answer**: Audit logs provide non-repudiation, accountability, and forensic reconstruction. In the event of a breach or insider threat, audit logs prove who performed an action, what system state was altered, when it occurred, and what the source IP was.
+**Answer**: Audit logs provide accountability and help reconstruct what happened. In the event of a breach or insider threat, they show who performed an action, what system state was altered, when it occurred, and what the source IP was.
 
 ### Q11: How would you prevent an analyst from tampering with logs?
 **Answer**:
 1. In the database, revoke `UPDATE` and `DELETE` privileges on the `audit_logs` table from application users.
 2. Ship logs in real time to external append-only storage (such as a WORM bucket or centralized syslog server).
-3. Implement cryptographic hash chaining (storing the SHA-256 hash of the previous log entry in each new entry).
+3. Implement cryptographic hash chaining (storing the SHA-256 hash of the previous log entry in each new entry), and sign the latest hash outside the database. BankShield does this one; steps 1 and 2 are not built.
 
 ### Q12: What happens after a high-risk detection?
 **Answer**:

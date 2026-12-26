@@ -44,6 +44,12 @@ exist only so the lab and simulations can log in to a local, disposable database
 README as demo-only. Never reuse them anywhere, and change every password and `SECRET_KEY` in `backend/.env`
 for anything beyond a local demo.
 
+## The audit log is tamper-evident, not tamper-proof
+
+Changes made in the database are noticed, because the log is signed outside it. Someone who controls both the server and
+the signing key (`AUDIT_SIGNING_KEY` in `backend/.env`) can still forge the log. Keep that key secret and copy
+`audit-digests/` to another machine regularly. Details: `docs/06-incident-response-and-audit-logging.md`.
+
 ## Reporting a real vulnerability in the platform code
 
 The weaknesses in `demobank/` are intentional and are **not** security issues — please do not report them.

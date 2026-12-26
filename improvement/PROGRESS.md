@@ -3,7 +3,7 @@
 > Update this file at the end of every working session.
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 **Overall progress:** 7 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5). P6 is next.
 
 ---
@@ -12,15 +12,15 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P5 done and pushed. The fixes of 2026-12-27 (I7, I9, I21, I23, G8/6.2, labels, docs) are pushed in the commit titled "P6.2 and fixes".
+**State:** P0 to P5, 6.2 and X2 are done. X2 (tamper-evident audit log) is in the commit titled "X2: tamper-evident audit log".
 
-**Next: X2, tamper-evident audit log** (the user asked for it on 2026-12-27, Q9). Sources: `RESEARCH_AND_ADDONS.md` 2.7 and row B4.
-- **What it must do:** each row stores a hash of its content plus the previous row's hash. A signed digest of the latest hash is written outside the database, because a chain kept only in the database can be rebuilt by anyone who can write to it. A verify function and an endpoint (manager and administrator only) say whether the log is intact and which row breaks first. Demo and tests: edit, delete, insert, reorder a row, cut off the newest rows, rebuild the whole chain; each must be found.
-- **Where:** `models/audit.py`; rows are created in 8 places with `AuditLog(...)` (`auth.py` twice, `incident_service.py` twice, `ips_service.py` twice, `correlation/engine.py`, `risk/engine.py`) and in `services/audit_service.py`, so hash in one place that none can skip. Next migration is `0004`; existing rows (about 1,500 locally) need a decision: chain them at upgrade and record that the chain only proves things from then on.
-- **Watch out for:** two requests writing at once (`correlation/engine.py` already uses `pg_advisory_xact_lock`), a stable text form of time and JSON on PostgreSQL and on SQLite (the lab), where the signing key lives (never in the repo or the database), and lab speed.
-- **Say plainly what it cannot do:** someone who controls both the server and the key can still forge the log, and rows newer than the last digest are protected only by the chain.
-- **After it works:** the console can say "Tamper-evident audit trail" with the check result, and G13 and the wording in `docs/` can be closed.
-- Do not commit without asking. After X2: ask about P6 or P8 and the deadline (Q1). P6 and P7 are recommended, P8 is mandatory.
+**Next: P6** (engineering hardening), chosen by the user on 2026-12-27. Start with 6.1; 6.2 is done. P8 comes after it. The submission deadline (Q1) is still open.
+
+**Not tested yet:** `deploy/linux/setup.sh` was changed (one more step) and not run in the VM.
+
+**X2 in short:** rows are chained by hash at commit in `backend/app/models/audit.py`; after each commit a signed line goes to `audit-digests/` (git-ignored); the check is `app/audit/verify.py`, `GET /api/v1/audit/verify`, the Audit Trail page and `scripts/audit_log.py verify`. Design, limits and cost: `docs/06`, section "Tamper Evidence". Demo for the defence: `scripts/audit_tamper_demo.py`.
+- The local database was upgraded on 2026-12-27 (1,696 older rows kept) and is intact. If the check ever reports a break, find out why before doing anything; `accept` only signs unsigned rows and refuses a broken log.
+- Other clones need `scripts/audit_log.py key`, then `seed.py`, in this order.
 
 **Results of P5** (development campaigns, event-level lab; the author wrote attacks, rules, signals and engine): `lab/results/risk.md`. Low-and-slow attacks found: 58.3% with alerts alone, 93.3% with a simple count, 96.9% with accumulated risk (re-run 2026-12-27; before the S3 fix 50.0, 85.0 and 88.6%, with the same gain). The gain comes from weak signals; chain context adds nothing. Design: `RISK_DESIGN.md`.
 
@@ -30,7 +30,7 @@
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 30 s in total):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (322 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (387 pass; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (112 pass in total)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -45,9 +45,9 @@
 | Field | Value |
 |---|---|
 | Current phase | **P6 Engineering hardening** (only 6.2 done). P0, P1, P2, P2b, P3, P4 and P5 are done |
-| Current step | P5 finished (5.1 to 5.6). 6.2 done early. Next: X2 |
-| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. Backend 322/322, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
-| Next action | Build X2 (tamper-evident audit log), see section 0. Then ask the user: P6 or P8, depending on the deadline (Q1). |
+| Current step | P5 finished (5.1 to 5.6). 6.2 and X2 done early |
+| Status | P4 pushed (`1d0e138`, CI green). P5 pushed (`945a14b`, CI green). Fixes of 2026-12-27 tested and pushed. X2 finished and pushed 2026-12-27. Backend 387/387, lab/eval/demobank/attacks 112/112 (Windows). The live VM was not re-run |
+| Next action | P6, starting with 6.1. |
 | Blocked? | No |
 
 ---
@@ -65,7 +65,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P3 Detections and hardening | M | Done | 2026-12-26 | 2026-12-26 | Normalizer, evasion suite, tightened patterns, ATT&CK tags, and rules for impossible travel (small version), password spraying, structuring, mule fan-in and insider bulk access. Before and after: `lab/results/p3_before_after.md`. |
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
-| P6 Engineering hardening | R | In progress | 2026-12-27 | | Only 6.2 done, as a bug fix. |
+| P6 Engineering hardening | R | In progress | 2026-12-27 | | 6.2 done as a bug fix; X2 (optional extra) done before the rest at the user's request. |
 | P7 Analyst console | R | Not started | | | |
 | P8 Rigor and experiments | M | Not started | | | |
 | P9 Documentation and delivery | M | Not started | | | |
@@ -105,6 +105,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.10 done (G20). Command injection rule widened: more commands, full paths, function calls, shell arithmetic, server-side includes, Shellshock. Public payload recall: train 4 of 81 to 58 of 81, validation 5 of 32 to 20 of 32 (62.5%, 95% interval 45% to 77%). No ordinary text flagged in train or validation. Lab results unchanged. Files: `eval/results/p3_cmdi.json`, `evasion_p3_cmdi.json`.
 - [x] 2026-12-26: P3.9 done. P1 and P2 evaluations re-run on train+val and the development campaigns; before and after in `lab/results/p3_before_after.md`. Payload and evasion results equal those after 3.3, as expected. C2, C4 and the test split were not run.
 - [x] 2026-12-26: P3.8 done. `INSIDER_BULK_ACCESS` (T1530): 2,000 or more records in 24 h, or 30 or more different resources in 1 h for sources without record counts. C6 events detected 0% to about 87% at every speed, by the record count almost alone. 333 of 688 normal `analyst` reads are flagged, all while the insider misuses that account; 0 of 688 with the attack removed.
+- [x] 2026-12-27: X2 done. Tamper-evident audit log: hash chain, signed digests outside the database, check in the API, console and command line, migration `0004`, 65 tests, demo script. Lab replays (3 speeds, development campaigns and C7, seed 1) are byte-identical before and after.
 - [x] 2026-12-26: P3.7 done. `STRUCTURING_SUSPECTED` (T1657: 3 or more transfers of 8,000 to 9,999 by one user or account in 24 h) and `MULE_FAN_IN_SUSPECTED` (T1657: 5 or more senders to one account in 24 h, each 1,000 or more, 10,000 or more in total). New development campaign C7 with harmless look-alikes: 70% of events at fast and normal speed, 0% low-and-slow. 80 of 240 school-fee payments flagged; no utility bill or large purchase flagged.
 - [x] 2026-12-26: P3.6 done. Two rules: `PASSWORD_SPRAYING_SUSPECTED` (T1110.003, 5 or more users failing from one IP in 24 h) and `DISTRIBUTED_LOGIN_GUESSING` (T1110, 5 or more IPs failing for one user). Users who log in from the address are not counted. C3 events detected, 10 seeds: fast 20.6% to 59.6%, normal 0% to 59.6%, low-and-slow 0% to 20.4%; at least one alert in 10/10 runs at every speed. No benign event flagged (0 of 23,553), other campaigns unchanged. The successful login after the spray is still not detected.
 
@@ -166,7 +167,7 @@ Status values: Open, Workaround, Resolved.
 | G10 | No banking API, so the lab can only generate events. **Addressed by P2b** (demo bank as live target) | Checked | P2 (state limitation), P2b | Medium |
 | G11 | IPS blacklist is in memory only | Reported | P6 / extras | Medium |
 | G12 | NIST mapping uses CSF 1.1 names (`PR.AC`) | Reported | P6 | Medium |
-| G13 | Audit log described as "immutable". Corrected in the console and README 2026-12-27; `docs/` and `plan/` still say it. Making the log tamper-evident is X2 | Reported | P6 / X2 | Medium |
+| G13 | ~~Audit log described as "immutable"~~ Resolved 2026-12-27: the log is tamper-evident (X2), and the console, README and `docs/` say so. `plan/` keeps its old text with a note, because it is a historical document | Checked | X2 | Done |
 | G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
@@ -201,6 +202,10 @@ Status values: Open, Workaround, Resolved.
 | G45 | Some backend tests write to the real local database and leave events and blocked addresses behind (17 records on 2026-12-27). `reset.ps1` clears them | Checked | P6 | Low |
 | G46 | Uvicorn rewrites the client address from `X-Forwarded-For` for connections from 127.0.0.1. The demo bank says it does not trust that header, but on one machine an attacker could still choose the address it reports (found by reading, not run) | Reported | P6 (`proxy_headers=False` in `demobank/__main__.py`) | Medium |
 | G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again | Checked | P9 (say so) | Low |
+| G48 | The digest file and the signing key are on the same machine as the database. Someone who controls that machine can forge the log, and someone who can change both database and file can cut off the newest rows. Copying `audit-digests/` elsewhere is a manual step | Checked | P9 (limitation) | Medium |
+| G49 | Nobody is alerted when the audit log is broken; the check runs only when someone opens the page or runs the command. It reads the whole log, so it gets slow (2.5 s for 10,000 rows) | Checked | P6 or P9 (limitation) | Low |
+| G50 | Audit rows are written one at a time (313 rows per second with 8 writers, 884 before). To be included in the load test | Checked | P8.5 | Low |
+| G51 | On this Windows computer each new database connection to `localhost` takes 2 s, to `127.0.0.1` almost nothing (probably IPv6 is tried first). `POSTGRES_SERVER="localhost"` in `backend/.env.example` therefore slows down the first requests and would distort the load test. Only the tests were changed | Checked | P6, before P8.5 | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -221,7 +226,7 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 322 / 322 (2026-12-27); repo-root tests 112 / 112 | all |
+| pytest passed / total | ? / 25 | 387 / 387 (2026-12-27); repo-root tests 112 / 112 | all |
 | Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
@@ -234,6 +239,7 @@ Status values: Open, Workaround, Resolved.
 | Low-and-slow attacks found, alerts alone | | 58.3% (2026-12-27; mean of 4 streams, seeds 11 to 20); normal load 77.8%, C7 0% | |
 | Low-and-slow attacks found, with accumulated risk | | 96.9%; normal load 96.7% (92.8 to 100), C7 100% (1 campaign). Simple count: 93.3%. False tickets 0.47 per run over all speeds, wrongful quarantines 0.14 | |
 | Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21). After P3.8: 2.5/1.8/0.4% (G29); C7 stream 1.3/1.3/0% (G28) | |
+| Audit row write, median, one row per commit | 1.8 ms (before X2) | 4.7 ms: 3.0 ms chained, 1.6 ms more for the signature. 8 writers: 313 rows/s, before 884 (2026-12-27) | |
 | Ingestion throughput (events/s) | | | |
 | Detection latency p95 (ms) | | | |
 
@@ -283,6 +289,9 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | Risk adds up from alerts and from weak signals that never alert on their own. | Every lab alert already opens a ticket, and the missed slow attacks raise none, so adding up alerts alone finds nothing new. |
 | 2026-12-26 | Quarantine needs a score of 140 and alerts from two different events, never weak signals alone. One critical event no longer blocks. | The plan asks for entity-level evidence. Cost: the attacker gets at least one more request. The test and simulation E were changed to send two events. |
 | 2026-12-26 | Risk settings frozen: half-life 336 h, ticket 70, escalate and quarantine 140. | Rule fixed before the first run: most attacks found with at most 1 false ticket per run (`lab/results/risk_tuning.md`). |
+| 2026-12-27 | The audit log is chained by the application, not by a database trigger, and each commit is signed at once instead of every few minutes. | A trigger would also give a valid hash to a row that someone adds in the database. Signing at once leaves no period in which only the chain protects the rows. Cost: 1.6 ms per commit. |
+| 2026-12-27 | Digests are signed with Ed25519, not HMAC. The key cannot be rotated. | An auditor can check with the public key and cannot forge anything. Rotation would need a list of old keys. |
+| 2026-12-27 | P6 comes before P8. | User choice. Changes to the platform after the final experiments could mean running them again. |
 
 ---
 
@@ -290,6 +299,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | X2 | Built the tamper-evident audit log with 65 tests, checked it in the console on a throwaway database, upgraded the local database, measured the cost, updated README and docs. Pushed. The user chose P6 next. | |
 | 2026-12-27 | Full check, fixes, 6.2 | Pushed P5 (`945a14b`). Ran everything live on a throwaway database, then fixed I7, I21, G8, I9 and I23 with 35 new backend tests, corrected console labels and docs, re-ran the P2, P4 and P5 evaluations. Pushed. Next: X2. | |
 | 2026-12-26 | P5 5.1 to 5.6 | Pushed P4 (`1d0e138`, CI green). Entity risk with weak signals, quarantine on entity evidence, 34 backend tests, tuning, comparison with a simple count, ablation. Committed and pushed on 2026-12-27. | |
 | 2026-12-26 | P4 4.1 to 4.8 | Correlation engine, migrations, chain API, 33 backend tests, tuning and final comparison. Pushed. | |

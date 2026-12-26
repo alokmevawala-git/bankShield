@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,6 +22,8 @@ from app.risk.engine import refresh_ranks
 async def lifespan(app: FastAPI):
     """Prime in-memory IPS firewall cache with active PostgreSQL ban records on startup."""
     require_current(engine)
+    if not settings.AUDIT_SIGNING_KEY:
+        logging.getLogger("bankshield.audit").warning("No AUDIT_SIGNING_KEY: the audit log is chained but not signed. Run scripts/audit_log.py key")
     with SessionLocal() as db:
         refresh_ranks(db)
     IPSFirewallCache.sync_cache(force=True)

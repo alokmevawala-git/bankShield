@@ -72,6 +72,9 @@ yarn-error.log*
 # Local runtime files
 run/
 
+# Signed digests of the audit log (kept outside the database)
+audit-digests/
+
 # Generated lab runs (reproducible from seed; summaries are kept in lab/results/)
 lab/out/
 

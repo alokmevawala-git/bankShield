@@ -41,7 +41,7 @@ GRC_MAPPING_CATALOG = [
         "framework": "PCI-DSS v4.0",
         "control_id": "Req-10.2.1",
         "name": "Audit Logging of Individual Access",
-        "bankshield_mechanism": "Immutable PostgreSQL audit_logs table tracking all auth and data operations.",
+        "bankshield_mechanism": "audit_logs table (logins, incident and quarantine actions) with a hash chain and signed digests outside the database, so changes are noticed.",
         "detection_rule": "N/A"
     },
     {

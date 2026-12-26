@@ -108,7 +108,7 @@ Actionable security tickets tracked through their investigation and mitigation l
 * `closed_at` (TIMESTAMP WITH TIME ZONE, Nullable)
 
 ### 8. `audit_logs`
-Immutable record of sensitive user and administrative actions for non-repudiation and compliance.
+Tamper-evident record of logins, incident changes and quarantine actions. Changes are not prevented, but the check finds them (see [docs/06](06-incident-response-and-audit-logging.md#tamper-evidence)). The fields below are the original design; the real columns are in `backend/app/models/audit.py`, including `prev_hash` and `hash`.
 * `id` (UUID / Integer, Primary Key)
 * `timestamp` (TIMESTAMP WITH TIME ZONE, Indexed)
 * `actor_user_id` (Foreign Key -> `users.id`, Nullable for anonymous/failed actions)

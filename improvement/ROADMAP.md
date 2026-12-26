@@ -108,7 +108,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [ ] 6.3 Rate limits, size limits and extra tests for ingestion (the service token itself is done in 2b.4).
 - [ ] 6.4 Analyst MFA (TOTP) and refresh-token rotation.
 - [ ] 6.5 Log-injection and event-poisoning tests.
-- [ ] 6.6 CSF 2.0 names, PCI DSS clauses checked against the official PDF, "immutable" reworded.
+- [ ] 6.6 CSF 2.0 names, PCI DSS clauses checked against the official PDF. ("immutable" was reworded in X2.)
 - [ ] 6.7 STRIDE threat model of the platform.
 - [ ] 6.8 CI security scans (`bandit`, `pip-audit`, `npm audit`).
 
@@ -140,7 +140,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 
 ### Optional extras (after P8, if time remains)
 - [ ] X1 CRS/ModSecurity comparison (RQ3)
-- [ ] X2 Tamper-evident audit log with external digest
+- [x] X2 Tamper-evident audit log with external digest. Done 2026-12-27, before P6 at the user's request (`docs/06`, Tamper Evidence).
 - [ ] X3 Suricata pcap replay and `eve.json` ingestion
 - [ ] X4 OCSF export
 - [ ] X5 Per-user behavior baselines

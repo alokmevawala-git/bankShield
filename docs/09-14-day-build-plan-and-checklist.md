@@ -14,7 +14,7 @@ Follow this incremental, day-by-day plan to build BankShield methodically withou
 | **Day 6** | **Detection Engine** | Implement detection rules (Brute Force, SQLi indicator, Privileged abuse, Transaction anomaly); trigger detection creation. |
 | **Day 7** | **Risk Scoring Engine** | Implement multi-factor scoring formula (0–100), severity mapping, store decomposed weights in database. |
 | **Day 8** | **Incident Management** | Build incident lifecycle state machine (`NEW` -> `TRIAGED` -> `INVESTIGATING` -> `CONTAINED` -> `RESOLVED` -> `CLOSED`). |
-| **Day 9** | **Audit Logging** | Hook audit logs into auth, incident transitions, and sensitive actions; enforce non-repudiation and zero-credential logging. |
+| **Day 9** | **Audit Logging** | Hook audit logs into auth, incident transitions, and sensitive actions; make changes to the log detectable, and never log credentials. |
 | **Day 10** | **React Frontend Scaffold** | Initialize React + Vite project, configure layout, header, navigation, and state management. |
 | **Day 11** | **Connect Dashboard to API** | Build out the 9 dashboard sections, connect to FastAPI REST endpoints, test live data rendering and incident triage actions. |
 | **Day 12** | **Controlled Security Scenarios** | Run Scenarios A–D (Brute Force, SQLi, Privilege Abuse, Anomaly), verify system reactions, capture evidence packages. |

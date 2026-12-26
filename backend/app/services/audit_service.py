@@ -15,7 +15,7 @@ def record_audit_event(
     details: Optional[Dict[str, Any]] = None
 ) -> AuditLog:
     """
-    Safely records an immutable audit log entry.
+    Safely records an audit log entry.
     Result must be: 'SUCCESS', 'FAILURE', or 'DENIED'.
     """
     clean_details = sanitize_payload(details) if details else {}

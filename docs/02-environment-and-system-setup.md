@@ -21,7 +21,7 @@ git clone https://github.com/alokmevawala-git/bankShield.git
 cd bankShield
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\setup.ps1
 ```
-It creates `backend\.venv-win`, installs `backend\requirements.lock` (or `requirements.txt`), copies `backend\.env.example` to `backend\.env` (demo values), adds a random event token (`scripts/ingest_token.py`), creates and starts a private PostgreSQL cluster in `.pgdata` on `127.0.0.1:5440`, creates the `bankshield_user` role and `bankshield` database, seeds the tables and demo users, and runs `npm ci` for the frontend. It is safe to run again.
+It creates `backend\.venv-win`, installs `backend\requirements.lock` (or `requirements.txt`), copies `backend\.env.example` to `backend\.env` (demo values), adds a random event token (`scripts/ingest_token.py`) and the key that signs the audit log (`scripts/audit_log.py key`), creates and starts a private PostgreSQL cluster in `.pgdata` on `127.0.0.1:5440`, creates the `bankshield_user` role and `bankshield` database, seeds the tables and demo users, and runs `npm ci` for the frontend. It is safe to run again.
 
 Windows may block plain `.\script.ps1` commands. `-ExecutionPolicy Bypass` allows that one command only and does not change your system setting.
 

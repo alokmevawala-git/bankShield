@@ -54,6 +54,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\pg-local.ps
 ```powershell
 backend\.venv-win\Scripts\python scripts\ingest_token.py
 ```
+- Setup also creates the key that signs the audit log. If you set up before 2026-12-27, create it, upgrade the database, then check the log:
+```powershell
+backend\.venv-win\Scripts\python scripts\audit_log.py key
+```
+```powershell
+cd backend; .\.venv-win\Scripts\python seed.py; cd ..
+```
+```powershell
+backend\.venv-win\Scripts\python scripts\audit_log.py verify
+```
 - Only one clone can run its database at a time, because the port (5440) is fixed in `pg-local.ps1`. Use the same script with `stop` to stop it.
 - The `-ExecutionPolicy Bypass` part applies to that one command only; it does not change your system setting.
 
@@ -155,7 +165,8 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
                                              ▼
 +-----------------------------------------------------------------------------------------+
 | Audit Log & GRC Compliance Framework                                                    |
-|   • Credential-free logging for all state changes & security events                     |
+|   • Credential-free log of logins, incident and quarantine actions                      |
+|   • Tamper-evident: hash chain, with signed digests outside the database                |
 |   • Formal mapping against NIST CSF (PR.AC, DE.AE, RS.AN) and PCI-DSS (10.2, 11.4)      |
 +-----------------------------------------------------------------------------------------+
                                              │
@@ -182,6 +193,7 @@ The backend tests need the seeded PostgreSQL database and leave a few test event
 - Detection Heuristics (`test_detections.py`)
 - Incident State Machine & RBAC (`test_incidents_and_risk.py`)
 - Audit Trail Sanitization & GRC Mapping (`test_audit_and_grc.py`)
+- Tamper-evident audit log: edited, deleted, inserted, reordered, cut-off and rebuilt logs (`test_audit_chain.py`)
 - System Health (`test_health.py`)
 - Active IPS Firewall, RCE & Quarantine (`test_ids_ips.py`), and which client address it trusts (`test_client_address.py`)
 - Event sender authentication (`test_ingest_auth.py`)
@@ -201,6 +213,13 @@ Executes all 5 controlled attack scenarios, and fails if one of them raises no a
 - **Scenario C**: Analyst privileged access violation on sensitive audit routes.
 - **Scenario D**: High-velocity abnormal wire transfer fraud pattern.
 - **Scenario E**: Remote shell command execution (`cat /etc/passwd`) $\rightarrow$ detection $\rightarrow$ auto-quarantine $\rightarrow$ perimeter HTTP 403 interception $\rightarrow$ analyst unblock.
+
+### 3. Tamper Demo for the Audit Log
+Changes one audit row and shows that the check finds it, also after all hashes were calculated again. It uses a temporary database, never yours:
+```powershell
+backend\.venv-win\Scripts\python scripts\audit_tamper_demo.py
+```
+"Tamper-evident" means that a change is noticed, not that it is prevented. How it works and what it cannot do: [docs/06](docs/06-incident-response-and-audit-logging.md#tamper-evidence).
 
 ---
 

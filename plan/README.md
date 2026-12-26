@@ -1,4 +1,6 @@
 > **Historical document.** This is the original WSL Ubuntu build guide. The project is now developed natively on Windows 11 (PowerShell) with live attacks in an isolated VM (see `improvement/PLAN.md`, phases P0 and P2b). Commands below that use WSL or `/home/alok/Project` are kept for reference only; use the relative repo root instead.
+>
+> Where these files call the audit log "immutable" or "non-repudiation", that was the goal and not a fact. What was built is tamper-evident: see `docs/06-incident-response-and-audit-logging.md`.
 
 # BankShield — Phase-by-Phase Implementation Plan (WSL Ubuntu Edition)
 

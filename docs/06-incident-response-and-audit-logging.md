@@ -28,29 +28,30 @@ stateDiagram-v2
 
 ## 2. Audit Logging Specification
 
-Audit logs ensure **accountability, non-repudiation, and forensic integrity**. Every administrative modification, security-relevant transition, and authentication outcome is permanently recorded.
+Audit logs support **accountability and investigation**. Logins, incident changes and quarantine actions are recorded, and changes to the log are noticed (see *Tamper Evidence*). This is not non-repudiation: the server writes and signs the log, not the user.
 
 ### `audit_logs` Schema Specification
 
 ```sql
 CREATE TABLE audit_logs (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    actor_user_id UUID REFERENCES users(id),
-    action VARCHAR(64) NOT NULL,
-    resource_type VARCHAR(64) NOT NULL,
-    resource_id VARCHAR(128) NOT NULL,
-    source_ip INET NOT NULL,
-    result VARCHAR(16) NOT NULL, -- 'SUCCESS', 'FAILURE', 'DENIED'
-    details JSONB
+    id SERIAL PRIMARY KEY,               -- position in the chain, set by the application
+    timestamp TIMESTAMPTZ DEFAULT NOW(),
+    actor_username VARCHAR(50) NOT NULL,
+    action VARCHAR(100) NOT NULL,
+    resource VARCHAR(255) NOT NULL,
+    result VARCHAR(20) NOT NULL,         -- 'SUCCESS', 'FAILURE', 'DENIED'
+    ip_address VARCHAR(45) NOT NULL,
+    details JSON,
+    prev_hash VARCHAR(64) NOT NULL,      -- hash of the row before
+    hash VARCHAR(64) NOT NULL            -- SHA-256 of all columns above
 );
 ```
 
-### Key Tracked Actions
-* **Authentication**: `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT`, `PASSWORD_RESET`
-* **RBAC & Admin**: `USER_CREATED`, `ROLE_MODIFIED`, `PERMISSION_DENIED`, `CONFIG_CHANGED`
-* **Incident Workflow**: `INCIDENT_STATUS_TRANSITION`, `ANALYST_NOTE_ADDED`, `INCIDENT_CLOSED`
-* **Detection & Rules**: `DETECTION_RULE_UPDATED`, `SUPPRESSION_RULE_ADDED`
+### Tracked Actions
+* **Logins**: `AUTH_LOGIN` with result `SUCCESS` or `FAILURE`
+* **Incidents**: `INCIDENT_AUTO_CREATED`, `INCIDENT_MERGED`, `INCIDENT_ESCALATED`, `INCIDENT_STATUS_TRANSITION`
+* **Quarantine**: `IPS_IP_QUARANTINED`, `IPS_IP_UNBLOCKED`
+* **The log itself**: `AUDIT_CHAIN_STARTED`, written once by the database upgrade
 
 ---
 
@@ -61,10 +62,30 @@ CREATE TABLE audit_logs (
 > * **NEVER** log raw passwords, hashed passwords, session cookies, JWT bearer tokens, or API secrets in the `details` JSONB column.
 > * Always sanitize payloads before passing them to the logging service (e.g., redact `{"password": "***"}`).
 
-### Tamper-Resistance Best Practices
-* **Append-Only Access**: The backend application database user should only possess `SELECT` and `INSERT` privileges on `audit_logs`, with `UPDATE` and `DELETE` explicitly revoked:
-  ```sql
-  REVOKE UPDATE, DELETE ON audit_logs FROM bankshield_user;
-  ```
-* **Sequential Integrity**: Timestamps use UTC (`TIMESTAMPTZ`) sourced from database server time (`NOW()`), preventing client-side timestamp spoofing.
+### Tamper Evidence
+
+A change to the log is not prevented, but it is noticed.
+
+1. **Hash chain.** Each row stores a SHA-256 hash of its own columns plus the hash of the row before it. Changing, deleting, inserting or moving a row breaks the chain. All rows are chained in one place (`backend/app/models/audit.py`) when a transaction commits; a row that goes around it has no hash and is refused by the database. A lock keeps parallel writers in one chain.
+2. **Signed digests outside the database.** Someone who can write to the database could calculate every hash again. So after each commit the application adds a signed line (Ed25519) to a file in `audit-digests/`: "I wrote rows 41 to 42, and row 42 has this hash". A rebuilt or shortened log no longer fits the file, and a row added directly in the database has no signature.
+3. **Check.** `GET /api/v1/audit/verify` (manager and administrator only), the Audit Trail page and `python scripts/audit_log.py verify` give one of three results:
+
+| Result | Meaning |
+|---|---|
+| `intact` | Every row is unchanged, in order and complete, and matches the signatures |
+| `broken` | The log or the digest file was changed. Names the first row that is wrong |
+| `unsigned` | The chain fits together, but some or all signatures are missing: no key, a lost digest file, a server that stopped right after a commit, or a row added from outside. Look at the rows, then `python scripts/audit_log.py accept` signs them and records that a person did so |
+
+The signing key is `AUDIT_SIGNING_KEY` in `backend/.env`, created by the setup scripts. It is never in the repository or the database. An auditor needs only the public key and a copy of the digest file: `python scripts/audit_log.py verify --public-key HEX --digests FILE`.
+
+**What it cannot do**
+* Someone who controls both this server and the signing key can forge the log. Someone who can change both the database and the digest file can cut off the newest rows in both. Copying the digest file to another machine regularly closes this for everything up to the last copy; BankShield does not do that by itself.
+* Rows from before the upgrade are protected only from the upgrade on. The row `AUDIT_CHAIN_STARTED` says how many there are.
+* It cannot tell whether an entry was true when it was written, and it does not notice actions that were never logged.
+* It finds changes only when someone runs the check. Nothing raises an alert by itself.
+* The key cannot be replaced: old signatures would no longer be valid. A database that is deleted and created again at the same address reports `broken` until its old file in `audit-digests/` is moved away.
+
+**Cost** (development computer, PostgreSQL 16, one row per commit): a write takes 4.7 ms instead of 1.8 ms (median). With 8 writers at once, 313 instead of 884 rows per second, because rows are chained one at a time. Checking takes about 0.4 s for 1,500 rows and 2.5 s for 10,000, and grows with the log.
+
+Not done: revoking `UPDATE` and `DELETE` on `audit_logs` for the application's database user. It owns the table and could grant them back, so this needs a second database user.
 
