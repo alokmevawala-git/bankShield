@@ -122,12 +122,12 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [ ] 7.7 Live charts in the console that update while the system runs: events and alerts over time, risk of the highest users and addresses with the ticket limit, tickets by true and false positive (needs 7.3). User's wish, 2026-12-27.
 
 ### P8: Rigor and experiments
-- [ ] 8.1 Run every experiment over 10 or more seeds, and compute confidence intervals.
-- [ ] 8.2 Adaptive-attacker campaigns (slow down, rotate IPs, encode, stay under thresholds).
-- [ ] 8.3 Significance tests and precision-recall curves.
-- [ ] 8.4 Threshold-sweep chart.
-- [ ] 8.5 Load test: throughput and p95 latency, IPS on and off.
-- [ ] 8.6 Final run on frozen test split and frozen campaign seeds.
+- [x] 8.1 Run every experiment over 10 or more seeds, and compute confidence intervals. Done 2026-12-27: re-run on frozen code, identical. (Tuning runs have 5 seeds on purpose; the live VM run is one run.)
+- [x] 8.2 Adaptive-attacker campaigns (slow down, rotate IPs, encode, stay under thresholds, reversed order). Done 2026-12-27: `lab/results/p8_adaptive.md`.
+- [x] 8.3 Significance tests and precision-recall curves. Done 2026-12-27: `lab/results/p8_significance.md`. RQ1 shows no gain over grouping by source address.
+- [x] 8.4 Threshold-sweep chart. Done 2026-12-27: `lab/results/p8_sweep.svg`.
+- [x] 8.5 Load test: throughput and p95 latency, IPS on and off. Done 2026-12-27: `lab/results/p8_load.md`.
+- [x] 8.6 Final run on frozen test split and frozen campaign seeds. Done once, 2026-12-27: `lab/results/p8_held_out.md`, `eval/results/p8_final_test.json`.
 
 ### P9: Documentation and delivery
 - [ ] 9.1 Thesis chapters (problem, related work, design, implementation).

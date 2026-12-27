@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-27
-**Overall progress:** 8 of 11 phases done (P0, P1, P2, P2b, P3, P4, P5, P6). P8 is next.
+**Overall progress:** 9 of 11 phases done (P0 to P6 with P2b, and P8). P7 and P9 are left.
 
 ---
 
@@ -12,30 +12,28 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P6 is closed. **P8 is in progress** (the user asked on 2026-12-27 to finish it without further questions, to save progress, to go on in a new session above 75% usage, and to commit if needed; do not push without asking).
+**State:** P0 to P6 and **P8 are done** (P8 finished 2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. The commits of P8 are local; pushing needs the user's yes.
 
-**P8 so far:**
-- **G57 fixed:** the probing rule counts from the time of the event. 60 lab replays (10 seeds, 3 speeds, development and C7) are identical with and without the fix, and equal `multiseed_p5_fixes`. Tests: `backend/tests/test_directory_probing.py`.
-- **Path traversal rule widened** from the training split and general knowledge: train 37 to 75 of 75, validation 13 to 21 of 24 (public samples 5 to 13 of 16), no ordinary text flagged. The training figure is in-sample; quote validation or the final test. Files: `eval/results/p8_path.json`, `evasion_p8_path.json`.
-- **I36 fixed:** `lab/correlation_eval.py` had been broken since P6.1 (its stand-in for the risk engine did not accept `resume`, so every event counted as crashed). The stored `correlation.*` is older than P6.1 and not affected. The lab now stops when a part of the analysis crashes.
-- **8.2 built:** `lab/adaptive.py` (five attacks, seven strategies, three speeds) and `lab/p8_eval.py`. Results: `lab/results/p8_adaptive.md`, if the run finished.
+**Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
-- **8.3 and 8.4 written, not run to the end, no tests yet:** `eval/significance.py` (exact sign-flip test paired by seed, Holm, precision-recall, sweep, two SVG charts). It needs the results of `lab.correlation_eval final` and `lab.risk_eval final`. On the older stored results, before the re-run: RQ1 over all streams, full engine against same source IP, -0.2 points F1 (p 0.83, no difference); RQ2 +17.5 points against alerts alone, +3.0 against the count (both clear after correction).
-- **8.5 written, first quick try started, no tests yet:** `scripts/load_test.py` (own PostgreSQL in a temporary folder, deleted afterwards; block check on, on with 10,000 addresses, and off; 1, 4 and 16 senders; growth of the database). No figure of it is valid yet: the try ran beside the adaptive lab run.
-- New scripts stay out of `lab/*.py`: `code_version()` hashes that folder, so a new file there makes all kept replays invalid.
+| Step | Result | File |
+|---|---|---|
+| 8.1 | Re-run with 10 seeds on the frozen code: identical to the stored results | `lab/results/risk.*`, `correlation.*`, `multiseed_p8.*` |
+| 8.2 | Attackers who stay just under every limit: alerts alone find 62/42/20% of the attacks (fast, normal, low-and-slow; without adapting 100/100/80%), with accumulated risk 86/62/40%. Changing addresses: 96/96/62%, with risk 96/96/82%. Disguised payloads cost alerts, but no whole attack was missed | `p8_adaptive.md` |
+| 8.2 | Correlation helps against changing addresses (F1 +24 to +59 points over grouping by address). **Tactic order does harm** when the steps are reversed (4.8 to 9.7 points, G34) | `p8_adaptive.md` |
+| 8.3 | **RQ1: no difference** between the engine and grouping by source address (-0.2 points, p 0.83). RQ2: +17.5 points against alerts alone (p 0.006), +3.0 against a simple count (p 0.008) | `p8_significance.md` |
+| 8.4 | Sweep of the ticket limit and precision-recall, two charts. The limit was not changed | `p8_sweep.md`, `.svg`, `p8_precision_recall.svg` |
+| 8.5 | 41 events per second with 1 sender, 58 with 4; p95 78 and 210 ms. The block check costs about 0.7 ms per request, no more with 10,000 addresses. No slowdown up to 12,000 events, audit log intact | `p8_load.md` |
+| 8.6 | Held-out C2 and C4: both found in 10 of 10 runs at every speed with risk; alerts alone miss C4 at low-and-slow. No false ticket | `p8_held_out.md`, `multiseed_p8_final.md` |
+| 8.6 | Test split: 68.4% of 136 attack texts found (60.2 to 75.6), public ones 61.8% (52.5 to 70.4), 1 of 25 ordinary texts flagged | `eval/results/p8_final_test.json` |
 
-**Rules, windows and limits are frozen from here on.** Do not change them because of a P8 result. If a real fault must be fixed, say so and re-run what depends on it, before 8.6.
+**The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 
-**Next steps:**
-1. Check `lab/results/p8_adaptive.md`; write down what adapting costs and what risk and correlation recover (G24, G34).
-2. 8.1: re-run with the frozen code `lab.risk_eval final`, `lab.correlation_eval final` (seeds 11 to 20) and `lab.multiseed --name p8 --seeds 10 --workers 9`. Say what changed. Do not overwrite `baseline.json` or `multiseed_baseline.*`. All earlier lab results already have 10 seeds and intervals; tuning runs have 5 on purpose; the live VM run is one run without an interval.
-3. 8.3: exact sign-flip test paired by seed with Holm correction for RQ1 (full engine against same source IP) and RQ2 (risk against alerts, against the count); precision-recall curve of the tickets. No scipy or matplotlib is installed; write it in plain Python and draw SVG.
-4. 8.4: threshold sweep (ticket limit, and the count) as an SVG chart.
-5. 8.5: load test on a throwaway PostgreSQL (binaries in `C:/Program Files/PostgreSQL/16/bin`, `initdb` in the scratchpad, own port, delete afterwards), `INGEST_RATE_PER_SECOND=0`: throughput and p95 latency, block check on and off, 1 and several senders, audit log chained (G14, G36, G50).
-6. All tests, lint, build, `scripts/audit_log.py verify`. Then 8.6, **once**: `lab.p8_eval held-out --final`, `lab.multiseed --name p8_final --include-held-out`, and `eval.run_eval --final --splits test --out p8_final_test.json`. Report the result whatever it is and change nothing afterwards.
-7. Tests for the new lab scripts; `lab/README.md` (limitation 3 is fixed; adaptive attackers), `docs/05` and `docs/14` (path traversal, probing), `ROADMAP.md` 8.1 to 8.6, gaps G14, G24, G34, G36, G40, G50, G57 and I6 here, metrics and session log. G18 needs a download of public benign traffic, which needs the user's yes: name it as a limitation.
+**Next step:** P7, first 7.1 (chain graph) and 7.7 (live charts, the user's wish), or P9 if the deadline is close. Before P7: decide on G34 (switch tactic order off or make it optional) and G66 (limit for senders). Any change to grouping needs `lab.correlation_eval final` again, reported as a change after P8.
 
-**The user must decide or do:** (1) submission deadline (Q1; asked before, do not ask again); (2) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (3) a login with a real phone app. Old test rows stay in the local database (they do no harm).
+**The user must decide or do:** (1) push the commits of P8; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+
+**New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
 **G45 in short:** each backend test run works in a schema of its own (`test_...`) on the local PostgreSQL server, with its own signing key and signature file; `backend/tests/conftest.py` sets this up before the app is imported and refuses connections to the real tables. Several runs can go on at once. Schemas of killed runs are dropped by the next run. CI fails if the tests leave rows. Limit: SQL that names `public.` itself is not refused locally; only the check in CI would notice it. Tests: `backend/tests/test_isolation.py`.
 - **Old test rows are still in the local database**, mixed with rows of simulations. `deploy/windows/reset.ps1` clears all events, alerts, incidents and blocks (not only test rows) and also resets the demo bank; the audit log stays. Not run; the user decides.
@@ -81,8 +79,8 @@
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 45 s in total; two runs of the same file may overlap):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (569 pass, 107 s in one process, about 45 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
-- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (156 pass in total)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (607 pass, about 50 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (181 pass in total, about 75 s in parallel)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
 **Rules that always apply:** the repo is public (no passwords or tokens in files). C2, C4 and `eval/data/splits/test.jsonl` are only for the final run (P8.6). Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
@@ -95,9 +93,9 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P8 Rigor and experiments** (in progress). P0 to P6 are done |
-| Current step | 8.2 run in progress; 8.3 to 8.5 scripts written on 2026-12-27, results outstanding |
-| Status | Backend 569/569, lab/eval/demobank/attacks 156/156 (Windows, after G45). Lab after G41, seeds 1 to 3: alerts identical to `multiseed_p5_fixes`. The live VM was not re-run |
+| Current phase | P8 finished on 2026-12-27. Next: P7 or P9 |
+| Current step | None open |
+| Status | Backend 607/607, lab/eval/demobank/attacks 181/181 (Windows, 2026-12-27). Frontend lint (warnings only) and build pass, audit log intact. `bandit` runs only in CI; not checked for the P8 changes. The live VM was not re-run |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -118,7 +116,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
 | P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
 | P7 Analyst console | R | Not started | | | |
-| P8 Rigor and experiments | M | In progress | 2026-12-27 | | G57 and path traversal fixed, rules frozen, adaptive attackers built. |
+| P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.6 with result files. RQ2 holds, RQ1 does not hold against grouping by address. Found and fixed: I36, I37, I38, G57. Open: G18, G24, G34, G66 |
 | P9 Documentation and delivery | M | Not started | | | |
 
 ---
@@ -174,6 +172,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 - [x] 2026-12-26: P3.6 done. Two rules: `PASSWORD_SPRAYING_SUSPECTED` (T1110.003, 5 or more users failing from one IP in 24 h) and `DISTRIBUTED_LOGIN_GUESSING` (T1110, 5 or more IPs failing for one user). Users who log in from the address are not counted. C3 events detected, 10 seeds: fast 20.6% to 59.6%, normal 0% to 59.6%, low-and-slow 0% to 20.4%; at least one alert in 10/10 runs at every speed. No benign event flagged (0 of 23,553), other campaigns unchanged. The successful login after the spray is still not detected.
 
 - [x] 2026-12-26: P3.5 done, small version. `IMPOSSIBLE_TRAVEL` (T1078): a login more than 500 km from the user's previous one, faster than 900 km/h. Locations are made up. The distant login in C5 is detected in 10/10 runs fast, 3/10 normal, 0/10 low-and-slow; the slower profiles leave 8 hours or more, which is enough time to fly, so missing them is correct. The transfer that follows is still missed. The rule also catches some attacker logins in C1 and C3, only because the table places every attacker range abroad. 27 of 23,553 benign events flagged (0.1%), all of them the real user logging in after the attacker.
+
+- [x] 2026-12-27: P8.1 to 8.6 done. Results and files: table in section 0.
 
 *(Add one line per finished step: `P2.5 [date]: what was done, result file or commit.`)*
 
@@ -250,7 +250,7 @@ Status values: Open, Workaround, Resolved.
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
 | G17 | ~~Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL~~ Resolved 2026-12-26 (2b.6): `deploy/linux/*.sh` are repo-relative, no WSL, private cluster. Old scripts left in place but unused | Checked | P2b | Done |
-| G18 | Benign samples are all author-written (122 of 806, prevalence about 85% malicious), so FPR and precision rest on author text. Public benign traffic needed | Checked | P1 follow-up / P8 | High |
+| G18 | Benign samples are all author-written (122 of 806, prevalence about 85% malicious), so FPR and precision rest on author text. Public benign traffic needs a download with the user's yes; until then it is a limitation of every false-alarm figure, also of P8.6 (1 of 25) | Checked | P9 (limitation) | High |
 | G19 | Labels on the 536 public samples are source-asserted (about 4 of 48 inspected looked questionable). Hand-label a sample or report it as a threat to validity | Checked | P8 / P9 | Medium |
 | G20 | ~~Command injection recall on public payloads is 0.08~~ Improved 2026-12-26 (3.10): 0.69 on train+val, 0.63 on validation alone. Still missed: aliases, wildcards, variables inside words, rare programs, and mail commands that the public set labels as command injection. Validation comes from the same public sources as train, so other sources may score lower. Public path (0.32) and SQLi (0.59) recall are still low, with the same cause (short pattern lists) | Checked | P9 (limitation) | Medium |
 | G21 | The false-positive gain is partly in-sample. The patterns were tightened on the train benign text (16 to 0 of 73), and the lab draws its hard negatives from that same text, so its 0 flagged is not independent. Validation went from 2 to 1 of 24. Quote only validation, the final test run or public benign data (G18) as evidence | Checked | P8 / P9 | High |
@@ -272,7 +272,7 @@ Status values: Open, Workaround, Resolved.
 | G37 | The console does not show chains or merged incidents yet; only the API does | Checked | P7 | Medium |
 | G38 | Accumulated risk is only a little better than a simple count of the same signals (+3.0 points). RQ2 must say that the weak signals bring most of the gain | Checked | P8, P9 | High |
 | G39 | Chain context and the asset and actor factors changed nothing measurable, and fading brought no extra detection | Checked | P9 | Medium |
-| G40 | The weak signals were designed by someone who knew the development campaigns, and halving their points loses almost the whole gain. Only C2 and C4 (P8.6) and new attacks can test this | Checked | P8, P9 (threat to validity) | High |
+| G40 | The weak signals were designed by someone who knew the development campaigns, and halving their points loses almost the whole gain. New evidence from P8: C4 (held out) is found at low-and-slow speed only thanks to them, 10 of 10 runs; against attackers who stay under the limits they add 20 to 24 points. The same author wrote these attacks, and C4 resembles C7 | Checked | P9 (threat to validity) | High |
 | G41 | ~~When attackers and customers share a few addresses, 0.5 to 0.7 addresses per run are blocked wrongly~~ Resolved 2026-12-27: people with an open session count too, not only those whose login was seen. Now 0.0 to 0.2 per run (2 in 30 runs instead of 17), detection unchanged. What is left happens in the first hours, before 5 customers were seen at an address | Checked | P6, P9 (limitation) | Done |
 | G42 | Entity risk is not shown in the console yet, only in the API | Checked | P7 | Medium |
 | G43 | Anyone can raise another user's score by failing logins with that name. It can open a ticket but never blocks | Checked | P9 (limitation) | Low |
@@ -319,13 +319,16 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 569 / 569 (2026-12-27); repo-root tests 156 / 156 | all |
+| pytest passed / total | ? / 25 | 607 / 607 (2026-12-27); repo-root tests 181 / 181 | all |
 | Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | P3.3: 0.505 (author 1.000, public 0.319) / 0.000. Before: 0.444 / 0.000 | |
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
+| **Final test split (P8.6), recall / false alarms** | | All rules 0.684 (0.602 to 0.756), public texts 0.618; SQLi 0.571, command injection 0.703, path traversal 0.917; 1 of 25 ordinary texts flagged | |
+| **Held-out campaigns C2 and C4 (P8.6), found with alerts / with risk** | | Fast and normal 100% / 100%, low-and-slow 50% / 100%; 0 false tickets | |
+| Attackers who stay under the limits (P8.2), found with alerts / with risk | | Fast 62 / 86%, normal 42 / 62%, low-and-slow 20 / 40% | |
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
 | Alerts per incident (with correlation) | 1.0 | Normal load, seeds 11 to 20, fast / normal / low-and-slow: 10.3 / 8.9 / 6.9 (2026-12-27) | |
 | Chain precision / recall (BCubed) | 1.000 / 0.180, 0.160, 0.141 (one incident per alert) | Normal load, fast / normal / low-and-slow: 0.781/0.685, 0.828/0.687, 0.903/0.883 (2026-12-27). Attack alerts only, precision is 0.965 to 0.985 | |
@@ -404,6 +407,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P8 8.1 to 8.6, finished | Found why the lab run hung (I37). Adaptive attackers, frozen re-run, significance, sweep, load test. The load test found a collision when two events block one address (I38); fixed, and all lab results re-run: identical. Final run on C2, C4 and the test split, once. 26 new tests in this session. P7 gets live charts (7.7). | |
 | 2026-12-27 | P8 8.3 to 8.5 | Wrote the significance, sweep and load-test scripts while the adaptive run was going. Session changed at 76% usage, as the user asked. No P8 result is final yet. | |
 | 2026-12-27 | P8, first part | Fixed G57 and I36, widened path traversal, built the adaptive attackers, froze the rules. Went on in a new session because of the usage limit. | |
 | 2026-12-27 | P6 closed | Ran all tests again (725 pass), pushed G51, G58, G41, G49 and G45 (CI green), wrote down G11 as a limit, prepared P8. | |
