@@ -1,0 +1,15 @@
+id: D2
+name: Takeover while the owner keeps using the account
+description: Development attack for version 2 of the correlation rules. The owner pays two large invoices from home while an intruder guesses the password, logs in and takes money.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+steps:
+  - {id: owner_login, benign_kind: owner, tactic: none, technique: none, at: 0s, count: 1, source_ip: victim_home, username: victim,
+     event: {source: web, event_type: login_success, resource: /api/v1/auth/login}}
+  - {id: guessing, tactic: credential-access, technique: T1110, at: 4m, count: 9, every: {value: 6s, jitter: 0.3}, source_ip: attacker, username: victim,
+     event: {source: web, event_type: login_failed, severity: low, resource: /api/v1/auth/login}}
+  - {id: login, tactic: initial-access, technique: T1078, at: 6m, count: 1, source_ip: attacker, username: victim,
+     event: {source: web, event_type: login_success, resource: /api/v1/auth/login}}
+  - {id: theft, tactic: impact, technique: T1657, at: 8m, count: 2, every: {value: 1m, jitter: 0.2}, source_ip: attacker, username: victim,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [12000, 14000]}, source_account: "{victim_account}", destination_account: ACC-770201}}}
+  - {id: owner_pays, benign_kind: large-purchase, tactic: none, technique: none, at: 7m, count: 2, every: {value: 5m, jitter: 0.3}, source_ip: victim_home, username: victim,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [10500, 12000]}, source_account: "{victim_account}", destination_account: ACC-779020}}}

@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.correlation import banking
 from app.detection.rules.brute_force import THRESHOLD_FAILED_ATTEMPTS, WINDOW_SECONDS
 from app.models.detection import Detection
 from app.models.telemetry import SecurityEvent
@@ -78,12 +79,18 @@ def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> 
     metadata = event.metadata_json if isinstance(event.metadata_json, dict) else {}
     add("event", str(event.id), True)
     add("session", name(metadata.get("session_id")), True)
-    add("account", name(metadata.get("source_account")), True)
+    victim = config.victims_apart and subject == "destination"  # the case is about the account that collects the money
+    account, user = name(metadata.get("source_account")), name(event.username)
+    user_is_strong = bool(user) and not victim and (event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
+    if config.split_owner:
+        who = "usual address" if banking.is_usual_address(event, user, db) else "other address"
+        for value, strong in ((user, user_is_strong), (account, not victim)):
+            if value and strong:
+                found["identity", f"{value[:230]} ({who})"] = True
+    add("account", account, not victim and not config.split_owner)
     add("account", name(metadata.get("destination_account")), subject == "destination")
-    user = name(event.username)
-    if user:
-        add("user", user, event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
+    add("user", user, user_is_strong and not config.split_owner)
     ip = normalize_ip(event.source_ip)
     if ip and ip not in {normalize_ip(i) for i in settings.CORRELATION_IGNORED_IPS}:
-        add("ip", ip, subject == "ip" or not is_shared_ip(event, config.shared_ip_users, db))
+        add("ip", ip, not victim and (subject == "ip" or not is_shared_ip(event, config.shared_ip_users, db)))
     return found

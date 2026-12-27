@@ -1,0 +1,16 @@
+id: D1
+name: Money sent on by two mules
+description: Development attack for version 2 of the correlation rules. A burst of transfers empties an account, two mules send the money on one after the other. A shop that many people pay also pays its supplier.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+targets: {count: 6}
+steps:
+  - {id: burst, tactic: impact, technique: T1657, at: 0s, count: 5, every: {value: 6s, jitter: 0.2}, source_ip: attacker, username: victim,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [10500, 15000]}, source_account: "{victim_account}", destination_account: ACC-770101}}}
+  - {id: first_mule, tactic: impact, technique: T1657, at: 9m, count: 3, every: {value: 2m, jitter: 0.3}, source_ip: 192.0.2.211, username: payee101,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [15000, 18000]}, source_account: ACC-770101, destination_account: ACC-770102}}}
+  - {id: second_mule, tactic: impact, technique: T1657, at: 25m, count: 2, every: {value: 5m, jitter: 0.3}, source_ip: 192.0.2.212, username: payee102,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [20000, 24000]}, source_account: ACC-770102, destination_account: ACC-770199}}}
+  - {id: shop_customers, benign_kind: large-purchase, tactic: none, technique: none, at: 3m, count: 6, every: {value: 2m, jitter: 0.3}, source_ip: 192.0.2.213, username: target,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: {uniform: [10500, 13000]}, source_account: "{user_account}", destination_account: ACC-770150}}}
+  - {id: shop_pays_supplier, benign_kind: large-purchase, tactic: none, technique: none, at: 30m, count: 1, source_ip: 192.0.2.214, username: shop150,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer, metadata: {amount: 40000, source_account: ACC-770150, destination_account: ACC-770151}}}

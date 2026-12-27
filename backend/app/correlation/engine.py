@@ -6,7 +6,8 @@ from typing import Dict, List, Optional, Set
 from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.orm import Session, aliased
 
-from app.correlation import config as settings
+from app.core.config import settings as app_settings
+from app.correlation import banking, config as settings
 from app.correlation.entities import extract
 from app.correlation.kill_chain import can_follow
 from app.models.audit import AuditLog
@@ -26,7 +27,7 @@ def utc(moment: datetime) -> datetime:
 
 def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: Session, config=None) -> Optional[Incident]:
     """Returns the incident of this detection, or None if it is not serious enough and linked to nothing."""
-    config = config or settings.ACTIVE
+    config = config or settings.VERSIONS[app_settings.CORRELATION_VERSION]
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": _LOCK_ID})
     member = db.get(IncidentMember, detection.id)
@@ -41,7 +42,7 @@ def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: S
     db.flush()
     links = _link(detection, now, entities, config, db)
 
-    strong = [l for l in links if l["strong"] and l["plausible"]]
+    strong = [l for l in links if l["strong"] and l["groups"]]
     incidents = _open_incidents({l["other"] for l in strong}, now, config, db)
     if not incidents and not opens_incident:
         db.commit()
@@ -55,11 +56,11 @@ def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: S
         _raise_severity(incident, risk.severity_label)
     else:
         incident = _open(detection, risk, db)
-    _add_members(incident, _loose_ends([l["other"] for l in strong], db), db)
+    _add_members(incident, _loose_ends([l["other"] for l in strong], config, db), db)
     for other in incidents[1:]:
         _merge(incident, other, config, db)
     if config.use_strength:
-        for other in _open_incidents({l["other"] for l in links if not l["strong"] and l["plausible"]}, now, config, db):
+        for other in _open_incidents({l["other"] for l in links if not l["strong"] and l["groups"]}, now, config, db):
             if other.id != incident.id and _shared_weak_entities(incident, other, config, db) >= config.weak_merge_entities:
                 survivor, absorbed = sorted((incident, other), key=lambda i: (not _in_progress(i), i.id))
                 if _merge(survivor, absorbed, config, db):
@@ -95,10 +96,16 @@ def _link(detection, now, entities, config, db) -> List[dict]:
                                                        "gap": abs((now - utc(row.event_time)).total_seconds()), "kinds": set(), "strong": False})
             link["kinds"].add(row.kind)
             link["strong"] |= row.strong and entities[row.kind, row.value]
+    extra = banking.extra_links(detection, detection.event, config, db)
+    for other, tactic, moment in db.execute(select(e.detection_id, e.tactic, e.event_time).where(e.kind == "event", e.detection_id.in_(extra))) if extra else ():
+        link = found.setdefault(other, {"other": other, "earlier": True, "tactic": tactic, "gap": abs((now - utc(moment)).total_seconds()), "kinds": set()})
+        link["kinds"].add(extra[other])
+        link["strong"] = True
     for link in found.values():
         first, second = (link["tactic"], detection.tactic) if link["earlier"] else (detection.tactic, link["tactic"])
         # Alerts raised by one event belong together whatever their tactics are.
-        link["plausible"] = "event" in link["kinds"] or not config.use_tactic_order or can_follow(first, second)
+        link["plausible"] = "event" in link["kinds"] or can_follow(first, second)
+        link["groups"] = link["plausible"] or not config.use_tactic_order
         a, b = (link["other"], detection.id) if link["earlier"] else (detection.id, link["other"])
         db.add(DetectionLink(from_id=a, to_id=b, shared=",".join(sorted(link["kinds"])), strong=link["strong"],
                              plausible=link["plausible"], gap_seconds=link["gap"]))
@@ -106,8 +113,8 @@ def _link(detection, now, entities, config, db) -> List[dict]:
     return list(found.values())
 
 
-def _loose_ends(start: List[int], db) -> List[int]:
-    """Earlier alerts without an incident that are connected to `start` by strong, plausible links."""
+def _loose_ends(start: List[int], config, db) -> List[int]:
+    """Earlier alerts without an incident that are connected to `start` by strong links that group alerts."""
     result: Set[int] = set()
     todo = set(start)
     while todo:
@@ -117,7 +124,7 @@ def _loose_ends(start: List[int], db) -> List[int]:
         if not fresh:
             break
         rows = db.execute(select(DetectionLink.from_id, DetectionLink.to_id).where(
-            DetectionLink.strong, DetectionLink.plausible,
+            DetectionLink.strong, *([DetectionLink.plausible] if config.use_tactic_order else []),
             or_(DetectionLink.from_id.in_(fresh), DetectionLink.to_id.in_(fresh)))).all()
         todo = {x for pair in rows for x in pair} - result
     return sorted(result)
@@ -230,7 +237,9 @@ def _merge(target: Incident, other: Incident, config, db) -> bool:
 def _shared_weak_entities(a: Incident, b: Incident, config, db) -> int:
     """Different entities that both incidents share in alerts of the same rule."""
     ea, eb, ma, mb = aliased(DetectionEntity), aliased(DetectionEntity), aliased(IncidentMember), aliased(IncidentMember)
+    # Two payments to the same shop by the same customer share a user and an account too, but are no attack in common.
+    only = [ea.rule_name.in_(banking.MERGE_RULES)] if config.victims_apart else []
     pairs = select(ea.kind, ea.value).join(ma, ma.detection_id == ea.detection_id).join(
         eb, and_(eb.kind == ea.kind, eb.value == ea.value, eb.rule_name == ea.rule_name)).join(
-        mb, mb.detection_id == eb.detection_id).where(ma.incident_id == a.id, mb.incident_id == b.id).distinct().subquery()
+        mb, mb.detection_id == eb.detection_id).where(ma.incident_id == a.id, mb.incident_id == b.id, *only).distinct().subquery()
     return db.scalar(select(func.count()).select_from(pairs))
