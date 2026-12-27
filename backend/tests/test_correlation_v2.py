@@ -47,6 +47,11 @@ def test_an_unknown_version_is_refused():
         Settings(CORRELATION_VERSION=3)
 
 
+def test_the_version_can_be_set_in_the_environment(monkeypatch):
+    monkeypatch.setenv("CORRELATION_VERSION", "2")  # arrives as text
+    assert Settings().CORRELATION_VERSION == 2
+
+
 def test_risk_always_uses_version_1():
     assert risk_engine.CORRELATION is signals.CORRELATION is config.V1
 

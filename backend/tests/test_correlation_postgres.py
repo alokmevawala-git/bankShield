@@ -13,6 +13,7 @@ from sqlalchemy import select, text
 import app.models  # noqa: F401
 from app.core.database import Base, SessionLocal
 from app.core.migrate import _config, require_current, upgrade_database
+from app.core.config import settings
 from app.main import app as api
 from app.models.correlation import DetectionEntity, IncidentMember
 from tests.conftest import INGEST_HEADERS, new_address, session
@@ -65,6 +66,17 @@ def _incidents_of(user, headers):
 
 def test_parallel_alerts_open_one_incident():
     user = f"par{uuid.uuid4().hex[:12]}"
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda i: _send(user, new_address()), range(12)))
+    (chain,) = _incidents_of(user, _headers())
+    assert chain["alert_count"] == 12
+
+
+def test_parallel_alerts_open_one_incident_with_version_2(monkeypatch):
+    monkeypatch.setattr(settings, "CORRELATION_VERSION", 2)
+    user = f"par{uuid.uuid4().hex[:12]}"
+    owner = {"source": "web", "event_type": "login_success", "username": user, "source_ip": new_address(), "resource": "/login"}
+    assert client.post("/api/v1/events", headers=INGEST_HEADERS, json=owner).status_code == 201  # so all alerts below come from somebody else
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda i: _send(user, new_address()), range(12)))
     (chain,) = _incidents_of(user, _headers())

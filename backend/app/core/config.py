@@ -2,7 +2,7 @@ import re
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import List, Literal
+from typing import List
 
 # In the repository since the first version, so everyone knows it.
 PUBLIC_KEY = "supersecret_bankshield_dev_key_replace_in_production_1234567890"
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # Off: every serious alert opens its own incident, as before P4.
     CORRELATION_ENABLED: bool = True
     # Rules that group alerts into incidents: 1 as evaluated in P8, 2 with the additions for banking (improvement/CORRELATION_DESIGN.md).
-    CORRELATION_VERSION: Literal[1, 2] = 1
+    CORRELATION_VERSION: int = Field(1, ge=1, le=2)
     # Addresses that never link alerts, such as your own proxies or NAT gateways.
     CORRELATION_IGNORED_IPS: List[str] = []
     # Addresses or networks that are never blocked, by the system or by hand: your own servers, proxies and offices.

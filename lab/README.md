@@ -48,6 +48,12 @@ backend\.venv-win\Scripts\python scripts\load_test.py run     # throughput and l
 | Load test | `p8_load.md` |
 | Held-out campaigns C2 and C4, one run | `p8_held_out.md`, `multiseed_p8_final.md` |
 
+### Two versions of the correlation rules (P8.7)
+```powershell
+backend\.venv-win\Scripts\python -m lab.correlation_v2 develop    # each addition of version 2, development attacks, seeds 1 to 5
+```
+`lab.correlation_v2 final --final` ran both versions once on the new attacks in `held_out_v2/` (seeds 31 to 40). It must not be repeated after a change to version 2. Results: `p8_correlation_v2_develop.md`, `p8_correlation_v2_final.md`.
+
 `lab.p8_eval held-out --final` is the one final run on C2 and C4. It must not be repeated after a change to the rules.
 
 ## Layout
@@ -57,6 +63,7 @@ backend\.venv-win\Scripts\python scripts\load_test.py run     # throughput and l
 | `clock.py` | Simulated clock and speed profiles: `fast` x1 (minutes), `normal` x24 (hours), `low-and-slow` x720 (days). Timestamps are computed, never slept |
 | `actors.py` | Campaign compiler, benign-user generator (daily pattern, typos, normal transfers, analyst work, hard-negative text from the P1 **train** split) |
 | `adaptive.py`, `p8_eval.py` | Attackers who adapt, and the evaluation of these and of the held-out campaigns (P8) |
+| `correlation_v2.py`, `dev_v2/`, `held_out_v2/` | Version 1 against version 2 of the correlation rules, with its development attacks and its held-out attacks (P8.7) |
 | `generate.py` | Merges campaigns and noise into one strictly ordered stream with opaque ids `E000001...` |
 | `labels.py`, `runner.py`, `coverage.py`, `run_campaigns.py` | Ground truth and manifest, replay, coverage report, CLI |
 

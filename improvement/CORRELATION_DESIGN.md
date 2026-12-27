@@ -73,6 +73,40 @@ Full tables: `lab/results/correlation.md` and `correlation_tuning.md`. Event-lev
 
 How the test itself changed: after a first look at seed 1, the *shared addresses* stream was added, because every lab attacker has a private address and that favours IP grouping. *Crowded* was reduced from three copies to two, and copies of C6 count as one attack because they use one account. All of this was done before the settings were compared. The final seeds were run once.
 
+## Version 2: additions for banking (P8.7)
+Version 1 is everything above. It is the version of the final evaluation and stays the default. `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on for new alerts. Incidents that exist already are not regrouped. The risk score uses version 1 in both cases.
+
+| Weak point of version 1, seen in P8 | What version 2 does |
+|---|---|
+| An intruder and the owner use the same account, so their alerts were joined | The address where a user was first seen logged in (last 90 days) is the *usual address*. Alerts from the usual address and from other addresses are two identities. They are shown as related |
+| People who paid two collecting accounts joined both cases | In a mule fan-in alert only the collecting account is strong evidence. Several shared users join two incidents only for password guessing rules |
+| One spray from many addresses was split | Two addresses with a spraying alert belong together if they tried the passwords of 2 or more of the same users within 72 h |
+| Nothing linked a theft with the mule who sends the money on | If money arrived in an account (with an alert) and the account then sends money (with an alert), both belong together. A shop or exchange that 5 or more accounts pay links nobody, unless it was reported for collecting money |
+| Steps in an unusual order split an attack (G34) | The order is still computed and shown, but no longer decides about grouping |
+
+Code: `backend/app/correlation/banking.py`, `config.py` (`V1`, `V2`). Tests: `backend/tests/test_correlation_v2.py`.
+
+**How it was tested.** Six new attacks (H1 to H6) were written and committed (`a8a5a2b`) before version 2 was designed. Version 2 was built on development attacks only and frozen (`4cbf3f2`). Then both versions ran once on the new attacks. Event-level lab only.
+
+| BCubed F1 | Same source IP | Version 1 | Version 2 |
+|---|---|---|---|
+| New attacks, fast | 57.4% | 64.1% | 93.1% |
+| New attacks, normal | 49.4% | 59.6% | 96.8% |
+| New attacks, low-and-slow | 65.2% | 77.6% | 93.0% |
+
+- New attacks: version 2 is 27.2 points better than version 1 (21.8 to 32.6, corrected p 0.008) and 36.9 better than grouping by source IP. Known attacks with new seeds: +12.1 and +14.2.
+- Never worse than version 1 on average in any stream and speed; equal where there is nothing to improve.
+- On the development attacks each addition helped. The largest are the spray (+5.2 points alone) and owner and intruder apart (+2.9).
+- One shared victim instead of two scored 0.6 points higher on the development attacks. Two was kept, because one customer who mistypes at two places is no evidence of an attack.
+- Full tables: `lab/results/p8_correlation_v2_develop.md`, `p8_correlation_v2_final.md`.
+
+**What limits this result**
+- The same author wrote the attacks and both versions, and knew the weak points of version 1 when writing H1 to H6. H1, H2 and H3 contain exactly what version 2 was then built for (mules, a spray from many addresses, an unusual order).
+- The spray H2 makes up more than half of the alerts at fast and normal speed, so it carries much of the gain.
+- Not solved: H4 and H5 are two crimes on one customer, both from unusual addresses, and are still joined. Money that is sent on after more than 72 h is not linked. At low-and-slow speed the *bank cases* stay slightly below grouping by source IP (69.3 against 71.6%).
+- If the intruder is the first person seen on an account, or the owner uses several addresses, the usual address is wrong. Then one case can be split in two, which version 1 would not do. Both parts are shown as related, and no alert is lost.
+- Finding the usual address takes about 13 ms per alert with 200,000 stored events and grows with their number (G67).
+
 ## Known limits
 - One spray from many addresses is still split: C3 gives about 6 incidents at fast speed, and the largest holds 43% of its alerts.
 - When many attacks hit the same customers at once, about one incident per run mixes two attacks.

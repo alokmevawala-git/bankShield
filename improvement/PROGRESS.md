@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P6 and **P8 are done** (P8 finished 2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. P8 was pushed on 2026-12-27 (`c72043b`): security and frontend checks passed, the backend job failed because of a fault in a new test (I39). The correction is committed, not pushed.
+**State:** P0 to P6 and **P8 are done**, now with step **8.7: two versions of the correlation rules** (2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. P8.1 to 8.6 and the correction of a faulty test (I39) are pushed; the commits of 8.7 are local.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -26,12 +26,14 @@
 | 8.5 | 41 events per second with 1 sender, 58 with 4; p95 78 and 210 ms. The block check costs about 0.7 ms per request, no more with 10,000 addresses. No slowdown up to 12,000 events, audit log intact | `p8_load.md` |
 | 8.6 | Held-out C2 and C4: both found in 10 of 10 runs at every speed with risk; alerts alone miss C4 at low-and-slow. No false ticket | `p8_held_out.md`, `multiseed_p8_final.md` |
 | 8.6 | Test split: 68.4% of 136 attack texts found (60.2 to 75.6), public ones 61.8% (52.5 to 70.4), 1 of 25 ordinary texts flagged | `eval/results/p8_final_test.json` |
+| 8.7 | Version 2 of the correlation rules, beside version 1. New held-out attacks, one run: F1 93.1 / 96.8 / 93.0% against 64.1 / 59.6 / 77.6% for version 1 (fast, normal, low-and-slow), +27.2 points (p 0.008), and +36.9 over grouping by address. Known attacks: +12.1 | `p8_correlation_v2_final.md`, `_develop.md` |
 
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
+The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step:** P7, first 7.1 (chain graph) and 7.7 (live charts, the user's wish), or P9 if the deadline is close. Before P7: decide on G34 (switch tactic order off or make it optional) and G66 (limit for senders). Any change to grouping needs `lab.correlation_eval final` again, reported as a change after P8.
+**Next step:** P7, first 7.1 (chain graph) and 7.7 (live charts, the user's wish), or P9 if the deadline is close. The chain graph must show the new link reasons of version 2 (`identity`, `victims`, `money`). Version 1 is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
 
-**The user must decide or do:** (1) push the correction of I39, then check that CI is green; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) push 8.7 and choose the version that the console uses; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -93,9 +95,9 @@
 
 | Field | Value |
 |---|---|
-| Current phase | P8 finished on 2026-12-27. Next: P7 or P9 |
+| Current phase | P8 finished on 2026-12-27, with 8.7 (second version of the correlation rules). Next: P7 or P9 |
 | Current step | None open |
-| Status | Backend 607/607, lab/eval/demobank/attacks 181/181 (Windows, 2026-12-27). Frontend lint (warnings only) and build pass, audit log intact. `bandit` runs only in CI; not checked for the P8 changes. The live VM was not re-run |
+| Status | Backend 638/638, lab/eval/demobank/attacks 186/186 (Windows, 2026-12-27). The live VM was not re-run |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -116,7 +118,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
 | P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
 | P7 Analyst console | R | Not started | | | |
-| P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.6 with result files. RQ2 holds, RQ1 does not hold against grouping by address. Found and fixed: I36, I37, I38, G57. Open: G18, G24, G34, G66 |
+| P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.7 with result files. RQ2 holds. RQ1: version 1 is no better than grouping by address; version 2 is clearly better on new attacks by the same author. Found and fixed: I36 to I40, G57. Open: G18, G24, G66, G67 |
 | P9 Documentation and delivery | M | Not started | | | |
 
 ---
@@ -221,6 +223,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I37 | 2026-12-27 | P8 | Lab runs with 9 workers hung for ever: Python 3.12 can stop replacing worker processes when `max_tasks_per_child` is set. It cost about 13 hours of waiting | No wrong result, only no result | Resolved 2026-12-27 | `in_batches` in `lab/multiseed.py` starts new processes for each batch and prints the progress |
 | I38 | 2026-12-27 | P8.5 | Found by the load test: two events that blocked the same address at the same moment collided. The second event stayed "incomplete" until the later repeat | Under load an alert's follow-up came late; nothing was lost. The lab replays send one event at a time, so they never met it | Resolved 2026-12-27 | `quarantine_ip` inserts or waits, then updates. Test: `test_two_events_can_block_the_same_address_at_once`. All lab results re-run |
 | I39 | 2026-12-27 | P8.5 | The new test for I38 failed on GitHub after the push. Its random IPv6 address sometimes has a leading zero (about 1 run in 6), which the app removes when it stores the address, so the two blocks had different addresses and never met | Only the test was wrong, not the app. CI was red for `c72043b`, and its later steps were skipped | Resolved 2026-12-27 | `new_address` in `backend/tests/conftest.py` gives the spelling that the app stores |
+| I40 | 2026-12-27 | P8.7 | `CORRELATION_VERSION=2` in the environment was refused, because the text "2" was not accepted as a number | Version 2 could not have been switched on outside the lab. Found by running the PostgreSQL tests with it, before any release | Resolved 2026-12-27 | Plain number from 1 to 2 in `backend/app/core/config.py`. Test: `test_the_version_can_be_set_in_the_environment` |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -266,9 +269,9 @@ Status values: Open, Workaround, Resolved.
 | G30 | The insider limits are fixed numbers set against the lab's one analyst (1 to 19 records per read). Real staff differ, so they need per-user baselines. Sources without record counts, such as the demo bank, rely on the resource count, which finds only 24.7% of C6 at fast speed and 0% when slower | Checked | X5, P9 (limitation) | Medium |
 | G31 | T1530 is named for cloud storage; the T1213 family (information repositories) may fit a bank database better. An export also gets the collection tag although C6 labels it exfiltration, which can affect chain order | Reported, check on attack.mitre.org | P9. No effect on chains in P4: collection and exfiltration may follow each other | Low |
 | G32 | ~~Structuring and fan-in spread over days are missed~~ Resolved 2026-12-26 for C7: found in 10 of 10 runs by accumulated risk, about 9 days after the start | Checked | P5 | Done |
-| G33 | Correlation is clearly better than IP-only grouping only under crowded load at normal speed (+5.5 points, re-run 2026-12-27), and clearly worse at normal load low-and-slow (-2.6) and on C7 (-6.4), where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly | Checked | P8, P9 | High |
-| G34 | Tactic order does harm when an attacker works in another order: F1 4.8 to 9.7 points lower than without it (P8.2). On all other streams it changes nothing. The code is frozen until P8.6 is done; then it should be switched off or made optional | Checked | After P8, P9 | Medium |
-| G35 | One spray from many addresses still gives about 6 incidents (C3, fast), and the largest holds 43% of its alerts | Checked | P5, P9 | Medium |
+| G33 | Correlation is clearly better than IP-only grouping only under crowded load at normal speed (+5.5 points, re-run 2026-12-27), and clearly worse at normal load low-and-slow (-2.6) and on C7 (-6.4), where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly. This is version 1; version 2 (8.7) solves these cases in the lab | Checked | P9 | High |
+| G34 | ~~Tactic order does harm when an attacker works in another order~~ (F1 4.8 to 9.7 points lower, P8.2). Version 2 only shows the order. Version 1 keeps the fault, because it is the evaluated one | Checked | P9 (limitation of version 1) | Done |
+| G35 | One spray from many addresses gives about 6 incidents (C3, fast) with version 1. Version 2 joins them (H2: 1.1 incidents instead of 16), except at low-and-slow speed (3.7) | Checked | P9 | Low |
 | G36 | Grouping and the audit log are written one at a time, so more senders bring little: 41 events per second with 1 sender, 58 with 4, 56 with 16 (P8.5). Enough for a demo, not for a large bank | Checked | P9 (limitation) | Medium |
 | G37 | The console does not show chains or merged incidents yet; only the API does | Checked | P7 | Medium |
 | G38 | Accumulated risk is only a little better than a simple count of the same signals (+3.0 points). RQ2 must say that the weak signals bring most of the gain | Checked | P8, P9 | High |
@@ -300,6 +303,8 @@ Status values: Open, Workaround, Resolved.
 | G64 | An analyst can block the address of a colleague, unless it is on the allow-list. It is recorded | Reported | P9 (limitation) | Low |
 | G65 | `python-jose` has a known flaw without a fix (PYSEC-2026-4298) and brings in `ecdsa`, which has another (PYSEC-2026-1325). Neither can be reached here, because only HS256 is accepted. A maintained library such as PyJWT would remove both | Checked | P7 or P9 (limitation) | Low |
 | G66 | The limit for event senders (100 per second for each sender) is higher than what one BankShield process can analyse (about 40 to 60 per second), so the limit does not protect against overload | Checked | P9 (limitation), or lower the default | Low |
+| G67 | Version 2 looks up the first login address of a user for each alert. This takes about 13 ms with 200,000 stored events and grows with their number. An index on the lower-case user name and time would solve it | Checked | P7 or P9 (limitation) | Low |
+| G68 | Version 2 still joins two crimes on one customer if both come from unusual addresses (H4 and H5), and takes the first person seen on an account for its owner | Checked | P9 (limitation) | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -320,7 +325,7 @@ Status values: Open, Workaround, Resolved.
 
 | Metric | Baseline | Latest | Target |
 |---|---|---|---|
-| pytest passed / total | ? / 25 | 607 / 607 (2026-12-27); repo-root tests 181 / 181 | all |
+| pytest passed / total | ? / 25 | 638 / 638 (2026-12-27); repo-root tests 186 / 186 | all |
 | Simulation scenarios passing | ? / 5 | 5 / 5 (2026-12-27, clean DB, checked by the harness) | 5 / 5 |
 | SQLi recall / FPR (train+val, all; test not yet run) | 0.750 / 0.155 (author only, 270 samples) | P3.3: 0.616 (author 0.775, public 0.589) / 0.010. Before: 0.594 / 0.155 | |
 | Command injection recall / FPR (train+val, all) | 1.000 plain, author only / 0.031 | P3.10: 0.764 (author 1.000, public 0.690) / 0.000. P3.3: 0.277 (author 0.914, public 0.080) / 0.000. Before: 0.257 / 0.031 | |
@@ -333,6 +338,7 @@ Status values: Open, Workaround, Resolved.
 | Alerts per incident (no correlation) | 1.0 (89 detections gave 89 incidents, fast run; identical live on PostgreSQL and offline on SQLite) | | |
 | Alerts per incident (with correlation) | 1.0 | Normal load, seeds 11 to 20, fast / normal / low-and-slow: 10.3 / 8.9 / 6.9 (2026-12-27) | |
 | Chain precision / recall (BCubed) | 1.000 / 0.180, 0.160, 0.141 (one incident per alert) | Normal load, fast / normal / low-and-slow: 0.781/0.685, 0.828/0.687, 0.903/0.883 (2026-12-27). Attack alerts only, precision is 0.965 to 0.985 | |
+| Grouping of new attacks H1 to H6 (P8.7), BCubed F1, version 1 / version 2 | | Fast 64.1 / 93.1%, normal 59.6 / 96.8%, low-and-slow 77.6 / 93.0% (one run, same author) | |
 | Low-and-slow attacks found, alerts alone | | 58.3% (2026-12-27; mean of 4 streams, seeds 11 to 20); normal load 77.8%, C7 0% | |
 | Low-and-slow attacks found, with accumulated risk | | 96.9%; normal load 96.7% (92.8 to 100), C7 100% (1 campaign). Simple count: 93.3%. False tickets 0.47 per run over all speeds, wrongful quarantines 0.14 | |
 | Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21). After P3.8: 2.5/1.8/0.4% (G29); C7 stream 1.3/1.3/0% (G28) | |
@@ -346,6 +352,8 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-27 | Two versions of the correlation rules, side by side (8.7). Version 1 stays the default and keeps its results. | The user's wish. Changing version 1 would have made the final results of P8.6 describe another system. |
+| 2026-12-27 | Version 2 asks for 2 shared victims, although 1 scored 0.6 points higher on the development attacks. | One customer who mistypes at two addresses is no evidence of an attack; the lab has few such cases. |
 | 2026-12-27 | P7 gets live charts in the console (7.7). The charts of P8 stay fixed pictures of the lab results. | The user's wish. |
 | 2026-12-27 | Keep the login limits as they are (60 idle minutes, 5 minutes of lockout), although PCI DSS 8.2.8 and 8.3.4 ask for more. | The user's choice: easier for demos. Named as a limitation in `docs/13`. |
 | 2026-12-27 | The second factor is required for every account, with no switch to turn it off (6.4). | The user's choice. The first login sets it up. |
@@ -408,6 +416,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P8.7 and push of P8 | Pushed P8; one new test failed at random on GitHub (I39), corrected and pushed. Wrote and froze six new attacks, found the causes of the weak cases of version 1, built version 2 beside it, compared each addition, froze it, ran both once on the new attacks. 36 new tests. | |
 | 2026-12-27 | P8 8.1 to 8.6, finished | Found why the lab run hung (I37). Adaptive attackers, frozen re-run, significance, sweep, load test. The load test found a collision when two events block one address (I38); fixed, and all lab results re-run: identical. Final run on C2, C4 and the test split, once. 26 new tests in this session. P7 gets live charts (7.7). | |
 | 2026-12-27 | P8 8.3 to 8.5 | Wrote the significance, sweep and load-test scripts while the adaptive run was going. Session changed at 76% usage, as the user asked. No P8 result is final yet. | |
 | 2026-12-27 | P8, first part | Fixed G57 and I36, widened path traversal, built the adaptive attackers, froze the rules. Went on in a new session because of the usage limit. | |

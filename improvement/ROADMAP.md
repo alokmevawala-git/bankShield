@@ -128,6 +128,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 8.4 Threshold-sweep chart. Done 2026-12-27: `lab/results/p8_sweep.svg`.
 - [x] 8.5 Load test: throughput and p95 latency, IPS on and off. Done 2026-12-27: `lab/results/p8_load.md`.
 - [x] 8.6 Final run on frozen test split and frozen campaign seeds. Done once, 2026-12-27: `lab/results/p8_held_out.md`, `eval/results/p8_final_test.json`.
+- [x] 8.7 Second version of the correlation rules, with additions for banking, beside version 1 (user's wish). Done 2026-12-27: `lab/results/p8_correlation_v2_final.md`, `CORRELATION_DESIGN.md`.
 
 ### P9: Documentation and delivery
 - [ ] 9.1 Thesis chapters (problem, related work, design, implementation).

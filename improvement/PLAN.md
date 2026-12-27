@@ -153,6 +153,7 @@ SECURITY.md      states that demobank is deliberately vulnerable
 - **Adaptive-attacker experiment:** attackers that slow down, rotate IPs, encode payloads, or stay under thresholds. Report how detection degrades, and what correlation recovers.
 - Significance test when comparing configurations. Precision-recall curves and the threshold-sweep chart.
 - Load test of ingestion (throughput and p95 latency, with and without the IPS).
+- **Two versions of the correlation rules** (added 2026-12-27): version 1 as evaluated, version 2 with additions for banking, compared once on new held-out attacks.
 - **Exit:** every claim in the thesis maps to a result file.
 
 ### P9: Documentation and delivery (5 days)
