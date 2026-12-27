@@ -3,8 +3,8 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Set
 
-from sqlalchemy import and_, func, or_, select, text, update
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy import and_, func, intersect, or_, select, text, update
+from sqlalchemy.orm import Session
 
 from app.core.config import settings as app_settings
 from app.correlation import banking, config as settings
@@ -236,10 +236,13 @@ def _merge(target: Incident, other: Incident, config, db) -> bool:
 
 def _shared_weak_entities(a: Incident, b: Incident, config, db) -> int:
     """Different entities that both incidents share in alerts of the same rule."""
-    ea, eb, ma, mb = aliased(DetectionEntity), aliased(DetectionEntity), aliased(IncidentMember), aliased(IncidentMember)
+    e, m = DetectionEntity, IncidentMember
     # Two payments to the same shop by the same customer share a user and an account too, but are no attack in common.
-    only = [ea.rule_name.in_(banking.MERGE_RULES)] if config.victims_apart else []
-    pairs = select(ea.kind, ea.value).join(ma, ma.detection_id == ea.detection_id).join(
-        eb, and_(eb.kind == ea.kind, eb.value == ea.value, eb.rule_name == ea.rule_name)).join(
-        mb, mb.detection_id == eb.detection_id).where(ma.incident_id == a.id, mb.incident_id == b.id, *only).distinct().subquery()
-    return db.scalar(select(func.count()).select_from(pairs))
+    only = [e.rule_name.in_(banking.MERGE_RULES)] if config.victims_apart else []
+
+    def of(incident):
+        return select(e.kind, e.value, e.rule_name).join(m, m.detection_id == e.detection_id).where(m.incident_id == incident.id, *only)
+
+    # Each side is read once. Joining alert with alert took minutes when one shared address raised thousands of them (G70).
+    both = intersect(of(a), of(b)).subquery()
+    return db.scalar(select(func.count()).select_from(select(both.c.kind, both.c.value).distinct().subquery()))
