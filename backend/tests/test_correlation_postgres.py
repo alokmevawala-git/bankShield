@@ -94,3 +94,16 @@ def test_chain_api():
     assert client.get(f"/api/v1/incidents/{chain['incident_id']}", headers=headers).json()["incident"]["detection_count"] == 3
     assert client.get("/api/v1/incidents/999999999/chain", headers=headers).status_code == 404
     assert client.get(f"/api/v1/incidents/{chain['incident_id']}/chain").status_code in (401, 403)
+
+
+def test_a_hidden_nul_character_is_refused_and_not_a_server_fault():
+    """G62: it gave HTTP 500. Needs PostgreSQL, because SQLite accepts such text."""
+    user = f"nul-{uuid.uuid4().hex[:8]}"
+    _send(user, new_address())
+    [chain] = _incidents_of(user, _headers())
+    path = f"/api/v1/incidents/{chain['incident_id']}"
+    assert client.post(f"{path}/notes", json={"note": "a\x00b"}, headers=_headers()).status_code == 422
+    assert client.get("/api/v1/events", params={"source_ip": "192.0.2.1\x00"}, headers=_headers()).status_code == 422
+    assert client.post(f"{path}/notes", json={"note": "ab"}, headers=_headers()).status_code < 300
+    with pytest.raises(ValueError, match="other"):
+        api.exception_handlers[ValueError](None, ValueError("other"))

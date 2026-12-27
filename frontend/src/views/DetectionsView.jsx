@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../services/api';
-import { AlertTriangle, CheckCircle, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
+import TacticTag from '../components/TacticTag';
 
 export default function DetectionsView() {
   const [detections, setDetections] = useState([]);
@@ -64,11 +65,12 @@ export default function DetectionsView() {
                     <ShieldAlert className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-bold text-sm text-slate-100">{det.rule_name}</span>
                       <span className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ${getSeverityBadge(det.severity)}`}>
                         {det.severity}
                       </span>
+                      <TacticTag tactic={det.tactic} technique={det.technique} />
                       {det.is_resolved && (
                         <span className="px-2 py-0.5 rounded border border-emerald-800 bg-emerald-950 text-emerald-300 text-[10px] font-semibold">
                           RESOLVED

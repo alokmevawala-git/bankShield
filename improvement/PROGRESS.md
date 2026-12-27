@@ -4,7 +4,7 @@
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
 **Last updated:** 2026-12-27
-**Overall progress:** 9 of 11 phases done (P0 to P6 with P2b, and P8). P7 and P9 are left.
+**Overall progress:** 10 of 11 phases done (P0 to P8 with P2b). Only P9 is left.
 
 ---
 
@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P6 and **P8 are done**, now with step **8.7: two versions of the correlation rules** (2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. P8.1 to 8.6 and the correction of a faulty test (I39) are pushed; the commits of 8.7 are local.
+**State:** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P8 is pushed; the commits of P7 are local.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -31,9 +31,13 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step:** P7, first 7.1 (chain graph) and 7.7 (live charts, the user's wish), or P9 if the deadline is close. The chain graph must show the new link reasons of version 2 (`identity`, `victims`, `money`). Version 1 is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
+**Next step:** P9, see `ROADMAP.md`. **First, once on each computer:** run `seed.py` in `backend/` (new migration `0007`; it keeps the data, and the server refuses to start without it).
 
-**The user must decide or do:** (1) push 8.7 and choose the version that the console uses; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**P7 in short:** Incidents page: attack graph (`AttackGraph.jsx`), timeline, verdict "Real attack / False alarm" (`POST /incidents/{id}/verdict`, with an audit record). Overview: live charts from `GET /metrics/live`. Lab Results page: `GET /lab-results`, only the files listed in `lab_results.py`. Logic without React is in `frontend/src/lib` and tested by `npm test` (also in CI). **Demo path:** `python -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset`, then open Incidents. **Limits:** precision counts only incidents that somebody judged, and one person's word; it is not the precision of the lab. Alerts in the charts count at the time of their event.
+
+Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
+
+**The user must decide or do:** (1) push P7 and choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -95,9 +99,9 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 
 | Field | Value |
 |---|---|
-| Current phase | P8 finished on 2026-12-27, with 8.7 (second version of the correlation rules). Next: P7 or P9 |
+| Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 638/638, lab/eval/demobank/attacks 186/186 (Windows, 2026-12-27). The live VM was not re-run |
+| Status | Backend 656/656, lab/eval/demobank/attacks 187/187, console 7/7 (Windows, 2026-12-28). The live VM was not re-run |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -117,7 +121,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
 | P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
-| P7 Analyst console | R | Not started | | | |
+| P7 Analyst console | R | Done | 2026-12-27 | 2026-12-27 | 7.1 to 7.7. Exit check passed: a lab attack (C1, live replay) appears as a chain in the console. Also resolved: G37, G42, G62, G67, I41. Not run in the VM. |
 | P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.7 with result files. RQ2 holds. RQ1: version 1 is no better than grouping by address; version 2 is clearly better on new attacks by the same author. Found and fixed: I36 to I40, G57. Open: G18, G24, G66, G67 |
 | P9 Documentation and delivery | M | Not started | | | |
 
@@ -175,6 +179,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 
 - [x] 2026-12-26: P3.5 done, small version. `IMPOSSIBLE_TRAVEL` (T1078): a login more than 500 km from the user's previous one, faster than 900 km/h. Locations are made up. The distant login in C5 is detected in 10/10 runs fast, 3/10 normal, 0/10 low-and-slow; the slower profiles leave 8 hours or more, which is enough time to fly, so missing them is correct. The transfer that follows is still missed. The rule also catches some attacker logins in C1 and C3, only because the table places every attacker range abroad. 27 of 23,553 benign events flagged (0.1%), all of them the real user logging in after the attacker.
 
+- [x] 2026-12-27: P7.1 to 7.7 done. Files and limits: "P7 in short" in section 0; the console is described in `docs/07`.
 - [x] 2026-12-27: P8.1 to 8.6 done. Results and files: table in section 0.
 
 *(Add one line per finished step: `P2.5 [date]: what was done, result file or commit.`)*
@@ -224,6 +229,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I38 | 2026-12-27 | P8.5 | Found by the load test: two events that blocked the same address at the same moment collided. The second event stayed "incomplete" until the later repeat | Under load an alert's follow-up came late; nothing was lost. The lab replays send one event at a time, so they never met it | Resolved 2026-12-27 | `quarantine_ip` inserts or waits, then updates. Test: `test_two_events_can_block_the_same_address_at_once`. All lab results re-run |
 | I39 | 2026-12-27 | P8.5 | The new test for I38 failed on GitHub after the push. Its random IPv6 address sometimes has a leading zero (about 1 run in 6), which the app removes when it stores the address, so the two blocks had different addresses and never met | Only the test was wrong, not the app. CI was red for `c72043b`, and its later steps were skipped | Resolved 2026-12-27 | `new_address` in `backend/tests/conftest.py` gives the spelling that the app stores |
 | I40 | 2026-12-27 | P8.7 | `CORRELATION_VERSION=2` in the environment was refused, because the text "2" was not accepted as a number | Version 2 could not have been switched on outside the lab. Found by running the PostgreSQL tests with it, before any release | Resolved 2026-12-27 | Plain number from 1 to 2 in `backend/app/core/config.py`. Test: `test_the_version_can_be_set_in_the_environment` |
+| I41 | 2026-12-27 | P7 | The Incidents page jumped back to the first incident every 5 seconds, because its timer kept the first state of the page | An analyst could note or judge the wrong incident. Older than P7; found by trying the verdict buttons | Resolved 2026-12-27 | The choice is kept, the details of the previous incident are cleared at once, checked in the browser for 9 seconds |
+| I42 | 2026-12-28 | P7 | The ignore rule `lib/` (meant for Python builds) also hid `frontend/src/lib` from git | The pushed console would not have built. Found in `git status` before the commit | Resolved 2026-12-28 | Exception in `.gitignore`; built from the committed files only |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -273,12 +280,12 @@ Status values: Open, Workaround, Resolved.
 | G34 | ~~Tactic order does harm when an attacker works in another order~~ (F1 4.8 to 9.7 points lower, P8.2). Version 2 only shows the order. Version 1 keeps the fault, because it is the evaluated one | Checked | P9 (limitation of version 1) | Done |
 | G35 | One spray from many addresses gives about 6 incidents (C3, fast) with version 1. Version 2 joins them (H2: 1.1 incidents instead of 16), except at low-and-slow speed (3.7) | Checked | P9 | Low |
 | G36 | Grouping and the audit log are written one at a time, so more senders bring little: 41 events per second with 1 sender, 58 with 4, 56 with 16 (P8.5). Enough for a demo, not for a large bank | Checked | P9 (limitation) | Medium |
-| G37 | The console does not show chains or merged incidents yet; only the API does | Checked | P7 | Medium |
+| G37 | ~~The console does not show chains or merged incidents yet; only the API does~~ Resolved 2026-12-27 (7.1): graph and timeline in the console | Resolved | P7 | Medium |
 | G38 | Accumulated risk is only a little better than a simple count of the same signals (+3.0 points). RQ2 must say that the weak signals bring most of the gain | Checked | P8, P9 | High |
 | G39 | Chain context and the asset and actor factors changed nothing measurable, and fading brought no extra detection | Checked | P9 | Medium |
 | G40 | The weak signals were designed by someone who knew the development campaigns, and halving their points loses almost the whole gain. New evidence from P8: C4 (held out) is found at low-and-slow speed only thanks to them, 10 of 10 runs; against attackers who stay under the limits they add 20 to 24 points. The same author wrote these attacks, and C4 resembles C7 | Checked | P9 (threat to validity) | High |
 | G41 | ~~When attackers and customers share a few addresses, 0.5 to 0.7 addresses per run are blocked wrongly~~ Resolved 2026-12-27: people with an open session count too, not only those whose login was seen. Now 0.0 to 0.2 per run (2 in 30 runs instead of 17), detection unchanged. What is left happens in the first hours, before 5 customers were seen at an address | Checked | P6, P9 (limitation) | Done |
-| G42 | Entity risk is not shown in the console yet, only in the API | Checked | P7 | Medium |
+| G42 | ~~Entity risk is not shown in the console yet, only in the API~~ Resolved 2026-12-27 (7.7): "Highest risk now" on the Overview page | Resolved | P7 | Medium |
 | G43 | Anyone can raise another user's score by failing logins with that name. It can open a ticket but never blocks | Checked | P9 (limitation) | Low |
 | G44 | S3 and C6 both misuse the same `analyst` account, so the engine puts them into one incident and the evaluation counts that as mixing two attacks. This lowers the P4 precision since the S3 fix and comes from how the lab was built | Checked | P8, P9 | Medium |
 | G45 | ~~Some backend tests write to the real local database and leave events, alerts, incidents, blocked addresses and audit rows behind~~ Resolved 2026-12-27: each run uses a schema of its own and connections to the real tables are refused. Older test rows are still there; the user decides about `reset.ps1` | Checked | P6 | Done |
@@ -298,12 +305,12 @@ Status values: Open, Workaround, Resolved.
 | G59 | PCI DSS 8.2.8 and 8.3.4 are not met: sessions may idle 60 minutes (allowed: 15) and an open page keeps them alive; wrong passwords block for 5 minutes (required: 30) | Checked | P9 (limitation). **Decided 2026-12-27: keep the current limits** | Medium |
 | G60 | ~~Reading the audit log and refused console requests leave no audit record (PCI DSS 10.2.1.3, 10.2.1.4)~~ Resolved 2026-12-27 (6.7). Still without a record, on purpose: requests without a valid login | Checked | P6.7 | Done |
 | G61 | PCI DSS was read in a copy hosted by a university, and RBI's itemised list of repealed circulars could not be opened | Checked | P9: compare with the originals before citing | Medium |
-| G62 | A NUL character in a note or a filter gives HTTP 500 (PostgreSQL). Only logged-in users can do it, and only their own request fails | Checked | P7 | Low |
+| G62 | ~~A NUL character in a note or a filter gives HTTP 500 (PostgreSQL). Only logged-in users can do it, and only their own request fails~~ Resolved 2026-12-27: answered with 422, tested on PostgreSQL | Resolved | P7 | Low |
 | G63 | The console sends no `Content-Security-Policy` or frame headers, and nothing uses TLS. `BIND_HOST=0.0.0.0` is refused only by the demo bank, not by BankShield (found by reading) | Reported | P9 (limitation) or P7 | Medium |
 | G64 | An analyst can block the address of a colleague, unless it is on the allow-list. It is recorded | Reported | P9 (limitation) | Low |
 | G65 | `python-jose` has a known flaw without a fix (PYSEC-2026-4298) and brings in `ecdsa`, which has another (PYSEC-2026-1325). Neither can be reached here, because only HS256 is accepted. A maintained library such as PyJWT would remove both | Checked | P7 or P9 (limitation) | Low |
 | G66 | The limit for event senders (100 per second for each sender) is higher than what one BankShield process can analyse (about 40 to 60 per second), so the limit does not protect against overload | Checked | P9 (limitation), or lower the default | Low |
-| G67 | Version 2 looks up the first login address of a user for each alert. This takes about 13 ms with 200,000 stored events and grows with their number. An index on the lower-case user name and time would solve it | Checked | P7 or P9 (limitation) | Low |
+| G67 | ~~Version 2 looks up the first login address of a user for each alert. This takes about 13 ms with 200,000 stored events and grows with their number. An index on the lower-case user name and time would solve it~~ Resolved 2026-12-27: index in migration 0007. Worst case (a user without history, 200,000 events) 103 ms before, 0.7 ms after | Resolved | P7 or P9 (limitation) | Low |
 | G68 | Version 2 still joins two crimes on one customer if both come from unusual addresses (H4 and H5), and takes the first person seen on an account for its owner | Checked | P9 (limitation) | Medium |
 
 ### Open questions
@@ -352,6 +359,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-27 | A verdict takes a new incident to "triaged". | Correlation merges only incidents that nobody has taken on; a judged incident must not disappear into another one. |
 | 2026-12-27 | Two versions of the correlation rules, side by side (8.7). Version 1 stays the default and keeps its results. | The user's wish. Changing version 1 would have made the final results of P8.6 describe another system. |
 | 2026-12-27 | Version 2 asks for 2 shared victims, although 1 scored 0.6 points higher on the development attacks. | One customer who mistypes at two addresses is no evidence of an attack; the lab has few such cases. |
 | 2026-12-27 | P7 gets live charts in the console (7.7). The charts of P8 stay fixed pictures of the lab results. | The user's wish. |
@@ -416,6 +424,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-27 | P7.1 to 7.7 | Pushed 8.7 (CI green). Attack graph, timeline, verdicts, live charts, tactic tags and lab results in the console; checked in the browser at desktop and phone size with 567 lab events on a throwaway server. Found by trying it: the selection jumped back (I41), and lab events were too old for the live charts (`--until-now`). | |
 | 2026-12-27 | P8.7 and push of P8 | Pushed P8; one new test failed at random on GitHub (I39), corrected and pushed. Wrote and froze six new attacks, found the causes of the weak cases of version 1, built version 2 beside it, compared each addition, froze it, ran both once on the new attacks. 36 new tests. | |
 | 2026-12-27 | P8 8.1 to 8.6, finished | Found why the lab run hung (I37). Adaptive attackers, frozen re-run, significance, sweep, load test. The load test found a collision when two events block one address (I38); fixed, and all lab results re-run: identical. Final run on C2, C4 and the test split, once. 26 new tests in this session. P7 gets live charts (7.7). | |
 | 2026-12-27 | P8 8.3 to 8.5 | Wrote the significance, sweep and load-test scripts while the adaptive run was going. Session changed at 76% usage, as the user asked. No P8 result is final yet. | |

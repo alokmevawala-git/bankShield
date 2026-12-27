@@ -113,13 +113,13 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 6.8 CI security scans (`bandit`, `pip-audit`, `npm audit`). Done 2026-12-27 (`docs/14`, section 8).
 
 ### P7: Analyst console
-- [ ] 7.1 Chain graph view.
-- [ ] 7.2 Incident timeline.
-- [ ] 7.3 True/false-positive feedback and storage, plus a precision-over-time chart.
-- [ ] 7.4 Tactic tags on detections.
-- [ ] 7.5 Lab results page.
-- [ ] 7.6 Frontend lint and build in CI.
-- [ ] 7.7 Live charts in the console that update while the system runs: events and alerts over time, risk of the highest users and addresses with the ticket limit, tickets by true and false positive (needs 7.3). User's wish, 2026-12-27.
+- [x] 7.1 Chain graph view.
+- [x] 7.2 Incident timeline.
+- [x] 7.3 True/false-positive feedback and storage, plus a precision-over-time chart.
+- [x] 7.4 Tactic tags on detections.
+- [x] 7.5 Lab results page.
+- [x] 7.6 Frontend lint and build in CI.
+- [x] 7.7 Live charts in the console that update while the system runs: events and alerts over time, risk of the highest users and addresses with the ticket limit, tickets by true and false positive (needs 7.3). User's wish, 2026-12-27.
 
 ### P8: Rigor and experiments
 - [x] 8.1 Run every experiment over 10 or more seeds, and compute confidence intervals. Done 2026-12-27: re-run on frozen code, identical. (Tuning runs have 5 seeds on purpose; the live VM run is one run.)

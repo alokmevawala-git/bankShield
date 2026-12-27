@@ -24,6 +24,11 @@ class Incident(Base):
     stages = Column(JSON, nullable=True)  # tactic -> {"first": time, "last": time, "count": alerts}
     merged_into_id = Column(Integer, ForeignKey("incidents.id"), nullable=True, index=True)
 
+    # What an analyst found out (P7.3): TRUE_POSITIVE, FALSE_POSITIVE, or empty. Earlier verdicts are in the audit log.
+    verdict = Column(String(20), nullable=True)
+    verdict_at = Column(DateTime(timezone=True), nullable=True)
+    verdict_by = Column(String(50), nullable=True)
+
     detection = relationship("Detection")
     assignee = relationship("User")
     notes = relationship("IncidentNote", back_populates="incident")

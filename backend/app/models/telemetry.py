@@ -6,7 +6,8 @@ class SecurityEvent(Base):
     __tablename__ = "security_events"
     # Finds the few events that still need work without reading the whole table.
     __table_args__ = (Index("ix_security_events_unfinished", "id", postgresql_where=text("analysis <> 'done'"),
-                            sqlite_where=text("analysis <> 'done'")),)
+                            sqlite_where=text("analysis <> 'done'")),
+                      Index("ix_security_events_user_time", text("lower(username)"), "timestamp"))
 
     id = Column(Integer, primary_key=True, index=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)

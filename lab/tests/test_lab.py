@@ -129,3 +129,18 @@ def test_live_reset_keeps_seed_tables():
     from lab import runner
     for keep in ("users", "accounts", "controls", "audit_logs"):
         assert keep not in runner.RESET_TABLES
+
+
+def test_until_now_only_moves_the_times(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    from lab import run_campaigns
+    monkeypatch.setattr(run_campaigns, "OUT", tmp_path)
+    for extra in ([], ["--until-now"]):
+        monkeypatch.setattr("sys.argv", ["x", "--campaigns", "C1", "--run-id", f"r{len(extra)}", *extra])
+        run_campaigns.main()
+    before, after = ([json.loads(line) for line in (tmp_path / f"r{i}" / "events.jsonl").read_text(encoding="utf-8").splitlines()] for i in (0, 1))
+    moved = {datetime.fromisoformat(b["timestamp"]) - datetime.fromisoformat(a["timestamp"]) for a, b in zip(before, after)}
+    assert len(moved) == 1 and len(before) == len(after)
+    assert abs((datetime.now(timezone.utc) - datetime.fromisoformat(after[-1]["timestamp"])).total_seconds()) < 60
+    assert [{k: v for k, v in e.items() if k != "timestamp"} for e in before] == [{k: v for k, v in e.items() if k != "timestamp"} for e in after]

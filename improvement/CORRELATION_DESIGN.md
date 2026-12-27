@@ -105,7 +105,7 @@ Code: `backend/app/correlation/banking.py`, `config.py` (`V1`, `V2`). Tests: `ba
 - The spray H2 makes up more than half of the alerts at fast and normal speed, so it carries much of the gain.
 - Not solved: H4 and H5 are two crimes on one customer, both from unusual addresses, and are still joined. Money that is sent on after more than 72 h is not linked. At low-and-slow speed the *bank cases* stay slightly below grouping by source IP (69.3 against 71.6%).
 - If the intruder is the first person seen on an account, or the owner uses several addresses, the usual address is wrong. Then one case can be split in two, which version 1 would not do. Both parts are shown as related, and no alert is lost.
-- Finding the usual address takes about 13 ms per alert with 200,000 stored events and grows with their number (G67).
+- Finding the usual address takes about 13 ms per alert with 200,000 stored events and grows with their number (G67). Solved after the evaluation with an index (migration 0007): below 1 ms.
 
 ## Known limits
 - One spray from many addresses is still split: C3 gives about 6 incidents at fast speed, and the largest holds 43% of its alerts.

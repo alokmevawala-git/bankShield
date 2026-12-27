@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from './context/AuthContext';
-import { Shield, AlertTriangle, Activity, FileText, Lock, BookOpen, User, Ban } from 'lucide-react';
+import { Shield, AlertTriangle, Activity, FileText, Lock, BookOpen, Ban, FlaskConical } from 'lucide-react';
 import OverviewView from './views/OverviewView';
 import EventsView from './views/EventsView';
 import DetectionsView from './views/DetectionsView';
@@ -8,6 +8,7 @@ import IncidentsView from './views/IncidentsView';
 import AuditView from './views/AuditView';
 import GrcView from './views/GrcView';
 import IpsView from './views/IpsView';
+import LabResultsView from './views/LabResultsView';
 import LoginModal from './components/LoginModal';
 import AuditAlarm from './components/AuditAlarm';
 
@@ -23,6 +24,7 @@ export default function App() {
     { id: 'ips', label: 'Active IPS Defense', icon: Ban },
     { id: 'audit', label: 'Audit Trail', icon: Lock },
     { id: 'grc', label: 'GRC Compliance', icon: BookOpen },
+    { id: 'lab', label: 'Lab Results', icon: FlaskConical },
   ];
 
   if (loading) {
@@ -68,7 +70,7 @@ export default function App() {
       </header>
 
       {/* Navigation Bar */}
-      <nav className="border-b border-slate-800 bg-slate-950 px-6 flex space-x-6">
+      <nav className="border-b border-slate-800 bg-slate-950 px-6 flex space-x-6 overflow-x-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -76,7 +78,7 @@ export default function App() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex items-center space-x-2 py-3.5 border-b-2 text-xs font-semibold transition ${
+              className={`flex items-center space-x-2 whitespace-nowrap py-3.5 border-b-2 text-xs font-semibold transition ${
                 isActive
                   ? 'border-sky-400 text-sky-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -100,6 +102,7 @@ export default function App() {
         {activeTab === 'ips' && <IpsView />}
         {activeTab === 'audit' && <AuditView />}
         {activeTab === 'grc' && <GrcView />}
+        {activeTab === 'lab' && <LabResultsView />}
       </main>
     </div>
   );

@@ -22,6 +22,8 @@ from app.api.v1.audit import router as audit_router
 from app.api.v1.grc import router as grc_router
 from app.api.v1.ips import router as ips_router
 from app.api.v1.risk import router as risk_router
+from app.api.v1.metrics import router as metrics_router
+from app.api.v1.lab_results import router as lab_results_router
 from app.detection.engine import backlog
 from app.risk.engine import refresh_ranks
 
@@ -62,6 +64,13 @@ def database_error(request, error):
     logging.getLogger("bankshield.database").error("%s %r refused, the database is down: %s", request.method, request.url.path, type(error).__name__)
     return JSONResponse({"detail": "The database is not available. Try again later."}, status.HTTP_503_SERVICE_UNAVAILABLE, {"Retry-After": "5"})
 
+@app.exception_handler(ValueError)
+def nul_character(request, error):
+    """PostgreSQL cannot store or compare text with a NUL character (G62). Any other ValueError stays a fault of ours."""
+    if "NUL" not in str(error):
+        raise error
+    return JSONResponse({"detail": "Text with a NUL character is not accepted."}, 422)
+
 @app.exception_handler(RequestValidationError)
 def invalid_request(request, error):
     """Says what is wrong without repeating the input: it can hold a password, or a value that JSON cannot express."""
@@ -96,6 +105,8 @@ app.include_router(audit_router, prefix=settings.API_V1_STR)
 app.include_router(grc_router, prefix=settings.API_V1_STR)
 app.include_router(ips_router, prefix=settings.API_V1_STR)
 app.include_router(risk_router, prefix=settings.API_V1_STR)
+app.include_router(metrics_router, prefix=settings.API_V1_STR)
+app.include_router(lab_results_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])
 def health_check(db: Session = Depends(get_db)):

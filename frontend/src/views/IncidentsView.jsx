@@ -1,24 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { Shield, Clock, MessageSquare, ArrowRight, CheckCircle2, AlertOctagon, User } from 'lucide-react';
+import { MessageSquare, AlertOctagon } from 'lucide-react';
+import AttackGraph from '../components/AttackGraph';
+import IncidentTimeline from '../components/IncidentTimeline';
+import { reasonText, VERDICT_TEXT } from '../lib/chain';
+import Verdict from '../components/Verdict';
 
 export default function IncidentsView() {
   const { user } = useAuth();
   const [incidents, setIncidents] = useState([]);
   const [selectedIncident, setSelectedIncident] = useState(null);
   const [incidentDetail, setIncidentDetail] = useState(null);
+  const [chain, setChain] = useState(null);
   const [newNote, setNewNote] = useState('');
   const [actionError, setActionError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
+  const wanted = useRef(null);
 
   const fetchIncidents = async () => {
     try {
       const res = await api.get('/incidents?limit=50');
       setIncidents(res.data);
-      if (res.data.length > 0 && !selectedIncident) {
-        setSelectedIncident(res.data[0]);
-      }
+      // The timer below keeps the first version of this function, so it must ask for the choice of now
+      setSelectedIncident((chosen) => chosen ?? res.data[0] ?? null);
     } catch (err) {
       console.error('Error fetching incidents', err);
     } finally {
@@ -28,8 +33,10 @@ export default function IncidentsView() {
 
   const fetchIncidentDetail = async (id) => {
     try {
-      const res = await api.get(`/incidents/${id}`);
-      setIncidentDetail(res.data);
+      const [detail, chainRes] = await Promise.all([api.get(`/incidents/${id}`), api.get(`/incidents/${id}/chain?limit=1000`)]);
+      if (wanted.current !== id) return; // another incident was chosen meanwhile
+      setIncidentDetail(detail.data);
+      setChain(chainRes.data);
     } catch (err) {
       console.error('Error loading incident details', err);
     }
@@ -43,9 +50,22 @@ export default function IncidentsView() {
 
   useEffect(() => {
     if (selectedIncident?.id) {
+      wanted.current = selectedIncident.id;
+      // Nothing of the previous incident stays, so no action or note can go to the wrong one
+      setIncidentDetail(null);
+      setChain(null);
+      setNewNote('');
+      setActionError('');
       fetchIncidentDetail(selectedIncident.id);
     }
-  }, [selectedIncident]);
+  }, [selectedIncident?.id]);
+
+  // An attack that is still running raises more alerts. Its graph follows.
+  const listed = incidents.find((i) => i.id === chain?.incident_id);
+  const alertCount = listed?.detection_count;
+  useEffect(() => {
+    if (alertCount && alertCount !== chain.alert_count) fetchIncidentDetail(chain.incident_id);
+  }, [alertCount]); // only when the number changes, so that a wrong count cannot cause an endless loop
 
   const handleStatusTransition = async (targetStatus) => {
     setActionError('');
@@ -55,6 +75,16 @@ export default function IncidentsView() {
       await fetchIncidentDetail(selectedIncident.id);
     } catch (err) {
       setActionError(err.response?.data?.detail || 'Failed to update incident status');
+    }
+  };
+
+  const handleVerdict = async (verdict) => {
+    setActionError('');
+    try {
+      await api.post(`/incidents/${selectedIncident.id}/verdict`, { verdict });
+      await Promise.all([fetchIncidents(), fetchIncidentDetail(selectedIncident.id)]);
+    } catch (err) {
+      setActionError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'The verdict could not be saved');
     }
   };
 
@@ -89,7 +119,7 @@ export default function IncidentsView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Incident Queue Table */}
-        <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm flex flex-col h-[750px]">
+        <div className="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm flex flex-col h-[750px]">
           <div className="p-4 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
             <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Queue ({incidents.length})</span>
             <span className="text-xs text-slate-400 font-mono">Role: {user?.role}</span>
@@ -116,6 +146,7 @@ export default function IncidentsView() {
                   <div className="text-sm font-semibold text-slate-100 truncate">{inc.title}</div>
                   <div className="flex items-center justify-between mt-2 text-[11px] text-slate-400">
                     <span>Severity: <strong className="text-slate-200">{inc.severity}</strong></span>
+                    <span>{inc.detection_count} {inc.detection_count === 1 ? 'alert' : 'alerts'}{inc.verdict && `, ${VERDICT_TEXT[inc.verdict].toLowerCase()}`}</span>
                     <span>{new Date(inc.created_at).toLocaleTimeString()}</span>
                   </div>
                 </div>
@@ -127,7 +158,7 @@ export default function IncidentsView() {
         </div>
 
         {/* Right: Selected Incident Inspector */}
-        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm flex flex-col h-[750px] overflow-y-auto">
+        <div className="lg:col-span-8 min-w-0 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm flex flex-col h-[750px] overflow-y-auto">
           {selectedIncident && incidentDetail ? (
             <div className="space-y-6">
               {/* Header */}
@@ -148,6 +179,30 @@ export default function IncidentsView() {
                   <AlertOctagon className="h-4 w-4 shrink-0" />
                   <span>{actionError}</span>
                 </div>
+              )}
+
+              <Verdict incident={incidentDetail.incident} onChange={handleVerdict} />
+
+              {chain && (
+                <>
+                  <section className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-300">Attack graph</h4>
+                    <AttackGraph key={chain.incident_id} chain={chain} />
+                    {chain.alerts.length < chain.alert_count && <p className="text-[11px] text-slate-400">Built from {chain.alerts.length} of {chain.alert_count} alerts.</p>}
+                    {chain.related_incidents.length > 0 && (
+                      <p className="text-xs text-slate-400">
+                        Related, but not the same attack:{' '}
+                        {chain.related_incidents.map((r) => (
+                          <button key={r.id} type="button" onClick={() => setSelectedIncident(r)} className="mr-2 font-mono text-sky-400 hover:text-sky-300" title={`${r.title} (${reasonText(r.shared)})`}>{r.incident_number}</button>
+                        ))}
+                      </p>
+                    )}
+                  </section>
+                  <section className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-300">Timeline</h4>
+                    <IncidentTimeline key={chain.incident_id} chain={chain} notes={incidentDetail.notes} />
+                  </section>
+                </>
               )}
 
               {/* Explainable Risk Scoring Card */}

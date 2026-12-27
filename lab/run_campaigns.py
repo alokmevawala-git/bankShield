@@ -6,6 +6,7 @@ Output goes to lab/out/<run_id>/ : events.jsonl, labels.json, manifest.json, and
 """
 import argparse
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from lab import coverage as cov
@@ -29,6 +30,7 @@ def main(argv=None):
     ap.add_argument("--api", default="http://127.0.0.1:8000/api/v1")
     ap.add_argument("--token", default=None)
     ap.add_argument("--no-reset", action="store_true", help="live only: keep existing rows (default is to reset event tables first)")
+    ap.add_argument("--until-now", action="store_true", help="move all times so that the last event is now, for a demo in the console; otherwise they start in March 2026")
     ap.add_argument("--run-id", default=None)
     a = ap.parse_args(argv)
 
@@ -37,9 +39,12 @@ def main(argv=None):
     except ValueError as e:
         ap.error(str(e))
     events, labels = build_stream(camps, a.speed, a.seed, a.noise_ratio, a.instances)
+    if a.until_now:
+        moved = datetime.now(timezone.utc) - max(e["timestamp"] for e in events)
+        events = [{**e, "timestamp": e["timestamp"] + moved} for e in events]
     run_id = a.run_id or f"{'-'.join(camps) if len(camps) < 4 else 'set'}_{a.speed}_seed{a.seed}"
     out_dir = OUT / run_id
-    args = {"campaigns": camps, "speed": a.speed, "seed": a.seed, "noise_ratio": a.noise_ratio, "instances": a.instances}
+    args = {"campaigns": camps, "speed": a.speed, "seed": a.seed, "noise_ratio": a.noise_ratio, "instances": a.instances, "until_now": a.until_now}
     manifest = lbl.write_run(out_dir, events, labels, args)
     print(f"[lab] {manifest['n_events']} events ({manifest['n_attack_events']} attack, {manifest['n_benign_events']} benign) -> {out_dir}")
 

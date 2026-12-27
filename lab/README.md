@@ -18,6 +18,12 @@ It writes `lab/results/multiseed_<name>.json` and `.md`. The baseline of the ori
 
 `--replay offline` runs the real detection engine and risk scoring in-process on an in-memory SQLite database: no server and no PostgreSQL. `--replay live` POSTs to a running backend (needs PostgreSQL and the ingestion token, which it reads from `backend/.env`; create it with `scripts/ingest_token.py`). `--replay none` only writes the dataset.
 
+**Show an attack in the console:** start BankShield, then
+```powershell
+backend\.venv-win\Scripts\python -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset
+```
+and open Incidents. The newest "Attack chain" shows its graph and timeline, and the Overview charts show the events. `--until-now` moves the invented events so that the last one is now; without it they are in March 2026 and the live charts do not show them. `--no-reset` keeps the events that are already stored; without it they are deleted first.
+
 Output (`lab/out/<run_id>/`, git-ignored; summaries kept in `lab/results/`): `events.jsonl`, `labels.json` (ground truth per event), `manifest.json` (args, git sha, Python version, SHA-256 of the events), and with replay `detections.json`, `coverage.json`, `coverage.md`.
 
 ## Correlation (P4)

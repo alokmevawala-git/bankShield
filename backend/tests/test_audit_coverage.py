@@ -157,7 +157,7 @@ def test_actions_name_the_address_of_the_person(client, make_db):
 def test_every_request_that_changes_something_was_thought_about():
     """A new one fails here until it writes a record, or a reason stands next to it."""
     recorded = {("PATCH", "/detections/{detection_id}/resolve"), ("PATCH", "/incidents/{incident_id}/status"),
-                ("POST", "/incidents/{incident_id}/notes"), ("POST", "/ips/block"), ("DELETE", "/ips/unblock/{ip_address}"),
+                ("POST", "/incidents/{incident_id}/notes"), ("POST", "/incidents/{incident_id}/verdict"), ("POST", "/ips/block"), ("DELETE", "/ips/unblock/{ip_address}"),
                 ("POST", "/auth/login"), ("POST", "/auth/mfa/verify"), ("POST", "/auth/session/logout")}
     not_recorded = {("POST", "/events"),                # stored as an event
                     ("POST", "/auth/mfa/setup"),        # counts only after /mfa/verify, which is recorded

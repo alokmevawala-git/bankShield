@@ -16,6 +16,8 @@ log = logging.getLogger("bankshield.incidents")
 INCIDENT_THRESHOLD_SCORE = 60.0
 ACCUMULATED_RISK = "ACCUMULATED_RISK"  # weak signals that built up (app/risk); always worth a ticket
 
+TRUE_POSITIVE, FALSE_POSITIVE = "TRUE_POSITIVE", "FALSE_POSITIVE"  # verdicts of analysts
+
 ALLOWED_TRANSITIONS = {
     "NEW": ["TRIAGED", "CLOSED"],
     "TRIAGED": ["INVESTIGATING", "CLOSED"],
@@ -91,15 +93,35 @@ def check_and_create_incident(detection: Detection, risk_score: RiskScore, db: S
 
     return incident
 
+def set_verdict(incident: Incident, verdict: Optional[str], actor_username: str, actor_role: str, db: Session, address: str) -> Incident:
+    """Was it a real attack? A new incident counts as taken on, so that correlation no longer merges it into another one."""
+    db.refresh(incident, with_for_update=True)  # it could have been merged a moment ago
+    if incident.status == "MERGED":
+        raise ValueError("This incident was merged into another one. Judge that one.")
+    if incident.verdict == verdict:
+        return incident
+    old = incident.verdict
+    incident.verdict = verdict
+    incident.verdict_at = datetime.now(timezone.utc) if verdict else None
+    incident.verdict_by = actor_username if verdict else None
+    record = AuditLog(actor_username=actor_username, action="INCIDENT_VERDICT", resource=f"/api/v1/incidents/{incident.id}", result="SUCCESS",
+                      ip_address=address, details={"from": old, "to": verdict, "incident_number": incident.incident_number})
+    if incident.status == "NEW":
+        return transition_incident_status(incident, "TRIAGED", actor_username, actor_role, db, address, also=record)
+    db.add(record)
+    db.commit()
+    return incident
+
 def transition_incident_status(
     incident: Incident,
     new_status: str,
     actor_username: str,
     actor_role: str,
     db: Session,
-    address: str = "127.0.0.1"
+    address: str = "127.0.0.1",
+    also: Optional[AuditLog] = None
 ) -> Incident:
-    """Validates state transitions and RBAC authorization. address: where the actor's request came from."""
+    """Validates state transitions and RBAC authorization. address: where the actor's request came from. also: saved with it."""
     target_status = new_status.upper()
     current_status = incident.status.upper()
 
@@ -120,6 +142,9 @@ def transition_incident_status(
         details={"from": current_status, "to": target_status, "incident_number": incident.incident_number}
     )
     db.add(audit_entry)
+    if also:
+        db.flush()  # so that the two records keep this order
+        db.add(also)
     db.commit()
     db.refresh(incident)
 

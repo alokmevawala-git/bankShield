@@ -1,35 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import api from '../services/api';
-import { Shield, AlertTriangle, Activity, Database, CheckCircle, RefreshCw } from 'lucide-react';
+import { Shield, AlertTriangle, Activity, Database, RefreshCw } from 'lucide-react';
+import LiveCharts from '../components/LiveCharts';
 
 export default function OverviewView() {
   const [stats, setStats] = useState(null);
-  const [detectionsCount, setDetectionsCount] = useState(0);
-  const [incidentsCount, setIncidentsCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [live, setLive] = useState(null);
+  const [span, setSpan] = useState('1h');
+  const [reachable, setReachable] = useState(true);
 
-  const fetchOverview = async () => {
+  const fetchOverview = useCallback(async () => {
     try {
-      const [statsRes, detRes, incRes] = await Promise.all([
+      const [statsRes, liveRes] = await Promise.all([
         api.get('/events/stats/summary?window_minutes=60'),
-        api.get('/detections?limit=200'),
-        api.get('/incidents?limit=200')
+        api.get(`/metrics/live?window=${span}`)
       ]);
       setStats(statsRes.data);
-      setDetectionsCount(detRes.data.length);
-      setIncidentsCount(incRes.data.length);
+      setLive(liveRes.data);
+      setReachable(true);
     } catch (err) {
       console.error('Error loading overview stats', err);
-    } finally {
-      setLoading(false);
+      setReachable(false);
     }
-  };
+  }, [span]);
 
   useEffect(() => {
     fetchOverview();
     const interval = setInterval(fetchOverview, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchOverview]);
 
   return (
     <div className="space-y-6">
@@ -53,21 +52,21 @@ export default function OverviewView() {
         {/* Open Incidents */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Incidents</span>
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Open incidents</span>
             <Shield className="h-5 w-5 text-rose-400" />
           </div>
-          <div className="text-3xl font-extrabold text-slate-100 mt-3">{incidentsCount}</div>
-          <div className="text-xs text-rose-400 mt-1 font-medium">Auto-escalated (Risk ≥ 60)</div>
+          <div className="text-3xl font-extrabold text-slate-100 mt-3">{live?.open_incidents ?? '-'}</div>
+          <div className="text-xs text-rose-400 mt-1 font-medium">Not resolved or closed yet</div>
         </div>
 
         {/* Triggered Detections */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Triggered Alerts</span>
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Alerts in the chosen time</span>
             <AlertTriangle className="h-5 w-5 text-amber-400" />
           </div>
-          <div className="text-3xl font-extrabold text-slate-100 mt-3">{detectionsCount}</div>
-          <div className="text-xs text-amber-400 mt-1 font-medium">Deterministic Rule Matches</div>
+          <div className="text-3xl font-extrabold text-slate-100 mt-3">{live ? live.series.reduce((sum, p) => sum + p.alerts, 0).toLocaleString() : '-'}</div>
+          <div className="text-xs text-amber-400 mt-1 font-medium">Each alert is one rule match</div>
         </div>
 
         {/* Telemetry Volume */}
@@ -87,12 +86,14 @@ export default function OverviewView() {
             <Database className="h-5 w-5 text-emerald-400" />
           </div>
           <div className="flex items-center space-x-2 mt-3">
-            <span className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-xl font-bold text-emerald-400">OPERATIONAL</span>
+            <span className={`h-3 w-3 rounded-full ${reachable ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></span>
+            <span className={`text-xl font-bold ${reachable ? 'text-emerald-400' : 'text-rose-400'}`}>{reachable ? 'Running' : 'Not reachable'}</span>
           </div>
-          <div className="text-xs text-slate-400 mt-1">PostgreSQL & FastAPI</div>
+          <div className="text-xs text-slate-400 mt-1">{reachable ? 'Updated every 5 seconds' : 'The figures below are old'}</div>
         </div>
       </div>
+
+      {live && <LiveCharts data={live} span={span} onSpan={setSpan} />}
 
       {/* Middle Row: Severity Distribution & Top Event Types */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

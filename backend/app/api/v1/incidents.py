@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
@@ -10,12 +10,15 @@ from app.models.user import User
 from app.models.incident import Incident, IncidentNote
 from app.services.audit_service import record
 from app.services.chain_service import build_chain, survivor
-from app.services.incident_service import transition_incident_status
+from app.services.incident_service import set_verdict, transition_incident_status
 
 router = APIRouter(prefix="/incidents", tags=["Incident Response"])
 
 class StatusUpdateRequest(BaseModel):
     status: str
+
+class VerdictRequest(BaseModel):
+    verdict: Optional[Literal["TRUE_POSITIVE", "FALSE_POSITIVE"]]
 
 class NoteCreateRequest(BaseModel):
     note: str
@@ -107,6 +110,24 @@ def update_status(
                wanted=payload.status.upper(), incident_number=incident.incident_number)
         db.commit()
         raise HTTPException(status_code=403, detail=str(e))
+
+@router.post("/{incident_id}/verdict")
+def give_verdict(
+    incident_id: int,
+    payload: VerdictRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
+):
+    """Real attack or false alarm, or null to take the verdict back. The console shows precision over time from it."""
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    try:
+        updated = set_verdict(incident, payload.verdict, current_user.username, current_user.role, db, IPSFirewallCache.get_client_ip(request))
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    return {"incident_id": updated.id, "verdict": updated.verdict, "current_status": updated.status}
 
 @router.post("/{incident_id}/notes", status_code=status.HTTP_201_CREATED)
 def add_incident_note(

@@ -79,6 +79,25 @@ The user interface is divided into 9 dedicated views to support the complete ana
 
 ---
 
+## What the console shows since P7 (2026-12-27)
+
+| Page | New | Source |
+|---|---|---|
+| Overview | Live charts, updated every 5 seconds, for the last hour, 24 hours or 7 days: events, alerts, highest risk against the ticket limit, verdicts, precision. Also as a table | `GET /metrics/live` |
+| Detections | ATT&CK tactic and technique | `GET /detections` |
+| Incidents | Attack graph: one box per rule, one column per tactic in the order they were seen, lines with the reason why the alerts belong together. Timeline with alerts and notes. Verdict: real attack or false alarm | `GET /incidents/{id}/chain`, `POST /incidents/{id}/verdict` |
+| Lab Results | The saved reports of the event-level lab. They do not change while the system runs | `GET /lab-results` |
+
+* **Precision** is the share of real attacks among all verdicts given so far. Incidents without a verdict do not count, so it depends on what the analysts chose to judge. It is not the precision measured in the lab.
+* A verdict can be changed or taken back. The incident keeps the last one; the audit log keeps all of them. Judging a new incident also takes it to "triaged", so correlation no longer merges it into another one.
+* Alerts are counted at the time of their event, because that is the time the attack happened.
+* The page for lab results can read only the files listed in `backend/app/api/v1/lab_results.py`. Reports are shown as text and tables, never as HTML.
+* **See an attack in the console:** `lab/README.md`, "Show an attack in the console".
+
+The plan above is the original one of the first build. The console has no page for vulnerabilities.
+
+---
+
 ## Design Best Practices
 
 * **Clarity over complexity**: Favor clean data tables, unmistakable severity badges (Red = Critical, Orange = High, Yellow = Medium, Blue = Low), and readable timestamps over complex 3D animations or clutter.
