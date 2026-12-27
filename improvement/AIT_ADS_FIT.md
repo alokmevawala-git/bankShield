@@ -2,7 +2,9 @@
 
 **Answer: it fits partly.** It can test our grouping on attacks the author did not write, with good labels. But as our rules are today, the result would be poor, and we already know why: they do not know **machines**. So first add the machine to the rules, using two scenarios, then test once on the other six.
 
-This was a feasibility check on one scenario (`russellmitchell`). It is not the evaluation. No rule was changed.
+**Update, same day: the machine was added and tested on the six unseen scenarios. It wins on all six: see "Final result" below.**
+
+The first part is a feasibility check on one scenario (`russellmitchell`). It is not the evaluation. No rule was changed.
 
 ## What the dataset is
 Eight runs of one attack plan on a small simulated company network, recorded with three detection tools (Wazuh, Suricata, AMiner). 2,655,821 alerts. Landauer et al. 2024, [arXiv 2308.12627](https://arxiv.org/abs/2308.12627), [data](https://zenodo.org/records/8263181), CC BY 4.0.
@@ -126,9 +128,32 @@ BCubed F1, each attack step counting the same. "Both at once": the two recording
 | Expected | Better than "same machine" by about 10 points; versions 1 and 2 clearly worse; "time only" very different from network to network |
 | Afterwards | Nothing is tuned and nothing is run again. If ours loses, that is the result |
 
-**Interruption:** the program that ran the final evaluation was closed after 17 minutes, with 52 of 70 results saved. The 18 missing ones were computed afterwards with the same rules, settings and data (only the script learned to continue). No saved result was computed again or replaced.
+**Interruption:** the program that ran the final evaluation was closed after 17 minutes, with 52 of 70 results saved, and again after 38 more minutes, with 66 saved. Both times the computer had crashed; the second time certainly because the program used up the memory (I44). In between only the script was changed so that it can continue; rules, settings and data stayed the same, and no saved result was computed again. **The last four results were not computed** (user's decision): our four versions with all six recordings on the same days. The main test does not need them.
 
 **Limits known before:** the six attacks follow one plan, in one kind of simulated company network, not a bank. The routine rule was found on data from the same authors. Putting recordings on the same days joins separate networks; it is not several attackers inside one network. Every alert may open an incident, without the risk score.
+
+## Final result on the six unseen scenarios
+Tables: `eval/results/ait_ads_final.md`. BCubed F1, each attack step counting the same, each recording alone.
+
+| Method | fox | harrison | santos | wardbeck | wheeler | wilson | Mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Version 2 + machines** | 72.9% | 67.3% | 73.1% | 75.6% | 53.3% | 70.1% | **68.7%** |
+| Same machine, 1 h | 50.9% | 55.6% | 53.8% | 57.0% | 33.4% | 47.4% | 49.7% |
+| Time only, routine apart | 76.9% | 57.3% | 57.3% | 55.2% | 55.2% | 56.7% | 59.8% |
+| Same machine, routine apart | 53.7% | 58.8% | 56.4% | 59.9% | 38.6% | 47.9% | 52.5% |
+| Time only, 15 min | 4.4% | 0.6% | 1.9% | 2.4% | 1.3% | 2.5% | 2.2% |
+| Version 1 as it was | 29.6% | 25.8% | 30.9% | 28.8% | 28.5% | 33.7% | 29.5% |
+| Version 2 as it was | 29.6% | 25.8% | 22.8% | 28.8% | 28.5% | 26.9% | 27.1% |
+
+- **Main test: +19.0 points against "same machine"** (95% interval 14.9 to 23.1), better in all six, p = 0.031, the smallest value possible with six pairs. We expected about 10.
+- The best incident holds 73% of the attack steps, with 11 of its 54 alerts not belonging to the attack. "Same machine" also reaches 73% of the steps, but catches fewer of the alerts (recall 39% against 61%).
+- **Without the machine our rules do badly here** (27 to 30%). The bank rules do not carry over to a company network by themselves.
+- **The strongest rival uses our own routine rule:** "time only, routine apart" reaches 59.8%, wins on `fox` and `wheeler`, and the difference (+9.0) is not clear (-1.4 to +19.3). So a large part of the gain comes from setting routine alerts apart.
+- Version 1 and 2 with machines are the same here. The banking additions of version 2 play no part.
+- About 780 incidents per recording remain, most of them ordinary alerts. This is a grouping result, not a filter for false alarms.
+- **All six on the same days, simple methods only:** "same machine" keeps 49.7%, "time only" falls to 0.4% and with routine apart from 59.8 to 31.9%. Our versions were not run, so nothing is claimed for them.
+
+**What may be claimed:** "On six recorded attacks by other researchers, which we had not grouped before, our grouping with machines reaches 69% against 50% for grouping by machine." With the limits above: one attack plan, one kind of simulated company network, not a bank.
 
 ## Repeat it
 ```

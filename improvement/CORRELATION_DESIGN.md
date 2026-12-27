@@ -107,6 +107,15 @@ Code: `backend/app/correlation/banking.py`, `config.py` (`V1`, `V2`). Tests: `ba
 - If the intruder is the first person seen on an account, or the owner uses several addresses, the usual address is wrong. Then one case can be split in two, which version 1 would not do. Both parts are shown as related, and no alert is lost.
 - Finding the usual address takes about 13 ms per alert with 200,000 stored events and grows with their number (G67). Solved after the evaluation with an index (migration 0007): below 1 ms.
 
+## Option: machines (G69)
+For alerts of network tools, off by default (`CORRELATION_MACHINES=true` in `backend/.env`). An event may name its machine as `host` in its metadata.
+- Alerts of one machine belong together within **1 hour** of silence. For such alerts the hour also applies to address and user, instead of 72 hours.
+- **Routine alerts:** a rule that already fired 5 times on the machine within 24 hours links only to its own kind.
+- Weak evidence does not add up for these alerts.
+- Versions 1 and 2 are unchanged: 297 of 297 stored lab results (development attacks, seeds 1 to 3) are identical.
+- **Result on six recorded attacks by other researchers:** F1 68.7% against 49.7% for grouping by machine (+19.0 points, better in all six, p 0.031), and 27 to 30% without the option. Details and limits: `AIT_ADS_FIT.md`.
+- The risk score does not know machines.
+
 ## Known limits
 - One spray from many addresses is still split: C3 gives about 6 incidents at fast speed, and the largest holds 43% of its alerts.
 - When many attacks hit the same customers at once, about one incident per run mixes two attacks.

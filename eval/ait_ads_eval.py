@@ -215,23 +215,30 @@ def report(found, scenarios):
     for where, title in (("alone", "Each recording alone"), (OVERLAP, "All recordings on the same days")):
         out += ["", f"## {title}", "", "Means over the attacks.", "", f"| Method | F1 | Precision | Recall | Attack steps in the best incident | Ordinary and foreign alerts in it | Incidents{' per recording' if where == 'alone' else ''} | {NEW2} minus this, F1 |",
                 "|---|---:|---:|---:|---:|---:|---:|---|"]
-        for m in methods:
+        complete = f"{OVERLAP if where == OVERLAP else scenarios[0]} | {NEW2}" in found
+        ran = [m for m in methods if where != OVERLAP or f"{OVERLAP} | {m}" in found]
+        if len(ran) < len(methods):
+            out.insert(len(out) - 2, "**Not run:** " + ", ".join(m for m in methods if m not in ran) + ". Reason: `improvement/AIT_ADS_FIT.md`.\n")
+        for m in ran:
             rs = [found[f"{OVERLAP if where == OVERLAP else s} | {m}"]["attacks"][s] for s in scenarios]
             mean = lambda k: sum(r[k] for r in rs) / len(rs)
             steps = sum(int(r["phases"].split()[0]) for r in rs) / sum(int(r["phases"].split()[-1]) for r in rs)
-            d = "" if m == NEW2 else difference(paired(found, scenarios, where, NEW2, m))
+            d = "" if m == NEW2 or not complete else difference(paired(found, scenarios, where, NEW2, m))
             out.append(f"| {m} | {mean('f1'):.1%} | {mean('precision'):.1%} | {mean('recall'):.1%} | {steps:.0%} | {mean('best_ordinary'):,.0f} of {mean('best_size'):,.0f} | {mean('incidents'):,.0f} | {d} |")
         out += ["", "F1 per attack:", "", "| Method | " + " | ".join(scenarios) + " |", "|---|" + "---:|" * len(scenarios)]
-        out += [f"| {m} | " + " | ".join(f"{found[f'{OVERLAP if where == OVERLAP else s} | {m}']['attacks'][s]['f1']:.1%}" for s in scenarios) + " |" for m in methods]
+        out += [f"| {m} | " + " | ".join(f"{found[f'{OVERLAP if where == OVERLAP else s} | {m}']['attacks'][s]['f1']:.1%}" for s in scenarios) + " |" for m in ran]
     return "\n".join(out)
 
 
-def final(workers):
+def final(workers, saved_only):
     from lab.labels import git_sha
     target = RESULTS / "ait_ads_final.json"
     if target.exists():
         raise SystemExit("The final run was done already. It is not repeated.")
-    found = compare(UNSEEN, CACHE / "final.json", workers, resume=True)
+    if saved_only:
+        found = json.loads((CACHE / "final.json").read_text(encoding="utf-8"))
+    else:
+        found = compare(UNSEEN, CACHE / "final.json", workers, resume=True)
     target.write_text(json.dumps({"git_sha": git_sha(), "scenarios": UNSEEN, "results": found}, indent=1) + "\n", encoding="utf-8")
     text = report(found, UNSEEN)
     (RESULTS / "ait_ads_final.md").write_text(HEAD + text + "\n", encoding="utf-8")
@@ -253,6 +260,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["settings", "develop", "final"])
     ap.add_argument("--final", action="store_true", help="needed for the unseen scenarios")
+    ap.add_argument("--saved-only", action="store_true", help="final: write the report from the saved results, compute nothing")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     if a.mode == "settings":
@@ -262,4 +270,4 @@ if __name__ == "__main__":
     elif not a.final:
         raise SystemExit("The six scenarios are unseen. Pass --final only for the one final run.")
     else:
-        final(a.workers)
+        final(a.workers, a.saved_only)

@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P7 and P8 are pushed, GitHub checks green (2026-12-28).
+**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P7 and P8 are pushed, GitHub checks green (2026-12-28).
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -31,9 +31,15 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** The user left the choice to us ("do whats best", 2026-12-28). **Decided: (A) false alarms on public ordinary web traffic first, then (B) the machine as an entity and the AIT-ADS evaluation.** Both are open; a new session does them.
-1. **AIT-ADS fit check, done 2026-12-28:** `AIT_ADS_FIT.md`. It fits partly. The authors have a label for each alert, matched without a gap. In a small try on `russellmitchell` our rules group worse (F1 32% version 1, 24% version 2) than "time only" (81%) and "same machine" (51%), because they do not know machines (G69). Plan: add the machine as an option, develop on `russellmitchell` and `shaw`, one final run on the other six. **Not started. The other seven scenarios were only counted: do not group them before the final run (`shaw` may be used for development).**
-2. **Deep online search, done 2026-12-28:** eleven ranked ideas in `IMPROVEMENT_IDEAS.md`. Suggested order: false alarms on 1,040,242 public ordinary requests (closes G18; 1.2 GB), AIT-ADS, accumulated risk on AIT-ADS against a published method, MITRE's fraud framework as tags, RBI's new rules for mule accounts.
+**Done on 2026-12-28, both with data by other people:**
+- **(A) False alarms on public web traffic:** 43 per 10,000 ordinary requests, nearly all from the SQL rule. `WEB_FALSE_ALARMS.md`. No rule changed (G71 is a possible change).
+- **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
+
+**Next step:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: accumulated risk on AIT-ADS against the published method (needs the machine in the risk score), MITRE F3 tags, RBI rules for mule accounts, pushing. Ideas: `IMPROVEMENT_IDEAS.md`. Commits since `2edc396` are not pushed.
+
+**For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with two small tables (43 false alarms per 10,000 real requests; 69% against 50% on six foreign attacks, with the limits). The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
+
+**Computer:** 16 GB of memory, 12 cores. Long runs: measure the memory of one job first (I44).
 
 The user allowed downloads that help (2026-12-28); say the size and the use first for large ones. Script: `eval/ait_ads_fit.py` (`counts` about 2 minutes, `try` about 9, nearly all of it version 1).
 
@@ -45,7 +51,7 @@ The user allowed downloads that help (2026-12-28); say the size and the use firs
 
 Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
 
-**The user must decide or do:** (1) choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) a login with a real phone app; (5) whether the SQL pattern of G71 is changed. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -109,7 +115,7 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 656/656, lab/eval/demobank/attacks 187/187, console 7/7 (Windows, 2026-12-28). In the VM (Ubuntu) all of them pass too, one only with the PostgreSQL programs on the PATH |
+| Status | Backend 668/668, lab/eval/demobank/attacks 200/200, console 7/7 (Windows, 2026-12-28, after G69). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -240,6 +246,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I41 | 2026-12-27 | P7 | The Incidents page jumped back to the first incident every 5 seconds, because its timer kept the first state of the page | An analyst could note or judge the wrong incident. Older than P7; found by trying the verdict buttons | Resolved 2026-12-27 | The choice is kept, the details of the previous incident are cleared at once, checked in the browser for 9 seconds |
 | I42 | 2026-12-28 | P7 | The ignore rule `lib/` (meant for Python builds) also hid `frontend/src/lib` from git | The pushed console would not have built. Found in `git status` before the commit | Resolved 2026-12-28 | Exception in `.gitignore`; built from the committed files only |
 | I43 | 2026-12-28 | P7 | `attacks/correlate.py` also counted incidents that were merged into others | The live report showed 20 incidents for password spraying instead of 1 | Resolved 2026-12-28 | Counts only visible incidents; live runs repeated |
+| I44 | 2026-12-28 | G69 | The final run on AIT-ADS used up the memory (up to 10 GB for each of several processes, 16 GB in the computer); Windows crashed twice. Python's automatic clean-up was off for speed | Clean-up every 500 alerts: 110 MB, same result. **Before a long run, measure the memory of one job and multiply** |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -270,10 +277,10 @@ Status values: Open, Workaround, Resolved.
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
 | G17 | ~~Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL~~ Resolved 2026-12-26 (2b.6): `deploy/linux/*.sh` are repo-relative, no WSL, private cluster. Old scripts left in place but unused | Checked | P2b | Done |
-| G18 | Benign samples are all author-written (122 of 806, prevalence about 85% malicious), so FPR and precision rest on author text. Public benign traffic needs a download with the user's yes; until then it is a limitation of every false-alarm figure, also of P8.6 (1 of 25) | Checked | P9 (limitation) | High |
+| G18 | ~~All ordinary samples are by the author, so every false-alarm figure rests on author text~~ Measured 2026-12-28 on 1,040,242 public requests: 43 false alarms per 10,000 (26 to 63), nearly all from the SQL rule (`WEB_FALSE_ALARMS.md`). Left as a limit: websites, not bank interfaces | Resolved | P9 (limitation) | High |
 | G19 | Labels on the 536 public samples are source-asserted (about 4 of 48 inspected looked questionable). Hand-label a sample or report it as a threat to validity | Checked | P8 / P9 | Medium |
 | G20 | ~~Command injection recall on public payloads is 0.08~~ Improved 2026-12-26 (3.10): 0.69 on train+val, 0.63 on validation alone. Still missed: aliases, wildcards, variables inside words, rare programs, and mail commands that the public set labels as command injection. Validation comes from the same public sources as train, so other sources may score lower. Public path (0.32) and SQLi (0.59) recall are still low, with the same cause (short pattern lists) | Checked | P9 (limitation) | Medium |
-| G21 | The false-positive gain is partly in-sample. The patterns were tightened on the train benign text (16 to 0 of 73), and the lab draws its hard negatives from that same text, so its 0 flagged is not independent. Validation went from 2 to 1 of 24. Quote only validation, the final test run or public benign data (G18) as evidence | Checked | P8 / P9 | High |
+| G21 | The false-positive gain in the lab is partly in-sample (patterns were tightened on the same ordinary text). **Quote the public figure instead: 43 per 10,000 requests** (`WEB_FALSE_ALARMS.md`), next to validation (1 of 24) and the final test (1 of 25) | Resolved | P9 | High |
 | G22 | While building P3 the author-written payload list in `eval/build_corpus.py` was read, and it contains samples that later went to the test split. The test split was not opened or evaluated, and patterns were tuned on train errors only | Checked | P9 (threat to validity) | Low |
 | G23 | The spraying rule counts users per address, so five customers behind one shared address who fail and never log in within 24 h raise a false alert. In the lab every customer has their own IP, so its zero false positives do not cover this | Checked | P8 / P9 | Medium |
 | G24 | A wide spray (fewer than 5 users per address) is found in 8, 8 and 1 of 10 runs (fast, normal, low-and-slow) when addresses change, and in 8, 7 and 0 of 10 when it stays under the limits. Accumulated risk adds nothing here. Measured in P8.2; it stays a weakness | Checked | P9 (limitation) | Medium |
@@ -321,8 +328,10 @@ Status values: Open, Workaround, Resolved.
 | G66 | The limit for event senders (100 per second for each sender) is higher than what one BankShield process can analyse (about 40 to 60 per second), so the limit does not protect against overload | Checked | P9 (limitation), or lower the default | Low |
 | G67 | ~~Version 2 looks up the first login address of a user for each alert. This takes about 13 ms with 200,000 stored events and grows with their number. An index on the lower-case user name and time would solve it~~ Resolved 2026-12-27: index in migration 0007. Worst case (a user without history, 200,000 events) 103 ms before, 0.7 ms after | Resolved | P7 or P9 (limitation) | Low |
 | G68 | Version 2 still joins two crimes on one customer if both come from unusual addresses (H4 and H5), and takes the first person seen on an account for its owner | Checked | P9 (limitation) | Medium |
-| G69 | The correlation and the risk score have no entity "machine". On network alerts (AIT-ADS, one scenario) most attack steps then stay apart, and simple grouping by machine or time is better | Checked | Before a test on AIT-ADS; user decides | High |
-| G70 | Version 1 gets slow when an address used by five or more people raises many alerts: each opens its own incident and every new alert is compared with all of them (522 seconds for 9,640 alerts, version 2: 182). It could be used to slow the server down (not tested) | Checked | With G69 | Medium |
+| G69 | ~~The grouping has no entity "machine"~~ Resolved for the grouping 2026-12-28: option `CORRELATION_MACHINES`, tested on six unseen scenarios (`AIT_ADS_FIT.md`). **Still open: the risk score does not know machines** (needed for a test of RQ2 on AIT-ADS) | Checked | With idea 2, user decides | Medium |
+| G70 | ~~Version 1 slow when an address used by many raises many alerts~~ Resolved 2026-12-28: the comparison reads each incident once. 522 seconds before, 174 now for 9,640 alerts; version 1 is no longer slower than version 2. Stored lab results identical (297 of 297) | Resolved | With G69 | Medium |
+| G71 | The SQL pattern "text ends in `--`" causes 3,638 of 4,452 false alarms on public web traffic, mostly the privacy code `1---` of advertising services. Counting it only after a space, quote or bracket would remove most, but may miss `id=1--`. Not changed; a new figure would need other data | Checked | User decides | Medium |
+| G72 | The payload rules are not usable on request bodies: 684 false alarms per 10,000 form and JSON bodies. The demo bank does not send bodies, so keep it so | Checked | P9 (limitation) | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -350,6 +359,8 @@ Status values: Open, Workaround, Resolved.
 | Path traversal recall / FPR (train+val, all) | 1.000 plain, author only / 0.000 | P3.3: 0.505 (author 1.000, public 0.319) / 0.000. Before: 0.444 / 0.000 | |
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
+| **Grouping on six recorded attacks by others (AIT-ADS), BCubed F1** | Version 1: 29.5%, version 2: 27.1% | With machines 68.7%; same machine 49.7%; time only 2.2%, with routine alerts apart 59.8%. Main test +19.0 points (14.9 to 23.1), p 0.031 | |
+| **False alarms on public ordinary web traffic** (one run, frozen rules) | | 42.8 per 10,000 requests (26.3 to 62.8 by website); SQL 40.8, command 0.7, path 1.4, scanner 0; visited sites only 30.2 | |
 | **Final test split (P8.6), recall / false alarms** | | All rules 0.684 (0.602 to 0.756), public texts 0.618; SQLi 0.571, command injection 0.703, path traversal 0.917; 1 of 25 ordinary texts flagged | |
 | **Held-out campaigns C2 and C4 (P8.6), found with alerts / with risk** | | Fast and normal 100% / 100%, low-and-slow 50% / 100%; 0 false tickets | |
 | Attackers who stay under the limits (P8.2), found with alerts / with risk | | Fast 62 / 86%, normal 42 / 62%, low-and-slow 20 / 40% | |
@@ -370,6 +381,9 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-28 | The last four of 70 results of the final AIT-ADS run (ours, all recordings at once) are left out. | User: only if necessary. The main test is complete without them. |
+| 2026-12-28 | Machines are an option (`CORRELATION_MACHINES`), off by default, with a 1 hour window and "routine from 5 a day". Chosen on two scenarios of AIT-ADS, then frozen. | Versions 1 and 2 must keep their results. The bank does not need it. |
+| 2026-12-28 | No rule is changed because of the false alarms on public traffic; a possible change is listed (G71). | The result has been seen, so the same data can no longer test a change. |
 | 2026-12-28 | Next: false alarms on public web traffic (G18), then machines in the grouping and AIT-ADS (G69). | The user left the choice to us. Both bring in data by other people; the first is small and independent. |
 | 2026-12-28 | AIT-ADS is scored with the authors' label for each alert, not with the times of the phases. Repeats within 60 seconds count once, joined without looking at labels. | The times mark ordinary alerts as attack and miss 72,191 attack alerts in two scenarios. Without joining, two scans decide the whole result. |
 | 2026-12-27 | A verdict takes a new incident to "triaged". | Correlation merges only incidents that nobody has taken on; a judged incident must not disappear into another one. |
@@ -437,6 +451,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-28 | False alarms (G18), machines (G69, G70) | Method frozen, then one run on 1,040,242 public requests. Machine as an option, developed on two scenarios, plan frozen, final run on six unseen ones: better in all six. Slow comparison fixed. The computer crashed twice (I44). 24 new tests. Not pushed. | |
 | 2026-12-28 | AIT-ADS fit check, deep search | Read the paper and scripts, found labels for each alert, small try on one scenario, `AIT_ADS_FIT.md`. Search for datasets, papers, rules and projects, `IMPROVEMENT_IDEAS.md`. No rule changed. Found G69 and G70. | |
 | 2026-12-28 | Push, search, dataset | P7 pushed, GitHub green. Searched for similar projects and papers. Downloaded AIT-ADS for a fit check, handed over to a new session. | |
 | 2026-12-28 | P7 check in the VM | At the user's wish, before the push: fresh clone from a bundle, setup, all tests, C1, C3, C5 and C6 live with both rule versions and with the block list, console through an SSH tunnel, upgrade of the old installation with its data. Found I43. | |

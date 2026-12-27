@@ -30,6 +30,7 @@ RAW = ROOT / "eval" / "external" / "raw" / "ait_ads"
 LABELS = ROOT / "eval" / "external" / "raw" / "ait_ads_labels" / "alerts_csv.zip"
 TRY = "russellmitchell"
 QUIET = 60  # seconds: the same alert again within this time is a repetition
+CLEAN_UP = 500  # alerts between two clean-ups of the memory
 SYSTEM_ACCOUNTS = {"root", "www-data"}  # exist on every machine, so sharing them says nothing
 ADDRESS = re.compile(r"^(\d+\.\d+\.\d+\.\d+) |\[client (\d+\.\d+\.\d+\.\d+)|(?:from|rip=|rhost=) ?(\d+\.\d+\.\d+\.\d+)")
 USER = re.compile(r"user=<([^>]+)>|acct=\"([^\"]+)\"|for user (\S+)|Successful su for (\S+)|sudo: +(\S+) :")
@@ -157,6 +158,8 @@ def engine(rows, raw, config):
         correlate(d, risk, True, db, config)
         ids.append(d.id)
         db.expunge_all()
+        if len(ids) % CLEAN_UP == 0:
+            gc.collect()  # the callers switch the automatic collection off; without this a long run needs 10 GB for each process (I44)
     member = dict(db.query(IncidentMember.detection_id, IncidentMember.incident_id).all())
     db.close()
     return [member[i] for i in ids]

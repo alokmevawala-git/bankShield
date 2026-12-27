@@ -1,0 +1,1399 @@
+{
+ "git_sha": "c3e75e2",
+ "scenarios": [
+  "fox",
+  "harrison",
+  "santos",
+  "wardbeck",
+  "wheeler",
+  "wilson"
+ ],
+ "results": {
+  "overlap | one incident per alert": {
+   "attacks": {
+    "harrison": {
+     "incidents": 147904,
+     "attack": 61,
+     "precision": 1.0,
+     "recall": 0.01639344262295082,
+     "f1": 0.03225806451612903,
+     "plain_f1": 0.03225806451612903,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    },
+    "wheeler": {
+     "incidents": 147904,
+     "attack": 57,
+     "precision": 1.0,
+     "recall": 0.017543859649122806,
+     "f1": 0.034482758620689655,
+     "plain_f1": 0.034482758620689655,
+     "phases": "1 of 7",
+     "best_size": 1,
+     "best_ordinary": 0
+    },
+    "wilson": {
+     "incidents": 147904,
+     "attack": 58,
+     "precision": 1.0,
+     "recall": 0.017241379310344827,
+     "f1": 0.03389830508474576,
+     "plain_f1": 0.03389830508474576,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    },
+    "fox": {
+     "incidents": 147904,
+     "attack": 52,
+     "precision": 1.0,
+     "recall": 0.019230769230769232,
+     "f1": 0.03773584905660378,
+     "plain_f1": 0.03773584905660378,
+     "phases": "1 of 9",
+     "best_size": 1,
+     "best_ordinary": 0
+    },
+    "santos": {
+     "incidents": 147904,
+     "attack": 52,
+     "precision": 1.0,
+     "recall": 0.019230769230769232,
+     "f1": 0.03773584905660378,
+     "plain_f1": 0.03773584905660378,
+     "phases": "1 of 9",
+     "best_size": 1,
+     "best_ordinary": 0
+    },
+    "wardbeck": {
+     "incidents": 147904,
+     "attack": 47,
+     "precision": 1.0,
+     "recall": 0.02127659574468085,
+     "f1": 0.04166666666666667,
+     "plain_f1": 0.04166666666666667,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 5
+  },
+  "overlap | same address, 1 h": {
+   "attacks": {
+    "harrison": {
+     "incidents": 16913,
+     "attack": 32,
+     "precision": 0.4969150366329418,
+     "recall": 0.15997618046798376,
+     "f1": 0.2420326760600686,
+     "plain_f1": 0.22596698979773785,
+     "phases": "4 of 8",
+     "best_size": 225,
+     "best_ordinary": 203
+    },
+    "wheeler": {
+     "incidents": 16913,
+     "attack": 28,
+     "precision": 0.4507056998069106,
+     "recall": 0.19667472252058718,
+     "f1": 0.27384954932458133,
+     "plain_f1": 0.24752095099111934,
+     "phases": "4 of 7",
+     "best_size": 777,
+     "best_ordinary": 755
+    },
+    "wilson": {
+     "incidents": 16913,
+     "attack": 26,
+     "precision": 0.7610219169254785,
+     "recall": 0.18259954844006568,
+     "f1": 0.2945296678467435,
+     "plain_f1": 0.2844534543303114,
+     "phases": "4 of 8",
+     "best_size": 40,
+     "best_ordinary": 17
+    },
+    "fox": {
+     "incidents": 16913,
+     "attack": 21,
+     "precision": 0.7556178929302995,
+     "recall": 0.18504273504273505,
+     "f1": 0.2972838394572614,
+     "plain_f1": 0.31495329569353137,
+     "phases": "4 of 9",
+     "best_size": 48,
+     "best_ordinary": 26
+    },
+    "santos": {
+     "incidents": 16913,
+     "attack": 29,
+     "precision": 0.5056896976002783,
+     "recall": 0.14707977207977208,
+     "f1": 0.22788052726360788,
+     "plain_f1": 0.211376496057615,
+     "phases": "4 of 9",
+     "best_size": 161,
+     "best_ordinary": 144
+    },
+    "wardbeck": {
+     "incidents": 16913,
+     "attack": 25,
+     "precision": 0.5801017727111865,
+     "recall": 0.18471953578336556,
+     "f1": 0.2802121985153375,
+     "plain_f1": 0.2649153408201127,
+     "phases": "4 of 8",
+     "best_size": 98,
+     "best_ordinary": 80
+    }
+   },
+   "seconds": 5
+  },
+  "overlap | time only, 15 min": {
+   "attacks": {
+    "harrison": {
+     "incidents": 8,
+     "attack": 1,
+     "precision": 0.000426618176731825,
+     "recall": 1.0,
+     "f1": 0.0008528725025516267,
+     "plain_f1": 0.0008528725025516267,
+     "phases": "8 of 8",
+     "best_size": 142985,
+     "best_ordinary": 142924
+    },
+    "wheeler": {
+     "incidents": 8,
+     "attack": 1,
+     "precision": 0.00039864321432318074,
+     "recall": 1.0,
+     "f1": 0.0007969687224731197,
+     "plain_f1": 0.0007969687224731197,
+     "phases": "7 of 7",
+     "best_size": 142985,
+     "best_ordinary": 142928
+    },
+    "wilson": {
+     "incidents": 8,
+     "attack": 1,
+     "precision": 0.00040563695492534183,
+     "recall": 1.0,
+     "f1": 0.0008109449606062514,
+     "plain_f1": 0.0008109449606062513,
+     "phases": "8 of 8",
+     "best_size": 142985,
+     "best_ordinary": 142927
+    },
+    "fox": {
+     "incidents": 8,
+     "attack": 1,
+     "precision": 0.00036367451131237544,
+     "recall": 1.0,
+     "f1": 0.0007270846004879856,
+     "plain_f1": 0.0007270846004879856,
+     "phases": "9 of 9",
+     "best_size": 142985,
+     "best_ordinary": 142933
+    },
+    "santos": {
+     "incidents": 8,
+     "attack": 1,
+     "precision": 0.00036367451131237544,
+     "recall": 1.0,
+     "f1": 0.0007270846004879856,
+     "plain_f1": 0.0007270846004879856,
+     "phases": "9 of 9",
+     "best_size": 142985,
+     "best_ordinary": 142933
+    },
+    "wardbeck": {
+     "incidents": 8,
+     "attack": 2,
+     "precision": 0.010202737857018349,
+     "recall": 0.8111702127659575,
+     "f1": 0.020152007762115266,
+     "plain_f1": 0.021067101824400095,
+     "phases": "7 of 8",
+     "best_size": 3689,
+     "best_ordinary": 3646
+    }
+   },
+   "seconds": 5
+  },
+  "overlap | same machine, 1 h": {
+   "attacks": {
+    "harrison": {
+     "incidents": 1287,
+     "attack": 10,
+     "precision": 0.7595785945329229,
+     "recall": 0.4389624492083508,
+     "f1": 0.5563872542597459,
+     "plain_f1": 0.537295927271352,
+     "phases": "6 of 8",
+     "best_size": 41,
+     "best_ordinary": 1
+    },
+    "wheeler": {
+     "incidents": 1287,
+     "attack": 10,
+     "precision": 0.507206806241304,
+     "recall": 0.24856784819190833,
+     "f1": 0.33363199910491936,
+     "plain_f1": 0.2953074877082874,
+     "phases": "4 of 7",
+     "best_size": 30,
+     "best_ordinary": 11
+    },
+    "wilson": {
+     "incidents": 1287,
+     "attack": 11,
+     "precision": 0.6937971613269223,
+     "recall": 0.3602473316912972,
+     "f1": 0.47424672821415703,
+     "plain_f1": 0.3932886607646449,
+     "phases": "6 of 8",
+     "best_size": 38,
+     "best_ordinary": 7
+    },
+    "fox": {
+     "incidents": 1287,
+     "attack": 10,
+     "precision": 0.7292316031190162,
+     "recall": 0.39152421652421654,
+     "f1": 0.5094987276831763,
+     "plain_f1": 0.4809118476907659,
+     "phases": "7 of 9",
+     "best_size": 35,
+     "best_ordinary": 4
+    },
+    "santos": {
+     "incidents": 1287,
+     "attack": 9,
+     "precision": 0.755736210366005,
+     "recall": 0.4180911680911681,
+     "f1": 0.5383528119373197,
+     "plain_f1": 0.5302483060745947,
+     "phases": "7 of 9",
+     "best_size": 33,
+     "best_ordinary": 0
+    },
+    "wardbeck": {
+     "incidents": 1287,
+     "attack": 6,
+     "precision": 0.7427102992803554,
+     "recall": 0.46252417794970985,
+     "f1": 0.5700491931145696,
+     "plain_f1": 0.56446196967293,
+     "phases": "6 of 8",
+     "best_size": 38,
+     "best_ordinary": 6
+    }
+   },
+   "seconds": 6
+  },
+  "overlap | same machine, 1 h, routine apart": {
+   "attacks": {
+    "harrison": {
+     "incidents": 4931,
+     "attack": 12,
+     "precision": 0.9029227716727717,
+     "recall": 0.4357748353649993,
+     "f1": 0.5878415261287746,
+     "plain_f1": 0.5891557363713228,
+     "phases": "6 of 8",
+     "best_size": 40,
+     "best_ordinary": 0
+    },
+    "wheeler": {
+     "incidents": 4931,
+     "attack": 11,
+     "precision": 0.8803150061455709,
+     "recall": 0.2471356963838167,
+     "f1": 0.38592776002148754,
+     "plain_f1": 0.35048454760071307,
+     "phases": "4 of 7",
+     "best_size": 19,
+     "best_ordinary": 0
+    },
+    "wilson": {
+     "incidents": 4931,
+     "attack": 13,
+     "precision": 0.8539232928019693,
+     "recall": 0.3324610016420361,
+     "f1": 0.47859061280553333,
+     "plain_f1": 0.441995717418815,
+     "phases": "6 of 8",
+     "best_size": 34,
+     "best_ordinary": 4
+    },
+    "fox": {
+     "incidents": 4931,
+     "attack": 10,
+     "precision": 0.8531569664902998,
+     "recall": 0.39152421652421654,
+     "f1": 0.5367344142992417,
+     "plain_f1": 0.5277294310037491,
+     "phases": "7 of 9",
+     "best_size": 35,
+     "best_ordinary": 4
+    },
+    "santos": {
+     "incidents": 4931,
+     "attack": 9,
+     "precision": 0.8672839506172839,
+     "recall": 0.4180911680911681,
+     "f1": 0.564199127091628,
+     "plain_f1": 0.5779862722271867,
+     "phases": "7 of 9",
+     "best_size": 33,
+     "best_ordinary": 0
+    },
+    "wardbeck": {
+     "incidents": 4931,
+     "attack": 7,
+     "precision": 0.9372895622895623,
+     "recall": 0.43987749838813667,
+     "f1": 0.5987546459648209,
+     "plain_f1": 0.6204873850496453,
+     "phases": "6 of 8",
+     "best_size": 31,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 6
+  },
+  "fox | one incident per alert": {
+   "attacks": {
+    "fox": {
+     "incidents": 12819,
+     "attack": 52,
+     "precision": 1.0,
+     "recall": 0.019230769230769232,
+     "f1": 0.03773584905660378,
+     "plain_f1": 0.03773584905660378,
+     "phases": "1 of 9",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "overlap | time only, 15 min, routine apart": {
+   "attacks": {
+    "harrison": {
+     "incidents": 11046,
+     "attack": 6,
+     "precision": 0.22525560482877557,
+     "recall": 0.43806921675774135,
+     "f1": 0.2975240580975683,
+     "plain_f1": 0.2829400396297885,
+     "phases": "5 of 8",
+     "best_size": 123,
+     "best_ordinary": 90
+    },
+    "wheeler": {
+     "incidents": 11046,
+     "attack": 7,
+     "precision": 0.27344587004645843,
+     "recall": 0.41997851772287864,
+     "f1": 0.33122974387729703,
+     "plain_f1": 0.33621476737484274,
+     "phases": "4 of 7",
+     "best_size": 131,
+     "best_ordinary": 98
+    },
+    "wilson": {
+     "incidents": 11046,
+     "attack": 6,
+     "precision": 0.18265405172703633,
+     "recall": 0.7182112068965517,
+     "f1": 0.2912404173202402,
+     "plain_f1": 0.2889161426525278,
+     "phases": "7 of 8",
+     "best_size": 347,
+     "best_ordinary": 298
+    },
+    "fox": {
+     "incidents": 11046,
+     "attack": 5,
+     "precision": 0.1462591126395882,
+     "recall": 0.7898860398860399,
+     "f1": 0.2468164920118365,
+     "plain_f1": 0.24738638031657068,
+     "phases": "8 of 9",
+     "best_size": 347,
+     "best_ordinary": 301
+    },
+    "santos": {
+     "incidents": 11046,
+     "attack": 3,
+     "precision": 0.11998893241929519,
+     "recall": 0.7934472934472934,
+     "f1": 0.20845438570470065,
+     "plain_f1": 0.2076034501437363,
+     "phases": "8 of 9",
+     "best_size": 347,
+     "best_ordinary": 301
+    },
+    "wardbeck": {
+     "incidents": 11046,
+     "attack": 5,
+     "precision": 0.8039858122441955,
+     "recall": 0.40543735224586286,
+     "f1": 0.5390435515545403,
+     "plain_f1": 0.5528988492511268,
+     "phases": "5 of 8",
+     "best_size": 27,
+     "best_ordinary": 3
+    }
+   },
+   "seconds": 6
+  },
+  "fox | time only, 15 min": {
+   "attacks": {
+    "fox": {
+     "incidents": 46,
+     "attack": 4,
+     "precision": 0.022390485112685085,
+     "recall": 0.7905982905982906,
+     "f1": 0.04354765965932221,
+     "plain_f1": 0.043408846567650275,
+     "phases": "8 of 9",
+     "best_size": 1899,
+     "best_ordinary": 1853
+    }
+   },
+   "seconds": 0
+  },
+  "fox | same machine, 1 h": {
+   "attacks": {
+    "fox": {
+     "incidents": 252,
+     "attack": 10,
+     "precision": 0.7292316031190162,
+     "recall": 0.39152421652421654,
+     "f1": 0.5094987276831763,
+     "plain_f1": 0.4809118476907659,
+     "phases": "7 of 9",
+     "best_size": 35,
+     "best_ordinary": 4
+    }
+   },
+   "seconds": 0
+  },
+  "fox | same address, 1 h": {
+   "attacks": {
+    "fox": {
+     "incidents": 2423,
+     "attack": 21,
+     "precision": 0.7556178929302995,
+     "recall": 0.18504273504273505,
+     "f1": 0.2972838394572614,
+     "plain_f1": 0.31495329569353137,
+     "phases": "4 of 9",
+     "best_size": 48,
+     "best_ordinary": 26
+    }
+   },
+   "seconds": 0
+  },
+  "fox | time only, 15 min, routine apart": {
+   "attacks": {
+    "fox": {
+     "incidents": 1653,
+     "attack": 5,
+     "precision": 0.749025868329452,
+     "recall": 0.7898860398860399,
+     "f1": 0.7689135079772296,
+     "plain_f1": 0.7662929241876293,
+     "phases": "8 of 9",
+     "best_size": 58,
+     "best_ordinary": 12
+    }
+   },
+   "seconds": 0
+  },
+  "fox | same machine, 1 h, routine apart": {
+   "attacks": {
+    "fox": {
+     "incidents": 778,
+     "attack": 10,
+     "precision": 0.8531569664902998,
+     "recall": 0.39152421652421654,
+     "f1": 0.5367344142992417,
+     "plain_f1": 0.5277294310037491,
+     "phases": "7 of 9",
+     "best_size": 35,
+     "best_ordinary": 4
+    }
+   },
+   "seconds": 0
+  },
+  "fox | version 1 + machines": {
+   "attacks": {
+    "fox": {
+     "incidents": 733,
+     "attack": 5,
+     "precision": 0.7868745938921378,
+     "recall": 0.6794871794871795,
+     "f1": 0.7292486862661555,
+     "plain_f1": 0.7600608004517356,
+     "phases": "7 of 9",
+     "best_size": 57,
+     "best_ordinary": 12
+    }
+   },
+   "seconds": 192
+  },
+  "fox | version 2 + machines": {
+   "attacks": {
+    "fox": {
+     "incidents": 733,
+     "attack": 5,
+     "precision": 0.7868745938921378,
+     "recall": 0.6794871794871795,
+     "f1": 0.7292486862661555,
+     "plain_f1": 0.7600608004517356,
+     "phases": "7 of 9",
+     "best_size": 57,
+     "best_ordinary": 12
+    }
+   },
+   "seconds": 197
+  },
+  "fox | version 2": {
+   "attacks": {
+    "fox": {
+     "incidents": 1905,
+     "attack": 17,
+     "precision": 0.5800160687402868,
+     "recall": 0.19864672364672364,
+     "f1": 0.29593886556337495,
+     "plain_f1": 0.3059174461097658,
+     "phases": "4 of 9",
+     "best_size": 657,
+     "best_ordinary": 635
+    }
+   },
+   "seconds": 202
+  },
+  "harrison | one incident per alert": {
+   "attacks": {
+    "harrison": {
+     "incidents": 22446,
+     "attack": 61,
+     "precision": 1.0,
+     "recall": 0.01639344262295082,
+     "f1": 0.03225806451612903,
+     "plain_f1": 0.03225806451612903,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | time only, 15 min": {
+   "attacks": {
+    "harrison": {
+     "incidents": 6,
+     "attack": 1,
+     "precision": 0.0028007346189164372,
+     "recall": 1.0,
+     "f1": 0.005585824824870656,
+     "plain_f1": 0.005585824824870656,
+     "phases": "8 of 8",
+     "best_size": 21780,
+     "best_ordinary": 21719
+    }
+   },
+   "seconds": 0
+  },
+  "fox | version 1": {
+   "attacks": {
+    "fox": {
+     "incidents": 1826,
+     "attack": 17,
+     "precision": 0.5796853473542636,
+     "recall": 0.19864672364672364,
+     "f1": 0.29589579894823925,
+     "plain_f1": 0.3058477191744293,
+     "phases": "4 of 9",
+     "best_size": 675,
+     "best_ordinary": 653
+    }
+   },
+   "seconds": 203
+  },
+  "harrison | same machine, 1 h": {
+   "attacks": {
+    "harrison": {
+     "incidents": 253,
+     "attack": 10,
+     "precision": 0.7595785945329229,
+     "recall": 0.4389624492083508,
+     "f1": 0.5563872542597459,
+     "plain_f1": 0.537295927271352,
+     "phases": "6 of 8",
+     "best_size": 41,
+     "best_ordinary": 1
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | same address, 1 h": {
+   "attacks": {
+    "harrison": {
+     "incidents": 2141,
+     "attack": 32,
+     "precision": 0.4969150366329418,
+     "recall": 0.15997618046798376,
+     "f1": 0.2420326760600686,
+     "plain_f1": 0.22596698979773785,
+     "phases": "4 of 8",
+     "best_size": 225,
+     "best_ordinary": 203
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | time only, 15 min, routine apart": {
+   "attacks": {
+    "harrison": {
+     "incidents": 1646,
+     "attack": 7,
+     "precision": 0.8966750841750841,
+     "recall": 0.42122040072859745,
+     "f1": 0.5731832950428263,
+     "plain_f1": 0.545265059097525,
+     "phases": "5 of 8",
+     "best_size": 33,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | same machine, 1 h, routine apart": {
+   "attacks": {
+    "harrison": {
+     "incidents": 818,
+     "attack": 12,
+     "precision": 0.9029227716727717,
+     "recall": 0.4357748353649993,
+     "f1": 0.5878415261287746,
+     "plain_f1": 0.5891557363713228,
+     "phases": "6 of 8",
+     "best_size": 40,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | version 1 + machines": {
+   "attacks": {
+    "harrison": {
+     "incidents": 787,
+     "attack": 7,
+     "precision": 0.7163035206141222,
+     "recall": 0.6343351548269581,
+     "f1": 0.672832065176081,
+     "plain_f1": 0.6924765934538556,
+     "phases": "6 of 8",
+     "best_size": 73,
+     "best_ordinary": 22
+    }
+   },
+   "seconds": 345
+  },
+  "harrison | version 1": {
+   "attacks": {
+    "harrison": {
+     "incidents": 4147,
+     "attack": 24,
+     "precision": 0.49537798354009405,
+     "recall": 0.17474779319041614,
+     "f1": 0.2583580946284421,
+     "plain_f1": 0.2494899694297736,
+     "phases": "4 of 8",
+     "best_size": 964,
+     "best_ordinary": 942
+    }
+   },
+   "seconds": 427
+  },
+  "santos | version 1 + machines": {
+   "attacks": {
+    "santos": {
+     "incidents": 574,
+     "attack": 4,
+     "precision": 0.804886399004046,
+     "recall": 0.6695156695156695,
+     "f1": 0.7309865711925977,
+     "plain_f1": 0.756986820846016,
+     "phases": "7 of 9",
+     "best_size": 51,
+     "best_ordinary": 7
+    }
+   },
+   "seconds": 320
+  },
+  "santos | one incident per alert": {
+   "attacks": {
+    "santos": {
+     "incidents": 19700,
+     "attack": 52,
+     "precision": 1.0,
+     "recall": 0.019230769230769232,
+     "f1": 0.03773584905660378,
+     "plain_f1": 0.03773584905660378,
+     "phases": "1 of 9",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "santos | time only, 15 min": {
+   "attacks": {
+    "santos": {
+     "incidents": 14,
+     "attack": 2,
+     "precision": 0.009574968419733763,
+     "recall": 0.7991452991452992,
+     "f1": 0.018923208206797205,
+     "plain_f1": 0.018836084400038252,
+     "phases": "8 of 9",
+     "best_size": 4290,
+     "best_ordinary": 4244
+    }
+   },
+   "seconds": 0
+  },
+  "santos | same machine, 1 h": {
+   "attacks": {
+    "santos": {
+     "incidents": 163,
+     "attack": 9,
+     "precision": 0.755736210366005,
+     "recall": 0.4180911680911681,
+     "f1": 0.5383528119373197,
+     "plain_f1": 0.5302483060745947,
+     "phases": "7 of 9",
+     "best_size": 33,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "santos | same address, 1 h": {
+   "attacks": {
+    "santos": {
+     "incidents": 2693,
+     "attack": 29,
+     "precision": 0.5056896976002783,
+     "recall": 0.14707977207977208,
+     "f1": 0.22788052726360788,
+     "plain_f1": 0.211376496057615,
+     "phases": "4 of 9",
+     "best_size": 161,
+     "best_ordinary": 144
+    }
+   },
+   "seconds": 0
+  },
+  "santos | time only, 15 min, routine apart": {
+   "attacks": {
+    "santos": {
+     "incidents": 1299,
+     "attack": 4,
+     "precision": 0.90331569664903,
+     "recall": 0.4195156695156695,
+     "f1": 0.5729454244231298,
+     "plain_f1": 0.5579658352274129,
+     "phases": "6 of 9",
+     "best_size": 26,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "santos | same machine, 1 h, routine apart": {
+   "attacks": {
+    "santos": {
+     "incidents": 605,
+     "attack": 9,
+     "precision": 0.8672839506172839,
+     "recall": 0.4180911680911681,
+     "f1": 0.564199127091628,
+     "plain_f1": 0.5779862722271867,
+     "phases": "7 of 9",
+     "best_size": 33,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "harrison | version 2 + machines": {
+   "attacks": {
+    "harrison": {
+     "incidents": 787,
+     "attack": 7,
+     "precision": 0.7163035206141222,
+     "recall": 0.6343351548269581,
+     "f1": 0.672832065176081,
+     "plain_f1": 0.6924765934538556,
+     "phases": "6 of 8",
+     "best_size": 73,
+     "best_ordinary": 22
+    }
+   },
+   "seconds": 351
+  },
+  "santos | version 1": {
+   "attacks": {
+    "santos": {
+     "incidents": 3576,
+     "attack": 26,
+     "precision": 0.4212872030829272,
+     "recall": 0.24373219373219376,
+     "f1": 0.30880679478059797,
+     "plain_f1": 0.31820284354048023,
+     "phases": "6 of 9",
+     "best_size": 507,
+     "best_ordinary": 482
+    }
+   },
+   "seconds": 373
+  },
+  "harrison | version 2": {
+   "attacks": {
+    "harrison": {
+     "incidents": 4159,
+     "attack": 24,
+     "precision": 0.49537798354009405,
+     "recall": 0.17474779319041614,
+     "f1": 0.2583580946284421,
+     "plain_f1": 0.2494899694297736,
+     "phases": "4 of 8",
+     "best_size": 964,
+     "best_ordinary": 942
+    }
+   },
+   "seconds": 431
+  },
+  "santos | version 2": {
+   "attacks": {
+    "santos": {
+     "incidents": 3603,
+     "attack": 27,
+     "precision": 0.4394610639918308,
+     "recall": 0.1540360873694207,
+     "f1": 0.2281152072701382,
+     "plain_f1": 0.22094582044828173,
+     "phases": "4 of 9",
+     "best_size": 481,
+     "best_ordinary": 464
+    }
+   },
+   "seconds": 381
+  },
+  "wardbeck | one incident per alert": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 22876,
+     "attack": 47,
+     "precision": 1.0,
+     "recall": 0.02127659574468085,
+     "f1": 0.04166666666666667,
+     "plain_f1": 0.04166666666666667,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | time only, 15 min": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 42,
+     "attack": 3,
+     "precision": 0.01212831247734019,
+     "recall": 0.8058510638297872,
+     "f1": 0.023896968054253162,
+     "plain_f1": 0.02361880247548629,
+     "phases": "7 of 8",
+     "best_size": 3689,
+     "best_ordinary": 3646
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | same machine, 1 h": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 232,
+     "attack": 6,
+     "precision": 0.7427102992803554,
+     "recall": 0.46252417794970985,
+     "f1": 0.5700491931145696,
+     "plain_f1": 0.56446196967293,
+     "phases": "6 of 8",
+     "best_size": 38,
+     "best_ordinary": 6
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | same address, 1 h": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 3759,
+     "attack": 25,
+     "precision": 0.5801017727111865,
+     "recall": 0.18471953578336556,
+     "f1": 0.2802121985153375,
+     "plain_f1": 0.2649153408201127,
+     "phases": "4 of 8",
+     "best_size": 98,
+     "best_ordinary": 80
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | time only, 15 min, routine apart": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 2086,
+     "attack": 5,
+     "precision": 0.8621450217833594,
+     "recall": 0.40543735224586286,
+     "f1": 0.5515157074529323,
+     "plain_f1": 0.5611676711340264,
+     "phases": "5 of 8",
+     "best_size": 27,
+     "best_ordinary": 3
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | same machine, 1 h, routine apart": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 890,
+     "attack": 7,
+     "precision": 0.9372895622895623,
+     "recall": 0.43987749838813667,
+     "f1": 0.5987546459648209,
+     "plain_f1": 0.6204873850496453,
+     "phases": "6 of 8",
+     "best_size": 31,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "santos | version 2 + machines": {
+   "attacks": {
+    "santos": {
+     "incidents": 574,
+     "attack": 4,
+     "precision": 0.804886399004046,
+     "recall": 0.6695156695156695,
+     "f1": 0.7309865711925977,
+     "plain_f1": 0.756986820846016,
+     "phases": "7 of 9",
+     "best_size": 51,
+     "best_ordinary": 7
+    }
+   },
+   "seconds": 320
+  },
+  "wardbeck | version 1 + machines": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 845,
+     "attack": 5,
+     "precision": 0.9289021164021164,
+     "recall": 0.6374113475177305,
+     "f1": 0.756033531431412,
+     "plain_f1": 0.8225852135759053,
+     "phases": "6 of 8",
+     "best_size": 40,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 373
+  },
+  "wardbeck | version 1": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 3461,
+     "attack": 23,
+     "precision": 0.546149174277825,
+     "recall": 0.1955660326670965,
+     "f1": 0.28800333674662354,
+     "plain_f1": 0.2833691279903147,
+     "phases": "4 of 8",
+     "best_size": 1070,
+     "best_ordinary": 1052
+    }
+   },
+   "seconds": 411
+  },
+  "wardbeck | version 2": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 3486,
+     "attack": 23,
+     "precision": 0.5465731007216078,
+     "recall": 0.1955660326670965,
+     "f1": 0.2880622461790939,
+     "plain_f1": 0.2834105520969448,
+     "phases": "4 of 8",
+     "best_size": 1011,
+     "best_ordinary": 993
+    }
+   },
+   "seconds": 402
+  },
+  "wheeler | one incident per alert": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 35163,
+     "attack": 57,
+     "precision": 1.0,
+     "recall": 0.017543859649122806,
+     "f1": 0.034482758620689655,
+     "plain_f1": 0.034482758620689655,
+     "phases": "1 of 7",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "wheeler | time only, 15 min": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 40,
+     "attack": 5,
+     "precision": 0.006562811062642766,
+     "recall": 0.7565341926244181,
+     "f1": 0.013012738733434058,
+     "plain_f1": 0.013040424747520554,
+     "phases": "6 of 7",
+     "best_size": 7514,
+     "best_ordinary": 7464
+    }
+   },
+   "seconds": 0
+  },
+  "wheeler | same machine, 1 h": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 165,
+     "attack": 10,
+     "precision": 0.507206806241304,
+     "recall": 0.24856784819190833,
+     "f1": 0.33363199910491936,
+     "plain_f1": 0.2953074877082874,
+     "phases": "4 of 7",
+     "best_size": 30,
+     "best_ordinary": 11
+    }
+   },
+   "seconds": 0
+  },
+  "wheeler | same address, 1 h": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 3444,
+     "attack": 28,
+     "precision": 0.4507056998069106,
+     "recall": 0.19667472252058718,
+     "f1": 0.27384954932458133,
+     "plain_f1": 0.24752095099111934,
+     "phases": "4 of 7",
+     "best_size": 777,
+     "best_ordinary": 755
+    }
+   },
+   "seconds": 0
+  },
+  "wheeler | time only, 15 min, routine apart": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 2486,
+     "attack": 7,
+     "precision": 0.803921304639008,
+     "recall": 0.41997851772287864,
+     "f1": 0.5517276360684068,
+     "plain_f1": 0.5613057686445333,
+     "phases": "4 of 7",
+     "best_size": 38,
+     "best_ordinary": 5
+    }
+   },
+   "seconds": 0
+  },
+  "wheeler | same machine, 1 h, routine apart": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 868,
+     "attack": 11,
+     "precision": 0.8803150061455709,
+     "recall": 0.2471356963838167,
+     "f1": 0.38592776002148754,
+     "plain_f1": 0.35048454760071307,
+     "phases": "4 of 7",
+     "best_size": 19,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "wardbeck | version 2 + machines": {
+   "attacks": {
+    "wardbeck": {
+     "incidents": 845,
+     "attack": 5,
+     "precision": 0.9289021164021164,
+     "recall": 0.6374113475177305,
+     "f1": 0.756033531431412,
+     "plain_f1": 0.8225852135759053,
+     "phases": "6 of 8",
+     "best_size": 40,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 384
+  },
+  "wheeler | version 1 + machines": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 837,
+     "attack": 6,
+     "precision": 0.7259007885927192,
+     "recall": 0.42069459362692446,
+     "f1": 0.5326770751148524,
+     "plain_f1": 0.5409624506847655,
+     "phases": "4 of 7",
+     "best_size": 50,
+     "best_ordinary": 17
+    }
+   },
+   "seconds": 587
+  },
+  "wheeler | version 2 + machines": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 837,
+     "attack": 6,
+     "precision": 0.7259007885927192,
+     "recall": 0.42069459362692446,
+     "f1": 0.5326770751148524,
+     "plain_f1": 0.5409624506847655,
+     "phases": "4 of 7",
+     "best_size": 50,
+     "best_ordinary": 17
+    }
+   },
+   "seconds": 594
+  },
+  "wheeler | version 1": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 6765,
+     "attack": 22,
+     "precision": 0.4197707954120132,
+     "recall": 0.215431933007121,
+     "f1": 0.28473439999418815,
+     "plain_f1": 0.2655439526236125,
+     "phases": "4 of 7",
+     "best_size": 3412,
+     "best_ordinary": 3390
+    }
+   },
+   "seconds": 814
+  },
+  "wheeler | version 2": {
+   "attacks": {
+    "wheeler": {
+     "incidents": 6814,
+     "attack": 22,
+     "precision": 0.4197707954120132,
+     "recall": 0.215431933007121,
+     "f1": 0.28473439999418815,
+     "plain_f1": 0.2655439526236125,
+     "phases": "4 of 7",
+     "best_size": 3412,
+     "best_ordinary": 3390
+    }
+   },
+   "seconds": 841
+  },
+  "wilson | version 1 + machines": {
+   "attacks": {
+    "wilson": {
+     "incidents": 928,
+     "attack": 8,
+     "precision": 0.8391617063492063,
+     "recall": 0.6012931034482759,
+     "f1": 0.7005872635138144,
+     "plain_f1": 0.7517851473252362,
+     "phases": "6 of 8",
+     "best_size": 56,
+     "best_ordinary": 8
+    }
+   },
+   "seconds": 555
+  },
+  "wilson | one incident per alert": {
+   "attacks": {
+    "wilson": {
+     "incidents": 34900,
+     "attack": 58,
+     "precision": 1.0,
+     "recall": 0.017241379310344827,
+     "f1": 0.03389830508474576,
+     "plain_f1": 0.03389830508474576,
+     "phases": "1 of 8",
+     "best_size": 1,
+     "best_ordinary": 0
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | time only, 15 min": {
+   "attacks": {
+    "wilson": {
+     "incidents": 52,
+     "attack": 5,
+     "precision": 0.012640955585669644,
+     "recall": 0.7591594827586207,
+     "f1": 0.024867830665083884,
+     "plain_f1": 0.025050006712574364,
+     "phases": "7 of 8",
+     "best_size": 4273,
+     "best_ordinary": 4223
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | same machine, 1 h": {
+   "attacks": {
+    "wilson": {
+     "incidents": 222,
+     "attack": 11,
+     "precision": 0.6937971613269223,
+     "recall": 0.3602473316912972,
+     "f1": 0.47424672821415703,
+     "plain_f1": 0.3932886607646449,
+     "phases": "6 of 8",
+     "best_size": 38,
+     "best_ordinary": 7
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | same address, 1 h": {
+   "attacks": {
+    "wilson": {
+     "incidents": 3576,
+     "attack": 26,
+     "precision": 0.7610219169254785,
+     "recall": 0.18259954844006568,
+     "f1": 0.2945296678467435,
+     "plain_f1": 0.2844534543303114,
+     "phases": "4 of 8",
+     "best_size": 40,
+     "best_ordinary": 17
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | time only, 15 min, routine apart": {
+   "attacks": {
+    "wilson": {
+     "incidents": 2430,
+     "attack": 8,
+     "precision": 0.8353821997549019,
+     "recall": 0.42887931034482757,
+     "f1": 0.5667785325157373,
+     "plain_f1": 0.5776854045963108,
+     "phases": "5 of 8",
+     "best_size": 38,
+     "best_ordinary": 2
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | same machine, 1 h, routine apart": {
+   "attacks": {
+    "wilson": {
+     "incidents": 972,
+     "attack": 13,
+     "precision": 0.8539232928019693,
+     "recall": 0.3324610016420361,
+     "f1": 0.47859061280553333,
+     "plain_f1": 0.441995717418815,
+     "phases": "6 of 8",
+     "best_size": 34,
+     "best_ordinary": 4
+    }
+   },
+   "seconds": 0
+  },
+  "wilson | version 2 + machines": {
+   "attacks": {
+    "wilson": {
+     "incidents": 928,
+     "attack": 8,
+     "precision": 0.8391617063492063,
+     "recall": 0.6012931034482759,
+     "f1": 0.7005872635138144,
+     "plain_f1": 0.7517851473252362,
+     "phases": "6 of 8",
+     "best_size": 56,
+     "best_ordinary": 8
+    }
+   },
+   "seconds": 558
+  },
+  "wilson | version 1": {
+   "attacks": {
+    "wilson": {
+     "incidents": 7332,
+     "attack": 20,
+     "precision": 0.35919512867557474,
+     "recall": 0.3170155993431855,
+     "f1": 0.3367898623314383,
+     "plain_f1": 0.3189040753395135,
+     "phases": "6 of 8",
+     "best_size": 1431,
+     "best_ordinary": 1400
+    }
+   },
+   "seconds": 825
+  },
+  "wilson | version 2": {
+   "attacks": {
+    "wilson": {
+     "incidents": 7377,
+     "attack": 21,
+     "precision": 0.40194788210877336,
+     "recall": 0.2017190065681445,
+     "f1": 0.2686267177875501,
+     "plain_f1": 0.25645204116998044,
+     "phases": "4 of 8",
+     "best_size": 1368,
+     "best_ordinary": 1345
+    }
+   },
+   "seconds": 793
+  }
+ }
+}
