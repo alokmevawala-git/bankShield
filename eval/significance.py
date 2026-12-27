@@ -160,9 +160,9 @@ def panel(left, top, width, height, title, xs, ys, series, x_name, percent, mark
     out += [text(px(v), top + height + 18, f"{100 * v:.0f}%" if x1 <= 1 else f"{v:g}", "middle") for v in xt]
     out.append(text(left + width / 2, top + height + 38, x_name, "middle"))
     if mark is not None:
-        out += [f'<line x1="{px(mark):.1f}" x2="{px(mark):.1f}" y1="{top}" y2="{top + height}" stroke="{MUTED}" stroke-dasharray="2 3"/>', text(px(mark) + 5, top + 12, "in use")]
+        out += [f'<line x1="{px(mark):.1f}" x2="{px(mark):.1f}" y1="{top}" y2="{top + height}" stroke="{MUTED}" stroke-dasharray="2 3"/>', text(px(mark) + 5, top + (height - 8 if percent else 12), "in use")]
     for v, label, dy in base:
-        out += [f'<line x1="{left}" x2="{left + width}" y1="{py(v):.1f}" y2="{py(v):.1f}" stroke="{MUTED}" stroke-dasharray="6 4"/>', text(left + width, py(v) + dy, label, "end")]
+        out += [f'<line x1="{left}" x2="{left + width}" y1="{py(v):.1f}" y2="{py(v):.1f}" stroke="{MUTED}" stroke-dasharray="6 4"/>', text(left + 6, py(v) + dy, label).replace("<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" ')]
     for label, colour, points in series:
         out.append(f'<polyline fill="none" stroke="{colour}" stroke-width="2" stroke-linejoin="round" points="' + " ".join(f"{px(x):.1f},{py(y):.1f}" for x, y in points) + '"/>')
         out += [f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="4" fill="{colour}" stroke="#fff" stroke-width="1.5"><title>{label}: {x if x1 > 1 else show(x)}, {show(y) if percent else f"{y:.2f}"}</title></circle>' for x, y in points]

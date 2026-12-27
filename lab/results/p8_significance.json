@@ -1,0 +1,388 @@
+{
+ "git_sha": "9f5ea66",
+ "seeds": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "main": {
+  "RQ1: full engine minus grouping by source IP, BCubed F1": {
+   "per_seed": [
+    1.6332528459371216,
+    -3.517540106361353,
+    6.651337975788364,
+    -2.7391158085007423,
+    2.446874027954383,
+    -1.4086618869550478,
+    0.4915134202747776,
+    -2.0615327296770665,
+    -2.264025941651466,
+    -1.4706530766156385
+   ],
+   "p": 0.833984375,
+   "p_holm": 0.833984375
+  },
+  "RQ2: accumulated risk minus alerts alone, attacks found": {
+   "per_seed": [
+    13.888888888888888,
+    18.51851851851852,
+    18.51851851851852,
+    18.51851851851852,
+    20.37037037037037,
+    15.74074074074074,
+    20.37037037037037,
+    15.74074074074074,
+    15.74074074074074,
+    17.59259259259259
+   ],
+   "p": 0.001953125,
+   "p_holm": 0.005859375
+  },
+  "RQ2: accumulated risk minus the simple count, attacks found": {
+   "per_seed": [
+    0.0,
+    2.777777777777779,
+    1.8518518518518527,
+    4.6296296296296315,
+    6.4814814814814845,
+    1.8518518518518527,
+    4.6296296296296315,
+    1.8518518518518527,
+    1.8518518518518527,
+    3.7037037037037055
+   ],
+   "p": 0.00390625,
+   "p_holm": 0.0078125
+  }
+ },
+ "cells": {
+  "RQ1: full engine minus grouping by source IP, BCubed F1": [
+   {
+    "cell": [
+     "crowded",
+     "fast"
+    ],
+    "mean": 1.6211113203777794,
+    "p": 0.091796875,
+    "p_holm": 0.55078125
+   },
+   {
+    "cell": [
+     "crowded",
+     "normal"
+    ],
+    "mean": 5.49511124007482,
+    "p": 0.001953125,
+    "p_holm": 0.021484375
+   },
+   {
+    "cell": [
+     "crowded",
+     "low-and-slow"
+    ],
+    "mean": 1.161851560795174,
+    "p": 0.57421875,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "fast"
+    ],
+    "mean": -1.2758479995737713,
+    "p": 0.39453125,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "normal"
+    ],
+    "mean": 1.0057904360966607,
+    "p": 0.767578125,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "low-and-slow"
+    ],
+    "mean": -2.594018865807981,
+    "p": 0.021484375,
+    "p_holm": 0.171875
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "fast"
+    ],
+    "mean": 3.554531115267161,
+    "p": 0.0703125,
+    "p_holm": 0.4921875
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "normal"
+    ],
+    "mean": 3.16029706266606,
+    "p": 0.169921875,
+    "p_holm": 0.849609375
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "low-and-slow"
+    ],
+    "mean": -1.7693790219284788,
+    "p": 0.1875,
+    "p_holm": 0.849609375
+   },
+   {
+    "cell": [
+     "C7",
+     "fast"
+    ],
+    "mean": -6.410926627877379,
+    "p": 0.00390625,
+    "p_holm": 0.0390625
+   },
+   {
+    "cell": [
+     "C7",
+     "normal"
+    ],
+    "mean": -6.410926627877379,
+    "p": 0.00390625,
+    "p_holm": 0.0390625
+   }
+  ],
+  "RQ2: accumulated risk minus alerts alone, attacks found": [
+   {
+    "cell": [
+     "normal load",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "normal"
+    ],
+    "mean": 15.555555555555559,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "normal load",
+     "low-and-slow"
+    ],
+    "mean": 18.888888888888886,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "fast"
+    ],
+    "mean": 6.66666666666667,
+    "p": 0.03125,
+    "p_holm": 0.15625
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "normal"
+    ],
+    "mean": 18.888888888888886,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "low-and-slow"
+    ],
+    "mean": 15.555555555555552,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "normal"
+    ],
+    "mean": 14.444444444444446,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "low-and-slow"
+    ],
+    "mean": 20.0,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   },
+   {
+    "cell": [
+     "C7",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "C7",
+     "normal"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "C7",
+     "low-and-slow"
+    ],
+    "mean": 100.0,
+    "p": 0.001953125,
+    "p_holm": 0.0234375
+   }
+  ],
+  "RQ2: accumulated risk minus the simple count, attacks found": [
+   {
+    "cell": [
+     "normal load",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "normal"
+    ],
+    "mean": 3.333333333333335,
+    "p": 0.25,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "normal load",
+     "low-and-slow"
+    ],
+    "mean": 4.444444444444446,
+    "p": 0.125,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "fast"
+    ],
+    "mean": 6.66666666666667,
+    "p": 0.03125,
+    "p_holm": 0.34375
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "normal"
+    ],
+    "mean": 7.777777777777781,
+    "p": 0.015625,
+    "p_holm": 0.1875
+   },
+   {
+    "cell": [
+     "shared addresses",
+     "low-and-slow"
+    ],
+    "mean": 3.333333333333335,
+    "p": 0.25,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "normal"
+    ],
+    "mean": 3.333333333333335,
+    "p": 0.25,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "roaming customers",
+     "low-and-slow"
+    ],
+    "mean": 6.66666666666667,
+    "p": 0.03125,
+    "p_holm": 0.34375
+   },
+   {
+    "cell": [
+     "C7",
+     "fast"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "C7",
+     "normal"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "cell": [
+     "C7",
+     "low-and-slow"
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   }
+  ]
+ }
+}
