@@ -1,0 +1,13 @@
+id: H6
+name: A bank clerk steals from a customer
+description: A clerk reads many customer records, pays money out of a customer's account and scans the internal site afterwards.
+actor: {ip_count: 1, ip_net: 192.0.2.240/28}
+insider: {username: teller07}
+steps:
+  - {id: read_records, tactic: collection, technique: T1530, at: 0s, count: 40, every: {value: 12s, jitter: 0.3}, source_ip: attacker, username: insider,
+     event: {source: api, event_type: data_access, severity: low, resource: "/api/v1/customers/{i}", metadata: {records: {uniform: [60, 120]}}}}
+  - {id: payment, tactic: impact, technique: T1657, at: 12m, count: 1, source_ip: attacker, username: insider,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: {uniform: [20000, 30000]}, source_account: "{victim_account}", destination_account: ACC-880801}}}
+  - {id: scan, tactic: reconnaissance, technique: T1595.002, at: 16m, count: 3, every: {value: 10s, jitter: 0.3}, source_ip: attacker, username: insider,
+     event: {source: web, event_type: web_request, resource: "/{probe}", probes: [backup, config.old, db.sql], metadata: {user_agent: "sqlmap/1.7"}}}

@@ -1,0 +1,23 @@
+id: H1
+name: Account takeover, then the money moves on through a mule
+description: >
+  The attacker guesses a password and pays a mule. The mule, another person at another address, splits the money and
+  sends it on, partly to a currency exchange that other people use too. Ordinary lookalike: a customer sells a car and pays for the next one.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+steps:
+  - {id: guessing, tactic: credential-access, technique: T1110, at: 0s, count: 10, every: {value: 8s, jitter: 0.3}, source_ip: attacker, username: victim,
+     event: {source: web, event_type: login_failed, severity: low, resource: /api/v1/auth/login}}
+  - {id: login, tactic: initial-access, technique: T1078, at: 2m, count: 1, source_ip: attacker, username: victim,
+     event: {source: web, event_type: login_success, resource: /api/v1/auth/login}}
+  - {id: payment_to_mule, tactic: impact, technique: T1657, at: 4m, count: 2, every: {value: 1m, jitter: 0.3}, source_ip: attacker, username: victim,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: {uniform: [13000, 19000]}, source_account: "{victim_account}", destination_account: ACC-880501}}}
+  - {id: mule_sends_on, tactic: impact, technique: T1657, at: 15m, count: 4, every: {value: 6m, jitter: 0.3}, source_ip: 192.0.2.207, username: payee501,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: {uniform: [8300, 9900]}, source_account: ACC-880501, destination_account: {choice: [ACC-880502, ACC-EXCHANGE-1]}}}}
+  - {id: car_sold, benign_kind: large-purchase, tactic: none, technique: none, at: 6m, count: 1, source_ip: 192.0.2.202, username: cust901,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: 14500, source_account: ACC-900901, destination_account: ACC-900902}}}
+  - {id: car_bought, benign_kind: large-purchase, tactic: none, technique: none, at: 20m, count: 1, source_ip: 192.0.2.203, username: cust902,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: 12900, source_account: ACC-900902, destination_account: ACC-779010}}}

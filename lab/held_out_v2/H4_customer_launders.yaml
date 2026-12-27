@@ -1,0 +1,7 @@
+id: H4
+name: A customer launders money
+description: Customer cust007 splits money just under the reporting limit. H5 attacks the same customer at the same time, but is another crime by someone else. Both H1 and H4 use the same currency exchange.
+steps:
+  - {id: split, tactic: impact, technique: T1657, at: 0s, count: 7, every: {value: 9m, jitter: 0.3}, source_ip: 192.0.2.204, username: cust007,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: {uniform: [8400, 9900]}, source_account: ACC-100006, destination_account: {choice: [ACC-880701, ACC-EXCHANGE-1]}}}}

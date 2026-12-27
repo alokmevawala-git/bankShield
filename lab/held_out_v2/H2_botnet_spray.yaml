@@ -1,0 +1,13 @@
+id: H2
+name: Password spraying by a botnet
+description: 25 addresses try a few passwords on 50 customers. One password works and the account is emptied from yet another address of the botnet.
+actor: {ip_count: 25, ip_net: 203.0.113.0/24}
+targets: {count: 50}
+steps:
+  - {id: spray, tactic: credential-access, technique: T1110.003, at: 0s, count: 200, every: {value: 4s, jitter: 0.5}, source_ip: pool, username: target,
+     event: {source: web, event_type: login_failed, severity: low, resource: /api/v1/auth/login}}
+  - {id: login, tactic: initial-access, technique: T1078, at: 16m, count: 1, source_ip: pool, username: target,
+     event: {source: web, event_type: login_success, resource: /api/v1/auth/login}}
+  - {id: transfer, tactic: impact, technique: T1657, at: 18m, count: 1, source_ip: pool, username: target,
+     event: {source: api, event_type: funds_transferred, resource: /api/v1/banking/transfer,
+             metadata: {amount: {uniform: [11000, 16000]}, source_account: "{user_account}", destination_account: ACC-880601}}}

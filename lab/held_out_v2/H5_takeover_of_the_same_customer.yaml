@@ -1,0 +1,11 @@
+id: H5
+name: An outsider takes over the account of the same customer
+description: Password guessing against cust007, a login, and attempts on the admin pages. Nothing to do with H4.
+actor: {ip_count: 1, ip_net: 198.51.100.0/24}
+steps:
+  - {id: guessing, tactic: credential-access, technique: T1110, at: 5m, count: 14, every: {value: 7s, jitter: 0.3}, source_ip: attacker, username: cust007,
+     event: {source: web, event_type: login_failed, severity: low, resource: /api/v1/auth/login}}
+  - {id: login, tactic: initial-access, technique: T1078, at: 8m, count: 1, source_ip: attacker, username: cust007,
+     event: {source: web, event_type: login_success, resource: /api/v1/auth/login}}
+  - {id: admin_pages, tactic: privilege-escalation, technique: T1548, at: 10m, count: 4, every: {value: 30s, jitter: 0.3}, source_ip: attacker, username: cust007,
+     event: {source: api, event_type: unauthorized_access_attempt, severity: high, resource: /api/v1/admin/users}}

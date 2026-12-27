@@ -1,0 +1,12 @@
+{
+  "frozen": "2026-12-27",
+  "rule": "Written before version 2 of the correlation rules was designed. Run once, after version 2 is frozen. Newlines are normalised to LF before hashing.",
+  "sha256": {
+    "H1_takeover_and_mule_chain.yaml": "b6592c25d57703fb999c15bf52f07c3caa6e012138feb22951400c0addb08f5e",
+    "H2_botnet_spray.yaml": "e44f42e9c9f985f83b5e0d89209427b92e4ebfac98a747046f575212f30bcfc2",
+    "H3_stolen_session_web_attack.yaml": "6d32deff96915501b4dd54a9e40c48e29ad2e98ddaa9725f594f25143f0e4a83",
+    "H4_customer_launders.yaml": "c5b7ff501e63abe50cc9a5bf6f1d5f98eda87983806c63e7899105a8b0619b47",
+    "H5_takeover_of_the_same_customer.yaml": "a644fc15cb20b31bb40aaa7520453f2a0893c256cf29bc1fb8d24b407f61d0de",
+    "H6_clerk_steals.yaml": "d8b6c7676fbadcfafbe882f39e1ee6558487f98c80b9458c28e235aff7211771"
+  }
+}

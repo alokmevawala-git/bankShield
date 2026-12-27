@@ -1,0 +1,13 @@
+id: H3
+name: Web attack with a stolen session, in an unusual order
+description: The attacker already has a session. They try the admin pages first, then inject, and scan the site last. The address changes with nearly every request.
+actor: {ip_count: 12, ip_net: 198.51.100.0/24}
+steps:
+  - {id: admin_pages, tactic: privilege-escalation, technique: T1548, at: 0s, count: 3, every: {value: 20s, jitter: 0.3}, source_ip: pool, username: victim,
+     event: {source: api, event_type: unauthorized_access_attempt, severity: high, resource: /api/v1/admin/users, metadata: {session_id: "stolen-{victim}"}}}
+  - {id: read_files, tactic: collection, technique: T1005, at: 3m, count: 3, every: {value: 30s, jitter: 0.3}, source_ip: pool, username: victim,
+     event: {source: web, event_type: web_request, resource: /api/v1/statements, payloads: ["../../../etc/shadow", "../../../../etc/passwd", "..\\..\\windows\\win.ini"], metadata: {session_id: "stolen-{victim}"}}}
+  - {id: inject, tactic: initial-access, technique: T1190, at: 6m, count: 4, every: {value: 30s, jitter: 0.3}, source_ip: pool, username: victim,
+     event: {source: web, event_type: web_request, resource: /api/v1/search, payloads: ["' OR '1'='1", "1 UNION SELECT card, pin FROM cards", "'; DROP TABLE cards--"], metadata: {session_id: "stolen-{victim}"}}}
+  - {id: scan, tactic: reconnaissance, technique: T1595.002, at: 10m, count: 4, every: {value: 10s, jitter: 0.3}, source_ip: pool, username: victim,
+     event: {source: web, event_type: web_request, resource: "/{probe}", probes: [backup, old, test, staging], metadata: {user_agent: "nikto/2.5", session_id: "stolen-{victim}"}}}
