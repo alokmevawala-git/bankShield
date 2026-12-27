@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P7 and P8 are pushed, GitHub checks green. The commits after `2edc396` (G18, G69, G70, G73) are not pushed yet: the push waits for the user's approval.
+**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. Everything up to `47779a1` (P7, P8, G18, G69, G70, G73) is pushed (2026-12-28), GitHub checks green.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -36,7 +36,9 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 - **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
 - **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
 
-**Next step:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: MITRE F3 tags (small), RBI rules for mule accounts (large; read RBI's own text first). Ideas: `IMPROVEMENT_IDEAS.md`. Open question to the user: version 2 of the grouping as the default?
+**Start here in the morning:** ask the user one question: should version 2 of the grouping rules be the default of the running system (`CORRELATION_VERSION`)? Version 2 reached 93 to 97% against 60 to 78% on new lab attacks; version 1 is the default so that the P8 results stay as they are. Change nothing without a yes. Files of the last session: notes, `eval/DATA_SOURCES.md` and `eval/results/ait_ads_risk_final.*`; no code. Useful first command: `git status`, `gh run list -L 2`.
+
+**Next step after that:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: MITRE F3 tags (small), RBI rules for mule accounts (large; read RBI's own text first). Ideas: `IMPROVEMENT_IDEAS.md`.
 
 **For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
 
@@ -455,7 +457,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
-| 2026-12-28 | Risk score against a published method (G73) | Method of Uetz et al. written anew and checked against the paper, machines as an option of the risk score, plan frozen, one final run on six recordings: +10.0 points, not significant (p 0.094). Notes. Push waits for the user's approval. | |
+| 2026-12-28 | Risk score against a published method (G73) | Method of Uetz et al. written anew and checked against the paper, machines as an option of the risk score, plan frozen, one final run on six recordings: +10.0 points, not significant (p 0.094). Notes. Pushed with the user's approval. | |
 | 2026-12-28 | False alarms (G18), machines (G69, G70) | Method frozen, then one run on 1,040,242 public requests. Machine as an option, developed on two scenarios, plan frozen, final run on six unseen ones: better in all six. Slow comparison fixed. The computer crashed twice (I44). 24 new tests. Not pushed. | |
 | 2026-12-28 | AIT-ADS fit check, deep search | Read the paper and scripts, found labels for each alert, small try on one scenario, `AIT_ADS_FIT.md`. Search for datasets, papers, rules and projects, `IMPROVEMENT_IDEAS.md`. No rule changed. Found G69 and G70. | |
 | 2026-12-28 | Push, search, dataset | P7 pushed, GitHub green. Searched for similar projects and papers. Downloaded AIT-ADS for a fit check, handed over to a new session. | |
