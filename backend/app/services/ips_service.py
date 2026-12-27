@@ -1,6 +1,8 @@
 import ipaddress
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List
+from sqlalchemy import select
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
 from app.models.ips import BlockedIP
@@ -46,25 +48,17 @@ class IPSService:
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(hours=expires_in_hours) if expires_in_hours else None
 
-        record = db.query(BlockedIP).filter(BlockedIP.ip_address == ip_address).first()
-        if record:
-            record.is_active = True
-            record.reason = reason
-            record.quarantined_by = quarantined_by
-            record.expires_at = expires_at
-            if source_detection_id:
-                record.source_detection_id = source_detection_id
-        else:
-            record = BlockedIP(
-                ip_address=ip_address,
-                reason=reason,
-                source_detection_id=source_detection_id,
-                quarantined_by=quarantined_by,
-                is_active=True,
-                created_at=now,
-                expires_at=expires_at
-            )
-            db.add(record)
+        # Two events can block the same address at the same moment. The second one waits here and then updates the record.
+        insert = (postgresql if db.get_bind().dialect.name == "postgresql" else sqlite).insert(BlockedIP)
+        db.execute(insert.values(ip_address=ip_address, reason=reason, quarantined_by=quarantined_by, is_active=True, created_at=now).on_conflict_do_nothing())
+        record = db.scalars(select(BlockedIP).where(BlockedIP.ip_address == ip_address)
+                            .with_for_update().execution_options(populate_existing=True)).one()
+        record.is_active = True
+        record.reason = reason
+        record.quarantined_by = quarantined_by
+        record.expires_at = expires_at
+        if source_detection_id:
+            record.source_detection_id = source_detection_id
 
         # Audit log the action
         audit = AuditLog(
