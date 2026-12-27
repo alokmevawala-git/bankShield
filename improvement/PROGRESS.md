@@ -218,6 +218,8 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I34 | 2026-12-27 | P6 | `frontend/vite.config.js` opened the development server to the whole network when started with `npm run dev`. The installed `vite` had a critical flaw exactly for that case | Someone on the same network could have run code on the computer. The start scripts were not affected, they set 127.0.0.1 | Resolved 2026-12-27 (6.8) | Listens on 127.0.0.1, and `vite` is updated |
 | I35 | 2026-12-27 | P6 | `test_parallel_alerts_open_one_incident` failed now and then: random test addresses came from a small range and repeated an address of an earlier run in the local database (G45) | A failing test without a fault in the platform | Resolved 2026-12-27 (6.8) | `new_address()` in `tests/conftest.py` draws from a far larger range. Cause removed with G45 |
 | I36 | 2026-12-27 | P8 | `lab/correlation_eval.py` crashed inside the risk engine on every event since P6.1, and the server's own fault handling hid it | A re-run would have reported wrong numbers; no stored result is affected | Resolved 2026-12-27 | Stand-in accepts all arguments, and the lab stops when a part of the analysis crashes |
+| I37 | 2026-12-27 | P8 | Lab runs with 9 workers hung for ever: Python 3.12 can stop replacing worker processes when `max_tasks_per_child` is set. It cost about 13 hours of waiting | No wrong result, only no result | Resolved 2026-12-27 | `in_batches` in `lab/multiseed.py` starts new processes for each batch and prints the progress |
+| I38 | 2026-12-27 | P8.5 | Found by the load test: two events that blocked the same address at the same moment collided. The second event stayed "incomplete" until the later repeat | Under load an alert's follow-up came late; nothing was lost. The lab replays send one event at a time, so they never met it | Resolved 2026-12-27 | `quarantine_ip` inserts or waits, then updates. Test: `test_two_events_can_block_the_same_address_at_once`. All lab results re-run |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -244,7 +246,7 @@ Status values: Open, Workaround, Resolved.
 | G11 | The block list, the login and event counters and the unfinished events live in the memory of one server process. With several processes, a new block would reach the others after up to 30 seconds. A restart loses no block, because the list is also in the database | Checked | P9 (limitation). **Decided 2026-12-27: keep it, only one process is used** | Low |
 | G12 | ~~NIST mapping uses CSF 1.1 names (`PR.AC`)~~ Resolved 2026-12-27 (6.6) | Reported | P6 | Done |
 | G13 | ~~Audit log described as "immutable"~~ Resolved 2026-12-27: the log is tamper-evident (X2), and the console, README and `docs/` say so. `plan/` keeps its old text with a note, because it is a historical document | Checked | X2 | Done |
-| G14 | No benchmarks (throughput, latency) | Checked | P8 | Medium |
+| G14 | ~~No benchmarks (throughput, latency)~~ Resolved 2026-12-27: `lab/results/p8_load.md` | Checked | P8.5 | Medium |
 | G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
 | G17 | ~~Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL~~ Resolved 2026-12-26 (2b.6): `deploy/linux/*.sh` are repo-relative, no WSL, private cluster. Old scripts left in place but unused | Checked | P2b | Done |
@@ -254,7 +256,7 @@ Status values: Open, Workaround, Resolved.
 | G21 | The false-positive gain is partly in-sample. The patterns were tightened on the train benign text (16 to 0 of 73), and the lab draws its hard negatives from that same text, so its 0 flagged is not independent. Validation went from 2 to 1 of 24. Quote only validation, the final test run or public benign data (G18) as evidence | Checked | P8 / P9 | High |
 | G22 | While building P3 the author-written payload list in `eval/build_corpus.py` was read, and it contains samples that later went to the test split. The test split was not opened or evaluated, and patterns were tuned on train errors only | Checked | P9 (threat to validity) | Low |
 | G23 | The spraying rule counts users per address, so five customers behind one shared address who fail and never log in within 24 h raise a false alert. In the lab every customer has their own IP, so its zero false positives do not cover this | Checked | P8 / P9 | Medium |
-| G24 | A spray that uses each address for fewer than 5 users raises no spraying alert. Failed logins now add risk to the address (P5), but this case was not measured | Checked | P8 adaptive attacker | Medium |
+| G24 | A wide spray (fewer than 5 users per address) is found in 8, 8 and 1 of 10 runs (fast, normal, low-and-slow) when addresses change, and in 8, 7 and 0 of 10 when it stays under the limits. Accumulated risk adds nothing here. Measured in P8.2; it stays a weakness | Checked | P9 (limitation) | Medium |
 | G25 | ~~Two rules on one failed login each open their own incident~~ Resolved 2026-12-26: alerts on one event share an incident | Checked | P4 | Done |
 | G26 | Impossible travel uses made-up locations, with every attacker range far from every customer. It shows the logic works and says nothing about accuracy with real GeoIP, VPN users or travellers, and its extra C1 and C3 detections follow from that placement | Checked | P9 (limitation) | Medium |
 | G27 | In campaign C5 the attack events carry a `geo` value and benign events do not, so a rule reading it would see the label. The rule ignores it (tested) | Checked | P9 (threat to validity) | Low |
@@ -264,9 +266,9 @@ Status values: Open, Workaround, Resolved.
 | G31 | T1530 is named for cloud storage; the T1213 family (information repositories) may fit a bank database better. An export also gets the collection tag although C6 labels it exfiltration, which can affect chain order | Reported, check on attack.mitre.org | P9. No effect on chains in P4: collection and exfiltration may follow each other | Low |
 | G32 | ~~Structuring and fan-in spread over days are missed~~ Resolved 2026-12-26 for C7: found in 10 of 10 runs by accumulated risk, about 9 days after the start | Checked | P5 | Done |
 | G33 | Correlation is clearly better than IP-only grouping only under crowded load at normal speed (+5.5 points, re-run 2026-12-27), and clearly worse at normal load low-and-slow (-2.6) and on C7 (-6.4), where harmless school-fee alerts join the attack through a shared customer. RQ1 must be worded accordingly | Checked | P8, P9 | High |
-| G34 | Tactic order changed nothing measurable, because all lab attacks run in kill-chain order. An attack in unusual order, or background alerts in reverse order, would be needed to test it | Checked | P8 (adaptive attacker), P9 | Medium |
+| G34 | Tactic order does harm when an attacker works in another order: F1 4.8 to 9.7 points lower than without it (P8.2). On all other streams it changes nothing. The code is frozen until P8.6 is done; then it should be switched off or made optional | Checked | After P8, P9 | Medium |
 | G35 | One spray from many addresses still gives about 6 incidents (C3, fast), and the largest holds 43% of its alerts | Checked | P5, P9 | Medium |
-| G36 | Grouping takes one database-wide lock, so alerts are grouped one at a time. Throughput was not measured | Checked | P8 (G14) | Medium |
+| G36 | Grouping and the audit log are written one at a time, so more senders bring little: 41 events per second with 1 sender, 58 with 4, 56 with 16 (P8.5). Enough for a demo, not for a large bank | Checked | P9 (limitation) | Medium |
 | G37 | The console does not show chains or merged incidents yet; only the API does | Checked | P7 | Medium |
 | G38 | Accumulated risk is only a little better than a simple count of the same signals (+3.0 points). RQ2 must say that the weak signals bring most of the gain | Checked | P8, P9 | High |
 | G39 | Chain context and the asset and actor factors changed nothing measurable, and fading brought no extra detection | Checked | P9 | Medium |
@@ -280,7 +282,7 @@ Status values: Open, Workaround, Resolved.
 | G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again | Checked | P9 (say so) | Low |
 | G48 | The digest file and the signing key are on the same machine as the database. Someone who controls that machine can forge the log, and someone who can change both database and file can cut off the newest rows. Copying `audit-digests/` elsewhere is a manual step | Checked | P9 (limitation) | Medium |
 | G49 | ~~Nobody is alerted when the audit log is broken~~ Resolved 2026-12-27: the server checks the log every 10 minutes and warns managers in the console and in the server log. Limits: no email, up to 10 minutes late, a full read each time (rarer as the log grows) | Checked | P6 | Done |
-| G50 | Audit rows are written one at a time (313 rows per second with 8 writers, 884 before). To be included in the load test | Checked | P8.5 | Low |
+| G50 | ~~Audit rows are written one at a time. To be included in the load test~~ Done 2026-12-27: included in all figures of P8.5, and the log was intact after 12,000 events. See G36 | Checked | P8.5 | Low |
 | G51 | ~~On Windows each new database connection to `localhost` takes 2 s~~ Resolved 2026-12-27: the server connects to `127.0.0.1` when the setting says `localhost` (median 2,067 ms before, 53 ms after). No `.env` needs a change, and both spellings use the same signature file of the audit log. The lab reset and the console's proxy use `127.0.0.1` too. Tests: `backend/tests/test_database_address.py` | Checked | P6 | Done |
 | G52 | ~~Closing an alert and adding a note to an incident leave no audit record (found by reading while doing 6.1)~~ Resolved 2026-12-27 (6.7) | Checked | P6.7 | Done |
 | G53 | ~~Login has no rate limit, so passwords of analysts can be guessed as fast as the server answers~~ Resolved 2026-12-27 (6.4): 5 wrong passwords per user and address, 30 per address, 5 wrong codes per user in 5 minutes | Checked | P6.4 | Done |
@@ -296,6 +298,7 @@ Status values: Open, Workaround, Resolved.
 | G63 | The console sends no `Content-Security-Policy` or frame headers, and nothing uses TLS. `BIND_HOST=0.0.0.0` is refused only by the demo bank, not by BankShield (found by reading) | Reported | P9 (limitation) or P7 | Medium |
 | G64 | An analyst can block the address of a colleague, unless it is on the allow-list. It is recorded | Reported | P9 (limitation) | Low |
 | G65 | `python-jose` has a known flaw without a fix (PYSEC-2026-4298) and brings in `ecdsa`, which has another (PYSEC-2026-1325). Neither can be reached here, because only HS256 is accepted. A maintained library such as PyJWT would remove both | Checked | P7 or P9 (limitation) | Low |
+| G66 | The limit for event senders (100 per second for each sender) is higher than what one BankShield process can analyse (about 40 to 60 per second), so the limit does not protect against overload | Checked | P9 (limitation), or lower the default | Low |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -330,8 +333,8 @@ Status values: Open, Workaround, Resolved.
 | Low-and-slow attacks found, with accumulated risk | | 96.9%; normal load 96.7% (92.8 to 100), C7 100% (1 campaign). Simple count: 93.3%. False tickets 0.47 per run over all speeds, wrongful quarantines 0.14 | |
 | Benign events flagged (fast / normal / slow, seed 1) | 25/990, 19/990, 19/990 (28% of hard negatives flagged) | 10 seeds, development stream: 2.5% (2.1 to 2.9), 2.2% (1.7 to 2.7), 2.2% (1.9 to 2.5); hard negatives 23% to 24%. After P3.6: 0% at every speed, partly in-sample (G21). After P3.8: 2.5/1.8/0.4% (G29); C7 stream 1.3/1.3/0% (G28) | |
 | Audit row write, median, one row per commit | 1.8 ms (before X2) | 4.7 ms: 3.0 ms chained, 1.6 ms more for the signature. 8 writers: 313 rows/s, before 884 (2026-12-27) | |
-| Ingestion throughput (events/s) | | | |
-| Detection latency p95 (ms) | | | |
+| Ingestion throughput (events/s) | | 41 with 1 sender, 58 with 4, 56 with 16 (lab mix, block check on); ordinary traffic only: 61, 84, 76 (P8.5, one computer) | |
+| Detection latency p95 (ms) | | 78 with 1 sender, 210 with 4, 912 with 16 (lab mix); ordinary traffic only: 29, 80, 286 | |
 
 ---
 
@@ -339,6 +342,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-27 | P7 gets live charts in the console (7.7). The charts of P8 stay fixed pictures of the lab results. | The user's wish. |
 | 2026-12-27 | Keep the login limits as they are (60 idle minutes, 5 minutes of lockout), although PCI DSS 8.2.8 and 8.3.4 ask for more. | The user's choice: easier for demos. Named as a limitation in `docs/13`. |
 | 2026-12-27 | The second factor is required for every account, with no switch to turn it off (6.4). | The user's choice. The first login sets it up. |
 | 2026-12-26 | Thesis contribution is temporal correlation plus risk-based alerting. ML is optional. | Matches the designed architecture slide and the alert-correlation research. |

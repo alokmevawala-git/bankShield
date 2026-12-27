@@ -119,6 +119,7 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [ ] 7.4 Tactic tags on detections.
 - [ ] 7.5 Lab results page.
 - [ ] 7.6 Frontend lint and build in CI.
+- [ ] 7.7 Live charts in the console that update while the system runs: events and alerts over time, risk of the highest users and addresses with the ticket limit, tickets by true and false positive (needs 7.3). User's wish, 2026-12-27.
 
 ### P8: Rigor and experiments
 - [ ] 8.1 Run every experiment over 10 or more seeds, and compute confidence intervals.

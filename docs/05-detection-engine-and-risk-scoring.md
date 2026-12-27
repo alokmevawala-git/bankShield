@@ -85,6 +85,11 @@ The detection engine runs on every ingested event before the request is answered
   * `confidence`: `0.90`
   * `description`: `"SQL syntax anomaly and tautology signature detected in query parameter: 'id' on resource /api/accounts."`
 
+### Path Traversal and Directory Probing (changed in P8)
+* `PATH_TRAVERSAL_INDICATOR` finds `../` in several spellings, absolute server paths (`/etc/...`, `/var/log/...`, `C:\inetpub\...`) and names of a server's own files (`nginx.conf`, `.ssh/...`, `php.ini`). The patterns were widened from the training split and general knowledge: 21 of 24 validation samples are found (13 before), and no ordinary text of the corpus is flagged.
+* It does not evaluate shell text such as `/???/p?sswd`. That is a limit of every rule here that reads text.
+* `NETWORK_RECON_FUZZING` alerts on a sensitive name (`.env`, `.git`, `actuator` and others) when the address sent 5 or more requests in the 3 minutes before. It counts from the time of the event, so late events are counted correctly. Tests: `backend/tests/test_directory_probing.py`.
+
 ### Detection Rule 3 — Privileged Access Abuse
 * **Heuristic**: Evaluates administrative and system-level actions against user roles and baseline authorizations.
 * **Condition**:

@@ -145,6 +145,7 @@ SECURITY.md      states that demobank is deliberately vulnerable
 - **Feedback loop:** mark an incident true or false positive. Store it, and report precision over time.
 - ATT&CK tactic tags shown on detections.
 - Lab results page showing the saved evaluation tables.
+- **Live charts** that update while the system runs: events and alerts over time, highest risk scores against the ticket limit, and precision over time. They show the running system; the lab charts of P8 stay fixed.
 - **Exit:** a demo path from a lab campaign to a visual chain in the console.
 
 ### P8: Rigor and experiments (4 to 5 days)
