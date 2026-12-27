@@ -2,6 +2,7 @@
 
 A weak signal is normal now and then. Only many of them, or different ones together, mean something.
 """
+from dataclasses import replace
 from datetime import timedelta
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
@@ -38,13 +39,14 @@ Entity = Tuple[str, str]
 def alert_items(event: SecurityEvent, detections: List[Detection], db: Session) -> Dict[Entity, Item]:
     """The alert with the highest score for each entity. Two rules on one event are one piece of evidence."""
     found: Dict[Entity, Item] = {}
+    rules = replace(CORRELATION, machines=settings.CORRELATION_MACHINES)  # with it on, routine alerts are weak evidence and add nothing
     for d in detections:
         if d.rule_name == ACCUMULATED_RISK or not d.risk_score:
             continue
-        entities = {key for key, strong in extract(d, event, CORRELATION, db).items() if strong}
+        entities = {key for key, strong in extract(d, event, rules, db).items() if strong}
         has_user = any(kind == "user" for kind, _ in entities)
         for kind, value in entities:
-            if kind in ("event", "session") or (kind == "ip" and d.rule_name in NOT_ABOUT_THE_ADDRESS):
+            if kind in ("event", "session", "routine") or (kind == "ip" and d.rule_name in NOT_ABOUT_THE_ADDRESS):
                 continue
             if d.rule_name == "MULE_FAN_IN_SUSPECTED" and value != name(event.metadata_json.get("destination_account")):
                 continue  # the senders are victims or customers

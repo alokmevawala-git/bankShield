@@ -43,7 +43,7 @@ def prepared(scenario):
         fit.label(rows, scenario, fit.windows()[scenario])
         CACHE.mkdir(exist_ok=True)
         path.write_bytes(pickle.dumps([{**r, "attack": scenario} for r in fit.without_repeats(rows)]))
-    return pickle.loads(path.read_bytes())
+    return pickle.loads(path.read_bytes())  # our own cache file  # nosec B301
 
 
 def overlap(scenarios):

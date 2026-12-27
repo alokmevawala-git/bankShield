@@ -10,7 +10,7 @@ from app.models.risk import EntityRisk, RiskContribution
 from app.risk.engine import current
 
 router = APIRouter(prefix="/risk", tags=["Entity Risk"], dependencies=[Depends(require_roles(["analyst", "manager", "administrator"]))])
-Kind = Literal["user", "ip", "account"]
+Kind = Literal["user", "ip", "account", "host"]  # host: only with CORRELATION_MACHINES
 
 
 @router.get("/entities")

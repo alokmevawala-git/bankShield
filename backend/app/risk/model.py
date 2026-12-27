@@ -33,12 +33,14 @@ def _factor(gap, config) -> float:
     return 0.5 ** (gap.total_seconds() / 3600 / config.half_life_hours)
 
 
-def add(state: State, moment: datetime, rule: str, tactic: Optional[str], points: float, is_alert: bool, chain_tactics: int, config) -> None:
-    """One contribution of one event. chain_tactics: tactics of the incident that were not seen on this entity."""
+def add(state: State, moment: datetime, rule: str, tactic: Optional[str], points: float, is_alert: bool, chain_tactics: int, config, repeats: bool = True) -> None:
+    """One contribution of one event. chain_tactics: tactics of the incident that were not seen on this entity.
+    repeats: False: the same rule again renews its points instead of adding to them, so that only different rules add up."""
     fade(state, moment, config)
     factor = _factor(state.as_of - moment, config)  # below 1 only for an event that arrives late
     old = state.sources.get(rule, {"tactic": tactic, "points": 0.0, "count": 0})
-    state.sources[rule] = {"tactic": tactic, "points": old["points"] + points * factor, "count": old["count"] + 1}
+    total = old["points"] + points * factor if repeats else max(old["points"], points * factor)
+    state.sources[rule] = {"tactic": tactic, "points": total, "count": old["count"] + 1}
     state.chain = max(state.chain, config.chain * min(chain_tactics, config.max_extra_tactics) * factor)
     state.alert_events += is_alert
 

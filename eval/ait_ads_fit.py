@@ -57,7 +57,7 @@ def read(archive, scenario):
         d, rule = o.get("data", {}), o["rule"]
         user = str(d.get("srcuser") or d.get("dstuser") or "").strip("<>").rsplit(":", 1)[-1]
         rows.append({"time": datetime.fromisoformat(o["@timestamp"].replace("Z", "+00:00")).timestamp(), "tool": "suricata" if "alert" in d else "wazuh",
-                     "rule": rule["description"], "level": int(rule["level"]), "groups": rule.get("groups", []), "tactics": rule.get("mitre", {}).get("tactic", []),
+                     "rule": rule["description"], "level": int(rule["level"]), "priority": int(d["alert"]["severity"]) if "alert" in d else None, "file": o.get("location"), "groups": rule.get("groups", []), "tactics": rule.get("mitre", {}).get("tactic", []),
                      "host": o["agent"]["ip"], "ip": d.get("srcip") or d.get("src_ip"), "user": user or None, "log": o.get("full_log", "")})
     for line in archive.open(f"{scenario}_aminer.json"):
         o = json.loads(line)

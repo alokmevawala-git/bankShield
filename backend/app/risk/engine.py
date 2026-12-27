@@ -42,7 +42,8 @@ def assess(event: SecurityEvent, detections: List[Detection], db: Session, confi
         chain_tactics = len(set(incident.stages or {}) - own) if incident else 0
         fade(state, moment, config)
         before = level(breakdown(state, config)["score"], config)
-        add(state, moment, item.rule, item.tactic, item.points, item.detection_id is not None, chain_tactics, config)
+        add(state, moment, item.rule, item.tactic, item.points, item.detection_id is not None, chain_tactics, config,
+            repeats=kind != "host")  # one fault of a machine can raise the same alert all day
         result = breakdown(state, config)
         _save(row, state, result["score"], config)
         if incident:

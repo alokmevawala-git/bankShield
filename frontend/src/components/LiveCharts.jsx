@@ -3,7 +3,7 @@ import TimeChart from './TimeChart';
 const BLUE = '#338ced';
 const ORANGE = '#e76624';
 const WINDOWS = [['1h', 'Last hour'], ['24h', 'Last 24 hours'], ['7d', 'Last 7 days']];
-const KINDS = { user: 'User', ip: 'Address', account: 'Account' };
+const KINDS = { user: 'User', ip: 'Address', account: 'Account', host: 'Machine' };
 const percent = (v) => `${Math.round(v * 100)}%`;
 const Card = ({ children }) => <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5 min-w-0">{children}</div>;
 

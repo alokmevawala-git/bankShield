@@ -71,7 +71,7 @@ def _users(event, db, window, condition) -> int:
 def is_routine(detection: Detection, event: SecurityEvent, machine: str, limit: int, db: Session) -> bool:
     """Does this rule fire on this machine all the time? Such an alert says little about an attack."""
     e = DetectionEntity
-    before = db.query(func.count(e.id)).filter(e.kind == "host", e.value == machine, e.rule_name == detection.rule_name,
+    before = db.query(func.count(e.id)).filter(e.kind == "host", e.value == machine, e.rule_name == detection.rule_name, e.detection_id != detection.id,
                                                e.event_time >= event.timestamp - ROUTINE_WINDOW, e.event_time <= event.timestamp).scalar()
     return before >= limit
 

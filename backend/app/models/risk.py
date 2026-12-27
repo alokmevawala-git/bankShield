@@ -10,7 +10,7 @@ class EntityRisk(Base):
     __table_args__ = (UniqueConstraint("kind", "value"),)
 
     id = Column(Integer, primary_key=True)
-    kind = Column(String(20), nullable=False)       # user, ip, account
+    kind = Column(String(20), nullable=False)       # user, ip, account, host
     value = Column(String(255), nullable=False)
     as_of = Column(DateTime(timezone=True), nullable=True)
     sources = Column(JSON, nullable=False)          # rule -> {"tactic", "points", "count"}

@@ -46,6 +46,9 @@ An address that 5 or more people used while logged in within 30 days is not bloc
 
 **Changed behaviour:** before P5, one critical event blocked an address at once. The plan asks for entity-level evidence, so the first event now raises a critical alert and the block comes later. The cost is that the attacker gets at least one more request.
 
+## Machines (option, off by default)
+`CORRELATION_MACHINES=true` is meant for alerts of network tools that name their machine (`host` in the metadata). The machine then collects risk too. A rule that already fired 5 times there in 24 hours is routine and adds nothing to any entity, and the same rule again renews its points instead of adding to them. A machine can raise the level of an incident, but is never blocked. Reasons and test: `AIT_ADS_RISK.md`. The bank results do not change.
+
 ## API
 - `GET /risk/entities`: highest risk now, with the reasons.
 - `GET /risk/entities/{kind}/{value}`: one entity with the events behind its score.
