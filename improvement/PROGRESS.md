@@ -31,7 +31,13 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step:** P9, see `ROADMAP.md`. **First, once on each computer:** run `seed.py` in `backend/` (new migration `0007`; it keeps the data, and the server refuses to start without it).
+**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** Running now: **does the public alert dataset AIT-ADS fit, to test our grouping on attacks the author did not write?** Only a fit check; no decision to run the evaluation yet.
+
+**AIT-ADS so far:** approved by the user, downloaded to `eval/external/raw/ait_ads/` (ignored by git), checksums match Zenodo record 8263181, CC BY 4.0, cite Landauer et al. 2024 (arXiv 2308.12627). 8 scenarios, one multi-step attack each, 2,655,821 alerts from Wazuh, Suricata (both in `<scenario>_wazuh.json`) and AMiner; one JSON object per line; smallest scenario: `russellmitchell` (45,544 alerts, 48 MB unpacked). Read it from the zip, do not unpack 2.8 GB. `labels.csv` has only start and end times of 10 attack phases per scenario, **not a label per alert**, so ordinary alerts in the same minutes count as attack unless filtered. No bank transfers, so it can test the grouping, not the banking rules of version 2. `dnsteal` and `service_stop` can lie days away from the rest. Still to find out: which alerts carry an address or user, how our correlation would read them, what a fair measure and split is, how long it takes.
+
+**Similar projects (search on 2026-12-28, descriptions only):** closest is `chaitanyashimpi05/siem_analyzer` (grouping by address or acting account within 2 hours); also MiniSiem, WARDEN-SIEM, two small bank-themed ones, `Commando-X/vuln-bank`. Commercial: Microsoft Sentinel Fusion, Elastic entity risk, Splunk RBA. So correlation and risk-based alerting are not new; the claim is a small, explainable system that links security events with transfers and was measured. Other ideas: Sigma rules, comparison with GAC (`0snap/graph_alert_correlation`) or SAGE.
+
+**Later:** P9, see `ROADMAP.md`. **First, once on each computer:** run `seed.py` in `backend/` (new migration `0007`; it keeps the data, and the server refuses to start without it).
 
 **P7 in short:** Incidents page: attack graph (`AttackGraph.jsx`), timeline, verdict "Real attack / False alarm" (`POST /incidents/{id}/verdict`, with an audit record). Overview: live charts from `GET /metrics/live`. Lab Results page: `GET /lab-results`, only the files listed in `lab_results.py`. Logic without React is in `frontend/src/lib` and tested by `npm test` (also in CI). **Demo path:** `python -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset`, then open Incidents. **Limits:** precision counts only incidents that somebody judged, and one person's word; it is not the precision of the lab. Alerts in the charts count at the time of their event.
 
@@ -425,6 +431,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-28 | Push, search, dataset | P7 pushed, GitHub green. Searched for similar projects and papers. Downloaded AIT-ADS for a fit check, handed over to a new session. | |
 | 2026-12-28 | P7 check in the VM | At the user's wish, before the push: fresh clone from a bundle, setup, all tests, C1, C3, C5 and C6 live with both rule versions and with the block list, console through an SSH tunnel, upgrade of the old installation with its data. Found I43. | |
 | 2026-12-27 | P7.1 to 7.7 | Pushed 8.7 (CI green). Attack graph, timeline, verdicts, live charts, tactic tags and lab results in the console; checked in the browser at desktop and phone size with 567 lab events on a throwaway server. Found by trying it: the selection jumped back (I41), and lab events were too old for the live charts (`--until-now`). | |
 | 2026-12-27 | P8.7 and push of P8 | Pushed P8; one new test failed at random on GitHub (I39), corrected and pushed. Wrote and froze six new attacks, found the causes of the weak cases of version 1, built version 2 beside it, compared each addition, froze it, ran both once on the new attacks. 36 new tests. | |
