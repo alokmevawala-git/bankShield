@@ -31,8 +31,8 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** Two results wait for the user's choice:
-1. **AIT-ADS fit check, done 2026-12-28:** `AIT_ADS_FIT.md`. It fits partly. The authors have a label for each alert, matched without a gap. In a small try on `russellmitchell` our rules group worse (F1 32% version 1, 24% version 2) than "time only" (81%) and "same machine" (51%), because they do not know machines (G69). Plan: add the machine as an option, develop on `russellmitchell` and `shaw`, one final run on the other six. **Not started; ask the user first. The other seven scenarios were only counted: do not group them before the final run (`shaw` may be used for development).**
+**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** The user left the choice to us ("do whats best", 2026-12-28). **Decided: (A) false alarms on public ordinary web traffic first, then (B) the machine as an entity and the AIT-ADS evaluation.** Both are open; a new session does them.
+1. **AIT-ADS fit check, done 2026-12-28:** `AIT_ADS_FIT.md`. It fits partly. The authors have a label for each alert, matched without a gap. In a small try on `russellmitchell` our rules group worse (F1 32% version 1, 24% version 2) than "time only" (81%) and "same machine" (51%), because they do not know machines (G69). Plan: add the machine as an option, develop on `russellmitchell` and `shaw`, one final run on the other six. **Not started. The other seven scenarios were only counted: do not group them before the final run (`shaw` may be used for development).**
 2. **Deep online search, done 2026-12-28:** eleven ranked ideas in `IMPROVEMENT_IDEAS.md`. Suggested order: false alarms on 1,040,242 public ordinary requests (closes G18; 1.2 GB), AIT-ADS, accumulated risk on AIT-ADS against a published method, MITRE's fraud framework as tags, RBI's new rules for mule accounts.
 
 The user allowed downloads that help (2026-12-28); say the size and the use first for large ones. Script: `eval/ait_ads_fit.py` (`counts` about 2 minutes, `try` about 9, nearly all of it version 1).
@@ -370,6 +370,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-28 | Next: false alarms on public web traffic (G18), then machines in the grouping and AIT-ADS (G69). | The user left the choice to us. Both bring in data by other people; the first is small and independent. |
 | 2026-12-28 | AIT-ADS is scored with the authors' label for each alert, not with the times of the phases. Repeats within 60 seconds count once, joined without looking at labels. | The times mark ordinary alerts as attack and miss 72,191 attack alerts in two scenarios. Without joining, two scans decide the whole result. |
 | 2026-12-27 | A verdict takes a new incident to "triaged". | Correlation merges only incidents that nobody has taken on; a judged incident must not disappear into another one. |
 | 2026-12-27 | Two versions of the correlation rules, side by side (8.7). Version 1 stays the default and keeps its results. | The user's wish. Changing version 1 would have made the final results of P8.6 describe another system. |
