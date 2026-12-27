@@ -67,6 +67,7 @@ def workload(kind, n):
 class Postgres:
     def __init__(self, folder, binaries):
         self.folder, self.port = Path(folder) / "pg", free_port()
+        self.audit_key, self.seeded = secrets.token_hex(32), None  # the first server fills a database; the others start from copies of it
         exe = ".exe" if os.name == "nt" else ""
         self.tool = {t: str(Path(binaries) / (t + exe)) if binaries else shutil.which(t) for t in ("initdb", "pg_ctl")}
         if not all(self.tool.values()):
@@ -105,13 +106,19 @@ class Server:
         self.pg, self.folder, self.name, self.check, self.listed = pg, Path(folder) / name, name, check, listed
         self.port, self.token = free_port(), secrets.token_urlsafe(32)
         self.env = {**os.environ, "PYTHONPATH": str(ROOT / "backend"), "POSTGRES_SERVER": "127.0.0.1", "POSTGRES_PORT": str(pg.port), "POSTGRES_USER": "load",
-                    "POSTGRES_PASSWORD": "", "POSTGRES_DB": name, "SECRET_KEY": secrets.token_hex(32), "INGEST_TOKEN": self.token, "AUDIT_SIGNING_KEY": secrets.token_hex(32),
+                    "POSTGRES_PASSWORD": "", "POSTGRES_DB": name, "SECRET_KEY": secrets.token_hex(32), "INGEST_TOKEN": self.token, "AUDIT_SIGNING_KEY": pg.audit_key,
                     "AUDIT_DIGEST_FILE": str(self.folder / "digests.jsonl"), "AUDIT_CHECK_MINUTES": "0", "INGEST_RATE_PER_SECOND": "0"}
 
     def __enter__(self):
         self.folder.mkdir()
-        self.pg.sql(f'CREATE DATABASE "{self.name}"')
-        subprocess.run([sys.executable, str(ROOT / "backend/seed.py")], cwd=self.folder, env=self.env, check=True, stdout=subprocess.DEVNULL)  # nosec B603
+        if self.pg.seeded is None:
+            self.pg.sql('CREATE DATABASE "seeded"')
+            env = {**self.env, "POSTGRES_DB": "seeded"}
+            subprocess.run([sys.executable, str(ROOT / "backend/seed.py")], cwd=self.folder, env=env, check=True, stdout=subprocess.DEVNULL)  # nosec B603
+            digests = self.folder / "digests.jsonl"
+            self.pg.seeded = digests.read_bytes() if digests.exists() else b""
+        self.pg.sql(f'CREATE DATABASE "{self.name}" TEMPLATE "seeded"')
+        (self.folder / "digests.jsonl").write_bytes(self.pg.seeded)  # the signatures that belong to the copied audit rows
         if self.listed:
             first = [(f"10.{200 + i // 65025}.{i // 255 % 255}.{i % 255 + 1}",) for i in range(self.listed)]
             self.pg.sql("INSERT INTO blocked_ips (ip_address, reason, quarantined_by, is_active) VALUES (%s, 'load test', 'load test', true)", self.name, first)

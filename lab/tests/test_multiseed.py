@@ -1,7 +1,7 @@
 import pytest
 
 from lab import holdout
-from lab.multiseed import run_one, t_interval
+from lab.multiseed import in_batches, run_one, t_interval
 
 
 def test_all_means_development_set_only():
@@ -35,3 +35,7 @@ def test_t_interval_known_value_and_no_variation():
 def test_run_is_reproducible():
     job = ("development", ["S1", "S2"], "fast", 3, 1.0)
     assert run_one(job) == run_one(job)
+
+
+def test_batches_keep_the_order_and_finish():
+    assert in_batches(abs, list(range(-11, 0)), 2) == list(range(11, 0, -1))  # two batches of 8 and 3

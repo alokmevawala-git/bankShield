@@ -12,6 +12,7 @@ import json
 import multiprocessing as mp
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from math import sqrt
@@ -111,6 +112,17 @@ def to_markdown(res):
     return "\n".join(out) + "\n"
 
 
+def in_batches(work, jobs, workers):
+    """work on every job, results in the order of jobs. Each batch gets new processes, so their memory is given back.
+    max_tasks_per_child would do the same, but it can hang for ever in Python 3.12 when processes are replaced."""
+    out, size = [], 4 * workers
+    for i in range(0, len(jobs), size):
+        with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as pool:
+            out += pool.map(work, jobs[i:i + size])
+        print(f"{len(out)} of {len(jobs)} runs done", file=sys.stderr, flush=True)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True, help="results go to lab/results/multiseed_<name>.json and .md")
@@ -127,8 +139,7 @@ def main(argv=None):
         groups["held-out"] = holdout.resolve(list(holdout.HELD_OUT), include_held_out=True)
     seeds = list(range(1, a.seeds + 1))
     jobs = [(g, c, sp, s, a.noise_ratio) for g, c in groups.items() for sp in a.speeds for s in seeds]
-    with ProcessPoolExecutor(a.workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex:
-        runs = list(ex.map(run_one, jobs))
+    runs = in_batches(run_one, jobs, a.workers)
     res = {"args": {"name": a.name, "seeds": seeds, "speeds": a.speeds, "noise_ratio": a.noise_ratio, "groups": groups},
            "git_sha": git_sha(), "summary": aggregate(runs), "runs": runs}
     RESULTS.mkdir(exist_ok=True)

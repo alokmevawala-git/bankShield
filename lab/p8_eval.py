@@ -7,17 +7,15 @@ Same measures as lab/risk_eval.py and lab/correlation_eval.py. The settings are 
 """
 import argparse
 import json
-import multiprocessing as mp
 import sys
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from statistics import mean
 
 from lab import adaptive, holdout
 from lab.correlation_eval import FULL, METHODS, attack_key, difference, group
 from lab.generate import build_stream
 from lab.labels import git_sha
-from lab.multiseed import SPEEDS, t_interval, wilson
+from lab.multiseed import SPEEDS, in_batches, t_interval, wilson
 from lab.risk_eval import RESULTS, Count, Risk, code_version, evidence, run
 
 SEEDS = range(21, 31)  # not used for tuning (1 to 5) or for the comparison in P4 and P5 (11 to 20)
@@ -132,8 +130,7 @@ def main():
     chosen = json.loads((RESULTS / "risk_tuning.json").read_text(encoding="utf-8"))["chosen"]
     setting = (chosen["count_window_hours"], chosen["count"])
     jobs = [(k, n, sp, s, setting) for k in ("risk", "groups") for n in names for sp in reversed(SPEEDS) for s in SEEDS]
-    with ProcessPoolExecutor(a.workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=12) as pool:
-        rows = list(pool.map(one, jobs))
+    rows = in_batches(one, jobs, a.workers)
     head = HEADS[a.mode] + [f"- Seeds {SEEDS[0]} to {SEEDS[-1]}, used for nothing else. Simple count: {setting[1]} in {setting[0]} h. Code version `{code_version()}`.", ""]
     name = a.mode.replace("-", "_")
     lines = head + report(rows, names, list(SEEDS))
