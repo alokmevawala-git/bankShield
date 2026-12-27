@@ -9,3 +9,12 @@
 | OWASP CRS (regression tests) | https://github.com/coreruleset/coreruleset (commit f6d2825d3195a7498a22e1e6f78e42d2fc143a1c) | Apache-2.0 | OWASP CRS project and contributors |
 
 Each sample's `source` field names the exact file it came from. The selection and filtering are this project's own work.
+
+## Used for measurements, not included in this repository
+| Project | Source | Licence |
+|---|---|---|
+| WAF Comparison Project, legitimate requests | https://github.com/openappsec/waf-comparison-project | Apache-2.0 |
+| AIT Alert Data Set (Landauer et al. 2024) | https://zenodo.org/records/8263181 | CC BY 4.0 |
+| Labels for each alert of that data set | https://github.com/ait-aecid/alert-data-set (commit ce927dd) | GPL-3.0 |
+
+Only counts computed from them are published here.

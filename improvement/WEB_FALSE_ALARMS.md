@@ -22,3 +22,48 @@
 **Correction before the first result:** the first start stopped with a programming error while counting. It had shown and saved no number. Only the counting line was fixed, with a test.
 
 **Limits known before:** websites, not bank interfaces. Published by a company that sells such a product. "Ordinary" is the publisher's word. The set says nothing about attacks that are missed.
+
+## Result (2026-12-28, one run, all 1,040,242 requests)
+
+**About 43 false alarms per 10,000 ordinary requests (0.43%), 95% interval 26 to 63.** Nearly all come from the SQL injection rule.
+
+| Rule | False alarms | Per 10,000 requests | 95% interval, by website | Websites with an alarm |
+|---|---:|---:|---|---:|
+| SQL injection | 4,240 | 40.8 | 24.6 to 60.8 | 160 of 3,067 |
+| Command injection | 71 | 0.7 | 0.2 to 1.3 | 15 |
+| Path traversal | 141 | 1.4 | 0.6 to 2.1 | 21 |
+| Scanner name | 0 | 0 | none seen | 0 |
+| **At least one** | **4,452** | **42.8** | **26.3 to 62.8** | **187** |
+
+By recording instead of website the interval is nearly the same (27.1 to 61.3).
+
+| Other views, at least one rule | False alarms | of | Per 10,000 | 95% interval, by website |
+|---|---:|---:|---:|---|
+| Only the visited site, without advertising and tracking services | 1,446 | 478,245 | 30.2 | 6.3 to 62.2 |
+| Every different request counted once | 3,845 | 606,506 | 63.4 | not computed |
+| **Values in form and JSON bodies, if the bank reported them** | 12,868 | 188,069 | **684** | 477 to 933 |
+
+### Where they come from
+- **3,638 of the 4,240 SQL alarms are one pattern:** a text that ends in `--`, the start of an SQL comment. Most are the privacy code `1---` that advertising services attach to their requests.
+- 589 are a quote followed by `#` or `--`, 474 of them of one shape in one tracking parameter.
+- Path traversal: mostly links whose path begins like a server folder, such as `/var/www/...` or `/opt/...`.
+- Command injection: program text sent along by analytics services.
+- In **bodies** the same patterns meet program text and JSON inside JSON. 7,915 of the command injection alarms are its first pattern, a command name after `;`, `|` or a line break.
+
+### What it means
+- **G18 is answered with a number.** Until now it was 1 of 25 (test) and 1 of 24 (validation) ordinary texts by the author, which are hard cases on purpose. This is the first figure on requests that the author did not write.
+- **G21:** the "0 false alarms" of the lab was indeed too good. The honest figure is 0.4% of requests.
+- One false alarm per 234 requests is **a lot for a busy site**: 100,000 requests a day would give about 430 alerts. A bank does not send tracking codes, so its figure may be lower, but this data cannot show that.
+- **Do not send request bodies to these rules as they are.** The demo bank does not, and this result is a reason to keep it so.
+
+### Possible change, not made
+A text that ends in `--` could count only after a space, a quote or a bracket. That would remove most of the alarms, but it may miss attacks such as `id=1--`. The user decides; a new figure would then need other data or a split by website, because these results have now been seen.
+
+### Limits
+Websites, not bank interfaces. The publisher sells such a product and says the requests are ordinary; we did not check them one by one. The rules that need history were not tested. Nothing is said about missed attacks. 1,108 requests (0.1%) are larger than the demo bank accepts; it reports only the ends of their query.
+
+## Repeat it
+```
+backend\.venv-win\Scripts\python -I eval\wcp_false_alarms.py
+```
+About 9 minutes with 7 processes. Numbers: `eval/results/wcp_false_alarms.json`. The requests come from real browsing, so examples stay in the git-ignored data folder.

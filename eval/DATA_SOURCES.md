@@ -6,7 +6,9 @@
 | Public malicious payloads (540 samples, ids P....) | **SecLists** (`danielmiessler/SecLists`, commit `2a00d9c`), **PayloadsAllTheThings** (`swisskyrepo/PayloadsAllTheThings`, commit `22a2a5f`), **OWASP CRS regression tests** (`coreruleset/coreruleset`, commit `f6d2825`). 139 individual text files (2.5 MB), never whole repos. | MIT, MIT, Apache-2.0 (texts in `external/licenses/`, notice in `THIRD_PARTY_NOTICES.md`) | Downloaded 2026-12-26 with the user's approval by `fetch_public.py`; selection and filters in `build_public.py`; hashes in `external/manifest.json`. |
 | Benign hard negatives | **Author-written** (names with apostrophes, ordinary sentences that contain SQL or shell words, query strings with `&id=`, user agents of real browsers and clients). | Project's own | Tagged `hard-negative`. |
 
-**Not part of the corpus:** the alert dataset AIT-ADS (Landauer et al. 2024, Zenodo 8263181, CC BY 4.0) and its labels for each alert (`ait-aecid/alert-data-set`, commit `ce927dd`, GPL-3.0). Both stay in `external/raw/`, not in git. Used by `ait_ads_fit.py`; see `improvement/AIT_ADS_FIT.md`.
+**Not part of the corpus:** the alert dataset AIT-ADS (Landauer et al. 2024, Zenodo 8263181, CC BY 4.0) and its labels for each alert (`ait-aecid/alert-data-set`, commit `ce927dd`, GPL-3.0). Both stay in `external/raw/`, not in git. Used by `ait_ads_fit.py` and `ait_ads_eval.py`; see `improvement/AIT_ADS_FIT.md`.
+
+**Also not part of the corpus:** 1,040,242 ordinary requests of the WAF Comparison Project (`openappsec/waf-comparison-project`, `legitimate.zip`, 1,203,983,791 bytes, SHA-256 `58faee18c54229759287a574f6f8cb1e3b951fa135e403ea9a679d2b18efd778`, Apache 2.0), downloaded 2026-12-28. Stays in `external/raw/wcp_legitimate/`, not in git. Used once by `wcp_false_alarms.py`; see `improvement/WEB_FALSE_ALARMS.md`.
 
 ## How the public part is built (and what it does not do)
 - `fetch_public.py` pins every repo to a commit and records a SHA-256 per file. Raw files stay in `external/raw/` (git-ignored); the manifest and licences are tracked.
@@ -18,7 +20,7 @@
 
 ## Limits (state these in the thesis)
 - **Labels on the public part are source-asserted**, not hand-verified: a SecLists SQLi file gives `sqli`. A hand check of 48 random samples found about 4 questionable (one list comment, a base64-wrapped traversal tagged plain, a few borderline LFI targets, one CRS case for a different rule). Estimate a few percent label noise; recall on the public part is therefore a lower bound with some unfairness in it.
-- **All benign samples are still author-written** (122, 806 in total). Prevalence is about 85% malicious, so precision is not comparable to production traffic. False-positive rates rest on author-written benign text only. A public benign set (real access-log style traffic) is the next gap and needs its own download approval.
+- **All benign samples are still author-written** (122, 806 in total). Prevalence is about 85% malicious, so precision is not comparable to production traffic. False-positive rates rest on author-written benign text only. The rate on public ordinary traffic was measured separately on 2026-12-28: 43 false alarms per 10,000 requests (`improvement/WEB_FALSE_ALARMS.md`).
 - The author-written part was written by the same person who wrote the rules. The public part exists to measure that bias: on train+val, recall on public payloads is far below recall on author-written ones (command injection 0.07 vs 0.86, path traversal 0.31 vs 0.82, SQL injection 0.58 vs 0.68).
 - CRS tests are regression tests built to be hard (bypass attempts for specific WAF rules), so they are tougher than typical traffic.
 - Samples are text only. They are passed to the rules as strings and never executed.
