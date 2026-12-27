@@ -132,6 +132,8 @@ BCubed F1, each attack step counting the same. "Both at once": the two recording
 
 **Limits known before:** the six attacks follow one plan, in one kind of simulated company network, not a bank. The routine rule was found on data from the same authors. Putting recordings on the same days joins separate networks; it is not several attackers inside one network. Every alert may open an incident, without the risk score.
 
+**Limit found afterwards:** Wazuh stores each Suricata alert a second time, from the file `fast.log`. This grouping test still contained these copies, for all methods alike. The later test of the risk score leaves them out ([AIT_ADS_RISK.md](AIT_ADS_RISK.md)). The grouping test is not repeated.
+
 ## Final result on the six unseen scenarios
 Tables: `eval/results/ait_ads_final.md`. BCubed F1, each attack step counting the same, each recording alone.
 

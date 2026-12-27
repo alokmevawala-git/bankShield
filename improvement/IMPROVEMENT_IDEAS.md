@@ -1,6 +1,6 @@
 # Ideas to improve BankShield (online search, 2026-12-28)
 
-Nothing here is decided or built. The user chooses.
+The user chooses. Done on 2026-12-28: numbers 1, 2 and 3. The rest is not decided or built.
 **[verify]** = seen only in a secondary source or a summary; check the original before citing it.
 
 The biggest weakness for a jury is still that one person wrote the attacks and the rules. So ideas that bring in **data from other people** come first.
@@ -9,9 +9,9 @@ The biggest weakness for a jury is still that one person wrote the attacks and t
 
 | # | Idea | What it adds | Data or download | Size |
 |---|---|---|---|---|
-| 1 | Teach the grouping about machines, then test it on AIT-ADS | First result on attacks we did not write (RQ1). A first try shows the rules need the machine first: [AIT_ADS_FIT.md](AIT_ADS_FIT.md) | Already here | Medium |
-| 2 | Test the accumulated risk on AIT-ADS | The same for RQ2, with the method of a published paper to compare with. After 1 | Already here | Medium |
-| 3 | Measure false alarms on public ordinary web traffic | Closes G18 and G21: our ordinary samples are 122 texts by the author; this set has 1,040,242 requests | 1.2 GB | Small |
+| 1 (done) | Teach the grouping about machines, then test it on AIT-ADS | First result on attacks we did not write (RQ1). A first try shows the rules need the machine first: [AIT_ADS_FIT.md](AIT_ADS_FIT.md) | Already here | Medium |
+| 2 (done) | Test the accumulated risk on AIT-ADS | AUROC 98.9% against 89.0% for the published method, better on 5 of 6, **not significant** (p 0.094); a simple rule reaches 97.6%: [AIT_ADS_RISK.md](AIT_ADS_RISK.md) | Already here | Medium |
+| 3 (done) | Measure false alarms on public ordinary web traffic | Closes G18 and G21: our ordinary samples are 122 texts by the author; this set has 1,040,242 requests | 1.2 GB | Small |
 | 4 | Follow RBI's new rules for mule accounts | Turns a mule alert into a real bank process: hold, notice, explanation, decision, release | None | Large |
 | 5 | Tag rules and incidents with MITRE's fraud framework (F3) | A bank vocabulary next to ATT&CK, which has no words for mules or structuring | Small file | Small |
 | 6 | Test the mule rules on AMLworld | Money-flow patterns by IBM researchers instead of ours | About 0.5 GB [verify] | Medium |
@@ -21,11 +21,13 @@ The biggest weakness for a jury is still that one person wrote the attacks and t
 | 10 | Export the rules in Sigma format | Industry format, also for "N failures, then a login" | None | Small |
 | 11 | Check login rules on the public login dataset | False alarms of the login rules on 31 million logins | 1.1 GB | Medium |
 
-**Suggested order:** 3, 1, 2, 5, 4. Number 3 is small and independent, so it can go first. The first three answer the "same author" criticism, 5 is cheap, 4 is the most bank-specific feature.
+**Suggested order:** 3, 1, 2 (all done), then 5, 4. Number 3 is small and independent, so it can go first. The first three answer the "same author" criticism, 5 is cheap, 4 is the most bank-specific feature.
 
 ## Details
 
 ### 2. Accumulated risk against a published method
+**Done on 2026-12-28**, result in [AIT_ADS_RISK.md](AIT_ADS_RISK.md). The notes below were written before.
+
 "Can Risk-Based Alerting Mitigate Cybersecurity Alert Fatigue?" (Uetz et al., [arXiv 2609.02465](https://arxiv.org/abs/2609.02465), September 2026, submitted to USENIX Security '27) calls itself the first systematic evaluation of risk-based alerting. We read the full text.
 - Tested ideas: many alerts on one machine or address (*accumulation*), many **different** alerts (*variety*), rare alerts, rule level, irregular alerts. The first two and the rule level work clearly better than chance; rare and irregular do not.
 - All combined: AUROC 0.92 on average over eight datasets, against 0.72 for severity alone.

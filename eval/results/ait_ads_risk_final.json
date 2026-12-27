@@ -1,0 +1,553 @@
+{
+ "git_sha": "8385a32",
+ "scenarios": [
+  "fox",
+  "harrison",
+  "santos",
+  "wardbeck",
+  "wheeler",
+  "wilson"
+ ],
+ "results": {
+  "fox | ours with machines": {
+   "auroc": 0.998374697864493,
+   "auroc_alerts": 0.9975576082081185,
+   "top10": 0.9999999999999997,
+   "top1": 0.9666666666666665,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 160
+  },
+  "santos | ours with machines": {
+   "auroc": 0.995778060554192,
+   "auroc_alerts": 0.996762460304948,
+   "top10": 0.9999999999999999,
+   "top1": 0.8452380952380951,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 233
+  },
+  "harrison | ours with machines": {
+   "auroc": 0.9962531499330036,
+   "auroc_alerts": 0.9971658389116822,
+   "top10": 0.9999999999999997,
+   "top1": 0.8205128205128203,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 246
+  },
+  "wardbeck | ours with machines": {
+   "auroc": 0.9822625719977985,
+   "auroc_alerts": 0.9784305448963929,
+   "top10": 0.9694200728976827,
+   "top1": 0.9666666666666666,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 289
+  },
+  "fox | ours as it was": {
+   "auroc": 0.5694780842740025,
+   "auroc_alerts": 0.6219128448082529,
+   "top10": 0.3222222222222222,
+   "top1": 0.0,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 205
+  },
+  "wilson | ours with machines": {
+   "auroc": 0.9645036972806322,
+   "auroc_alerts": 0.9843185670296125,
+   "top10": 0.9389230176069908,
+   "top1": 0.9333333333333329,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 438
+  },
+  "wheeler | ours with machines": {
+   "auroc": 0.9991903362366106,
+   "auroc_alerts": 0.9986863325585092,
+   "top10": 1.0,
+   "top1": 1.0,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 445
+  },
+  "fox | rule level only": {
+   "auroc": 0.6525678403229422,
+   "auroc_alerts": 0.7757187009419152,
+   "top10": 0.4446141301952488,
+   "top1": 0.1920335429769392,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | rule level only": {
+   "auroc": 0.7128425671097509,
+   "auroc_alerts": 0.7823139350752177,
+   "top10": 0.6188959792090846,
+   "top1": 0.49852884615384624,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | rule level only": {
+   "auroc": 0.6922802977410418,
+   "auroc_alerts": 0.7104217810409675,
+   "top10": 0.5407956975818411,
+   "top1": 0.41022774327122147,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | rule level only": {
+   "auroc": 0.6086132817042257,
+   "auroc_alerts": 0.6680723970324891,
+   "top10": 0.4883797937222595,
+   "top1": 0.34657807373093996,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | rule level only": {
+   "auroc": 0.5456605192526804,
+   "auroc_alerts": 0.6876733574109267,
+   "top10": 0.1638888888888889,
+   "top1": 0.1638888888888889,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wilson | rule level only": {
+   "auroc": 0.6037638196401475,
+   "auroc_alerts": 0.7462130287783192,
+   "top10": 0.4758501019663883,
+   "top1": 0.37386719905353444,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 0
+  },
+  "fox | alerts on the machine in 1 h": {
+   "auroc": 0.28769031422092645,
+   "auroc_alerts": 0.28833013287732673,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | alerts on the machine in 1 h": {
+   "auroc": 0.09780105809834137,
+   "auroc_alerts": 0.15954977326711295,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | alerts on the machine in 1 h": {
+   "auroc": 0.14124588034804023,
+   "auroc_alerts": 0.19629343933695187,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | alerts on the machine in 1 h": {
+   "auroc": 0.17922049543787844,
+   "auroc_alerts": 0.25607444359171144,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | alerts on the machine in 1 h": {
+   "auroc": 0.09567380805957197,
+   "auroc_alerts": 0.1483655503648235,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wilson | alerts on the machine in 1 h": {
+   "auroc": 0.16705064592014532,
+   "auroc_alerts": 0.29338932815092866,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 0
+  },
+  "fox | published, past only": {
+   "auroc": 0.9299182676733695,
+   "auroc_alerts": 0.9316848648800179,
+   "top10": 0.7888888888888889,
+   "top1": 0.5166666666666667,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | published, past only": {
+   "auroc": 0.7982222069959599,
+   "auroc_alerts": 0.8853289426329807,
+   "top10": 0.5726495726495726,
+   "top1": 0.4946047008547012,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | published, past only": {
+   "auroc": 0.8067592321494265,
+   "auroc_alerts": 0.8861624738181573,
+   "top10": 0.7023809523809523,
+   "top1": 0.5952380952380952,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | published, past only": {
+   "auroc": 0.980714667782972,
+   "auroc_alerts": 0.9738577641340496,
+   "top10": 0.9818181818181817,
+   "top1": 0.8272727272727272,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | published, past only": {
+   "auroc": 0.8340217292849552,
+   "auroc_alerts": 0.904376115229204,
+   "top10": 0.7625000000000002,
+   "top1": 0.5069444444444445,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 1
+  },
+  "wilson | published, past only": {
+   "auroc": 0.9878593909322293,
+   "auroc_alerts": 0.9767867759941077,
+   "top10": 0.9809523809523807,
+   "top1": 0.7666666666666665,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 1
+  },
+  "fox | published, looks 12 h ahead": {
+   "auroc": 0.9904437965662459,
+   "auroc_alerts": 0.993815177169769,
+   "top10": 1.0,
+   "top1": 0.6611111111111111,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | published, looks 12 h ahead": {
+   "auroc": 0.8761617955315996,
+   "auroc_alerts": 0.9530676419779744,
+   "top10": 0.8333333333333335,
+   "top1": 0.6965811965811967,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | published, looks 12 h ahead": {
+   "auroc": 0.835665300331074,
+   "auroc_alerts": 0.9169472534402379,
+   "top10": 0.7857142857142857,
+   "top1": 0.7023809523809524,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | published, looks 12 h ahead": {
+   "auroc": 0.9986317511259953,
+   "auroc_alerts": 0.9988539268355078,
+   "top10": 0.9999999999999998,
+   "top1": 0.9999999999999998,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | published, looks 12 h ahead": {
+   "auroc": 0.9885680506094978,
+   "auroc_alerts": 0.9809575007760859,
+   "top10": 0.9874999999999996,
+   "top1": 0.8416666666666666,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 1
+  },
+  "wilson | published, looks 12 h ahead": {
+   "auroc": 0.9898797982352614,
+   "auroc_alerts": 0.9788277915324477,
+   "top10": 0.9904761904761903,
+   "top1": 0.8392857142857142,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 1
+  },
+  "fox | published without rarity, past only": {
+   "auroc": 0.7986326032244399,
+   "auroc_alerts": 0.8205297572325634,
+   "top10": 0.48333333333333334,
+   "top1": 0.26666666666666666,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | published without rarity, past only": {
+   "auroc": 0.6468188372972369,
+   "auroc_alerts": 0.744671327287123,
+   "top10": 0.3814102564102564,
+   "top1": 0.34081196581196577,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | published without rarity, past only": {
+   "auroc": 0.6903720261555673,
+   "auroc_alerts": 0.7895402130582645,
+   "top10": 0.6071428571428571,
+   "top1": 0.4761904761904762,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | published without rarity, past only": {
+   "auroc": 0.8889222229974338,
+   "auroc_alerts": 0.8860322333077514,
+   "top10": 0.7121212121212119,
+   "top1": 0.6424242424242423,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | published without rarity, past only": {
+   "auroc": 0.6770512435462881,
+   "auroc_alerts": 0.7540753976967283,
+   "top10": 0.42777777777777776,
+   "top1": 0.16111111111111112,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 1
+  },
+  "wilson | published without rarity, past only": {
+   "auroc": 0.86129642676494,
+   "auroc_alerts": 0.8671703759905581,
+   "top10": 0.5821428571428571,
+   "top1": 0.4714285714285714,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 1
+  },
+  "fox | rarity only, past only": {
+   "auroc": 0.9847480750541974,
+   "auroc_alerts": 0.9701972135007849,
+   "top10": 0.9777777777777779,
+   "top1": 0.5944444444444446,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | rarity only, past only": {
+   "auroc": 0.9105622043567411,
+   "auroc_alerts": 0.9581263945872022,
+   "top10": 0.8910256410256414,
+   "top1": 0.7799145299145301,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | rarity only, past only": {
+   "auroc": 0.9221671996876946,
+   "auroc_alerts": 0.9486202450395262,
+   "top10": 0.9047619047619045,
+   "top1": 0.9047619047619045,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | rarity only, past only": {
+   "auroc": 0.9925241478483995,
+   "auroc_alerts": 0.9859043233563571,
+   "top10": 0.9636363636363636,
+   "top1": 0.9121212121212121,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | rarity only, past only": {
+   "auroc": 0.9909421585312947,
+   "auroc_alerts": 0.9814092711354074,
+   "top10": 0.9749999999999996,
+   "top1": 0.9356666666666662,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 1
+  },
+  "wilson | rarity only, past only": {
+   "auroc": 0.9925413083796999,
+   "auroc_alerts": 0.9866812643647561,
+   "top10": 0.9714285714285709,
+   "top1": 0.8285714285714281,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 1
+  },
+  "fox | routine alerts last, then rule level": {
+   "auroc": 0.9837532082430039,
+   "auroc_alerts": 0.987518221574344,
+   "top10": 1.0,
+   "top1": 0.27488425925925924,
+   "alerts": 8950,
+   "attack": 32,
+   "steps": 6,
+   "seconds": 0
+  },
+  "harrison | routine alerts last, then rule level": {
+   "auroc": 0.9925276324938588,
+   "auroc_alerts": 0.9931069153530555,
+   "top10": 1.0,
+   "top1": 0.6132452888476986,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 0
+  },
+  "santos | routine alerts last, then rule level": {
+   "auroc": 0.9905093166069832,
+   "auroc_alerts": 0.9907054458232923,
+   "top10": 1.0,
+   "top1": 0.467,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 0
+  },
+  "wardbeck | routine alerts last, then rule level": {
+   "auroc": 0.9617817177918863,
+   "auroc_alerts": 0.9568022512151445,
+   "top10": 0.9666666666666668,
+   "top1": 0.48785281385281387,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wheeler | routine alerts last, then rule level": {
+   "auroc": 0.9924142067476154,
+   "auroc_alerts": 0.9938903737579471,
+   "top10": 1.0,
+   "top1": 0.5269613453815261,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 0
+  },
+  "wilson | routine alerts last, then rule level": {
+   "auroc": 0.9357415837688978,
+   "auroc_alerts": 0.9709598984816619,
+   "top10": 0.9333333333333332,
+   "top1": 0.4933724489795918,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 0
+  },
+  "santos | ours as it was": {
+   "auroc": 0.44930012837548716,
+   "auroc_alerts": 0.4647994977590595,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 12714,
+   "attack": 28,
+   "steps": 7,
+   "seconds": 309
+  },
+  "harrison | ours as it was": {
+   "auroc": 0.45622481322451597,
+   "auroc_alerts": 0.5482752105376808,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 13505,
+   "attack": 33,
+   "steps": 6,
+   "seconds": 350
+  },
+  "wardbeck | ours as it was": {
+   "auroc": 0.6061560540167603,
+   "auroc_alerts": 0.5941647480173958,
+   "top10": 0.4909090909090909,
+   "top1": 0.0,
+   "alerts": 15661,
+   "attack": 25,
+   "steps": 5,
+   "seconds": 357
+  },
+  "wheeler | ours as it was": {
+   "auroc": 0.5465688658152297,
+   "auroc_alerts": 0.6225559602139221,
+   "top10": 0.4875000000000001,
+   "top1": 0.0,
+   "alerts": 23341,
+   "attack": 34,
+   "steps": 5,
+   "seconds": 590
+  },
+  "wilson | ours as it was": {
+   "auroc": 0.5594295710191008,
+   "auroc_alerts": 0.584784229161675,
+   "top10": 0.0,
+   "top1": 0.0,
+   "alerts": 23762,
+   "attack": 38,
+   "steps": 5,
+   "seconds": 586
+  }
+ }
+}

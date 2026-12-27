@@ -2,7 +2,7 @@
 
 **Question:** an analyst has little time. Does the accumulated risk put the alerts of a real attack at the top of the list, better than a published method?
 
-The first part (method, development, plan) was written and committed **before** the final run on six scenarios. The result is at the end.
+The first part (method, development, plan) was written and committed **before** the final run on six scenarios. **Result: 98.9% against 89.0%, but not statistically significant (p 0.094).** See "Final result".
 
 ## Data
 AIT-ADS, as in [AIT_ADS_FIT.md](AIT_ADS_FIT.md): eight runs of one attack plan on a simulated company network. `russellmitchell` and `shaw` for development, `fox`, `harrison`, `santos`, `wardbeck`, `wheeler`, `wilson` for the final run.
@@ -88,6 +88,42 @@ Mean of the two, our score in the real engine:
 - The published method was made for many networks; our routine rule was found on data of this kind.
 - Few attack alerts remain after joining repeats (31 and 13 in development).
 - It says how alerts are ordered, not how many attacks are found or how many tickets are opened.
+
+## Final result on the six scenarios
+**The main test is not significant.** Ours is better on average, but the test does not show that this is more than chance.
+
+Tables: `eval/results/ait_ads_risk_final.md`. AUROC, each attack step counting the same:
+
+| Method | fox | harrison | santos | wardbeck | wheeler | wilson | Mean | Attack in the top 10% | Attack in the top 1% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Ours with machines** | 99.8% | 99.6% | 99.6% | 98.2% | 99.9% | 96.5% | **98.9%** | 98% | 92% |
+| **Published, past only** (the rival) | 93.0% | 79.8% | 80.7% | 98.1% | 83.4% | 98.8% | **89.0%** | 80% | 62% |
+| Routine alerts last, then rule level | 98.4% | 99.3% | 99.1% | 96.2% | 99.2% | 93.6% | 97.6% | 98% | 48% |
+| Rarity only, past only | 98.5% | 91.1% | 92.2% | 99.3% | 99.1% | 99.3% | 96.6% | 95% | 83% |
+| Published, looks 12 h ahead | 99.0% | 87.6% | 83.6% | 99.9% | 98.9% | 99.0% | 94.7% | 93% | 79% |
+| Published without rarity, past only | 79.9% | 64.7% | 69.0% | 88.9% | 67.7% | 86.1% | 76.1% | 53% | 39% |
+| Rule level only | 65.3% | 71.3% | 69.2% | 60.9% | 54.6% | 60.4% | 63.6% | 46% | 33% |
+| Ours as it was | 56.9% | 45.6% | 44.9% | 60.6% | 54.7% | 55.9% | 53.1% | 22% | 0% |
+| Number of alerts on the machine in 1 h | 28.8% | 9.8% | 14.1% | 17.9% | 9.6% | 16.7% | 16.1% | 0% | 0% |
+
+- **Main test: +10.0 points against the published method with the past only** (95% interval -0.3 to +20.2), p = 0.094. Per attack: fox +6.8, harrison +19.8, santos +18.9, wardbeck +0.2, wheeler +16.5, **wilson -2.3**. With six pairs, the test reaches p below 0.05 only if all six point the same way.
+- **Against the plan:** we expected 3 to 8 points. The average is higher, but the gain differs much more between the attacks than we thought: large on three, about nothing on wardbeck, a small loss on wilson.
+- **Very simple methods come close.** "Routine alerts last, then rule level" reaches 97.6%, 1.3 points less than ours (interval +0.3 to +2.4). Rarity alone reaches 96.6%, 2.4 points less (-2.4 to +7.2), and is better than ours on wardbeck and wilson. No test was planned for these, so no claim is made from them.
+- **The published method that looks 12 hours ahead** reaches 94.7%; the difference to ours is not clear (-3.9 to +12.4), and it is better than ours on wardbeck and wilson. A running system cannot look ahead.
+- **Where adding up risk may help is the very top of the list:** 92% of the attack is in the top 1%, against 48% for "routine alerts last" and 83% for rarity alone. This is a description, not a tested result.
+- **Most of the gain comes from setting routine alerts apart**, as in development, not from adding up risk.
+- **Without machines our score is no better than guessing here** (53.1%). The score of the bank does not carry over to a company network by itself.
+
+**What may be claimed:** "On six recorded attacks by other researchers, our score with machines put attack alerts above ordinary ones with an AUROC of 98.9%, against 89.0% for a published method that also uses only the past. It was better on five of six, but the difference is not statistically significant (p 0.094), and a simple rule, routine alerts last, reaches 97.6%." **Not:** that our score is proven better than the published method.
+
+**Limits**
+- One attack plan in one kind of simulated company network, not a bank. Six runs of it are not six independent proofs.
+- The published method runs without its fifth part (aperiodicity) and with the past only. So this is not the full method of the paper.
+- The routine rule was found on data of this kind and was already seen to work on these six scenarios in the grouping test.
+- Few attack alerts: 25 to 38 per recording, in 5 to 7 steps.
+- It measures the order of the alerts, not how many attacks are found.
+
+Nothing was tuned or run again after this result. The result file names commit `8385a32`; the plan was frozen in `ff431db`. Between the two only `PROGRESS.md` changed.
 
 ## Repeat it
 ```

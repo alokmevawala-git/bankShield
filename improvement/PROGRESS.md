@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P7 and P8 are pushed, GitHub checks green (2026-12-28).
+**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. P7 and P8 are pushed, GitHub checks green. The commits after `2edc396` (G18, G69, G70, G73) are not pushed yet: the push waits for the user's approval.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -31,15 +31,14 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Done on 2026-12-28, both with data by other people:**
+**Done on 2026-12-28, all three with data by other people:**
 - **(A) False alarms on public web traffic:** 43 per 10,000 ordinary requests, nearly all from the SQL rule. `WEB_FALSE_ALARMS.md`. No rule changed (G71 is a possible change).
 - **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
+- **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
 
-**In progress (G73, 2026-12-28): risk score on AIT-ADS against a published method.** Method and frozen plan: `AIT_ADS_RISK.md`, commit `ff431db`. The machine is now an option of the risk score too (`CORRELATION_MACHINES`, off by default; 60 of 60 stored bank runs identical, all 882 Python tests and the console checks passed before the freeze). **The one final run is going or was interrupted:** finished results are in `eval/external/raw/ait_ads_cache/risk/final.json` (54 in all), and `eval/ait_ads_risk.py final --final` continues with the missing ones. Then: result into `AIT_ADS_RISK.md`, notes, commit, push (the user asked for it: "do risk score test and then push"). Nothing may be tuned after this run.
+**Next step:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: MITRE F3 tags (small), RBI rules for mule accounts (large; read RBI's own text first). Ideas: `IMPROVEMENT_IDEAS.md`. Open question to the user: version 2 of the grouping as the default?
 
-**Next step after that:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: accumulated risk on AIT-ADS against the published method (needs the machine in the risk score), MITRE F3 tags, RBI rules for mule accounts, pushing. Ideas: `IMPROVEMENT_IDEAS.md`. Commits since `2edc396` are not pushed.
-
-**For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with two small tables (43 false alarms per 10,000 real requests; 69% against 50% on six foreign attacks, with the limits). The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
+**For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
 
 **Computer:** 16 GB of memory, 12 cores. Long runs: measure the memory of one job first (I44).
 
@@ -101,8 +100,8 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 45 s in total; two runs of the same file may overlap):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (607 pass, about 50 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
-- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (181 pass in total, about 75 s in parallel)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (675 pass, about 50 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (207 pass in total, about 75 s in parallel)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
 **Rules that always apply:** the repo is public (no passwords or tokens in files). C2, C4 and `eval/data/splits/test.jsonl` are only for the final run (P8.6). Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
@@ -117,7 +116,7 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 668/668, lab/eval/demobank/attacks 200/200, console 7/7 (Windows, 2026-12-28, after G69). The version before G69 also passed in the VM (Ubuntu) |
+| Status | Backend 675/675, lab/eval/demobank/attacks 207/207, console 7/7 (Windows, 2026-12-28, code of G73). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -334,7 +333,7 @@ Status values: Open, Workaround, Resolved.
 | G70 | ~~Version 1 slow when an address used by many raises many alerts~~ Resolved 2026-12-28: the comparison reads each incident once. 522 seconds before, 174 now for 9,640 alerts; version 1 is no longer slower than version 2. Stored lab results identical (297 of 297) | Resolved | With G69 | Medium |
 | G71 | The SQL pattern "text ends in `--`" causes 3,638 of 4,452 false alarms on public web traffic, mostly the privacy code `1---` of advertising services. Counting it only after a space, quote or bracket would remove most, but may miss `id=1--`. Not changed; a new figure would need other data | Checked | User decides | Medium |
 | G72 | The payload rules are not usable on request bodies: 684 false alarms per 10,000 form and JSON bodies. The demo bank does not send bodies, so keep it so | Checked | P9 (limitation) | Medium |
-| G73 | The risk score is tested on AIT-ADS against a published method, with machines as an option (`AIT_ADS_RISK.md`). Method frozen, final run started on 2026-12-28 | In progress | Now | Medium |
+| G73 | ~~The risk score was never compared with a published method on foreign attacks~~ Done 2026-12-28 (`AIT_ADS_RISK.md`): 98.9% against 89.0% AUROC, not significant (p 0.094). Stays open as a limit: six runs of one attack plan may be too few for a gain that varies this much | Resolved | Done | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -363,6 +362,7 @@ Status values: Open, Workaround, Resolved.
 | Evasion recall, any rule (train+val) | 0.259 (27 samples) | P3.10: 0.714. P3.3: 0.607 (56 samples). Before: 0.411 | |
 | Lab: campaign events detected, fast / normal / low-and-slow (seed 1) | C1 75/35/35%, C2 100/100/100%, C3 12/0/0%, C4 0/0/0%, C5 0/0/0%, C6 0/0/0% | 10 seeds, mean (95% CI): C1 75/35/35%, C3 20.6 (16.6 to 24.6)/0/0%, C5 and C6 0/0/0%; held out: C2 100/100/100%, C4 0/0/0%. No CI means every seed gave the same value. After P3.6: C3 59.6 (58.7 to 60.6)/59.6 (58.7 to 60.6)/20.4 (16.6 to 24.1)%. After P3.5: C5 25.0/7.5 (0.0 to 16.1)/0%. After P3.8: C6 86.6/86.9/86.6%, C7 (own stream) 70/70/0% | |
 | **Grouping on six recorded attacks by others (AIT-ADS), BCubed F1** | Version 1: 29.5%, version 2: 27.1% | With machines 68.7%; same machine 49.7%; time only 2.2%, with routine alerts apart 59.8%. Main test +19.0 points (14.9 to 23.1), p 0.031 | |
+| **Order of alerts on six recorded attacks by others (AIT-ADS), AUROC** | Ours without machines: 53.1%, rule level: 63.6% | With machines 98.9%; published method, past only 89.0%; routine alerts last 97.6%. Main test +10.0 points (-0.3 to +20.2), p 0.094, **not significant** | |
 | **False alarms on public ordinary web traffic** (one run, frozen rules) | | 42.8 per 10,000 requests (26.3 to 62.8 by website); SQL 40.8, command 0.7, path 1.4, scanner 0; visited sites only 30.2 | |
 | **Final test split (P8.6), recall / false alarms** | | All rules 0.684 (0.602 to 0.756), public texts 0.618; SQLi 0.571, command injection 0.703, path traversal 0.917; 1 of 25 ordinary texts flagged | |
 | **Held-out campaigns C2 and C4 (P8.6), found with alerts / with risk** | | Fast and normal 100% / 100%, low-and-slow 50% / 100%; 0 false tickets | |
@@ -384,6 +384,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-28 | The result of G73 is reported as not significant, with the simple methods beside it. `CORRELATION_MACHINES` stays off by default. | The plan allowed one test and it gave p 0.094. Nothing is tuned or run again. |
 | 2026-12-28 | The last four of 70 results of the final AIT-ADS run (ours, all recordings at once) are left out. | User: only if necessary. The main test is complete without them. |
 | 2026-12-28 | Machines are an option (`CORRELATION_MACHINES`), off by default, with a 1 hour window and "routine from 5 a day". Chosen on two scenarios of AIT-ADS, then frozen. | Versions 1 and 2 must keep their results. The bank does not need it. |
 | 2026-12-28 | No rule is changed because of the false alarms on public traffic; a possible change is listed (G71). | The result has been seen, so the same data can no longer test a change. |
@@ -454,6 +455,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-28 | Risk score against a published method (G73) | Method of Uetz et al. written anew and checked against the paper, machines as an option of the risk score, plan frozen, one final run on six recordings: +10.0 points, not significant (p 0.094). Notes. Push waits for the user's approval. | |
 | 2026-12-28 | False alarms (G18), machines (G69, G70) | Method frozen, then one run on 1,040,242 public requests. Machine as an option, developed on two scenarios, plan frozen, final run on six unseen ones: better in all six. Slow comparison fixed. The computer crashed twice (I44). 24 new tests. Not pushed. | |
 | 2026-12-28 | AIT-ADS fit check, deep search | Read the paper and scripts, found labels for each alert, small try on one scenario, `AIT_ADS_FIT.md`. Search for datasets, papers, rules and projects, `IMPROVEMENT_IDEAS.md`. No rule changed. Found G69 and G70. | |
 | 2026-12-28 | Push, search, dataset | P7 pushed, GitHub green. Searched for similar projects and papers. Downloaded AIT-ADS for a fit check, handed over to a new session. | |
