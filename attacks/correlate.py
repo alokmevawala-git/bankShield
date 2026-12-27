@@ -59,7 +59,7 @@ def _snapshot(engine, settle=20.0):
         dets = c.execute(text(
             "SELECT d.event_id, d.rule_name, d.severity, r.composite_score "
             "FROM detections d LEFT JOIN risk_scores r ON r.detection_id = d.id ORDER BY d.id")).all()
-        incidents = c.execute(text("SELECT count(*) FROM incidents")).scalar()
+        incidents = c.execute(text("SELECT count(*) FROM incidents WHERE merged_into_id IS NULL")).scalar()
     return events, dets, incidents
 
 

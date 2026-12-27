@@ -35,6 +35,6 @@ Output: `attacks/out/<run_id>/` with `labels.jsonl` (one row per request), `summ
 
 ## Limitations
 - The demo bank has no command-injection or bulk-export endpoint, so those steps are attempts, recorded with a note.
-- The live results in `results/` are from before P3. The impossible-travel, structuring and insider rules, correlation and entity
-  risk have not been run against these attacks yet.
+- `results/live_vs_event.md` is from before P3. `results/live_p7.md` has the finished rules, but only C1, C3, C5 and C6: the held-out C2 and
+  C4 are used up, so the structuring rule was not tried live.
 - Ground truth says what the attacker did, never whether BankShield caught it.

@@ -37,7 +37,7 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 
 Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
 
-**The user must decide or do:** (1) push P7 and choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) push P7 and choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -50,11 +50,11 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 
 **G58 in short** (built and tested 2026-12-27): with `DEMOBANK_BLOCKLIST=true` the demo bank refuses addresses that BankShield has blocked. Off by default. Code: `demobank/blocklist.py`, `install` in `demobank/events.py`, `GET /api/v1/ips/blocklist`. Design and limits: `docs/11`, Blocking at the bank. Tests: `demobank/tests/test_blocklist.py`, `test_end_to_end.py`, `backend/tests/test_ingest_auth.py`.
 - Refused requests are reported as ordinary requests with `blocked_address`, so a customer blocked by mistake does not renew the block with wrong passwords or admin pages. Attack texts in them still raise alerts.
-- **Not done:** a live attack in the VM with and without the switch. Start the bank there with `DEMOBANK_BLOCKLIST=true bash deploy/linux/start.sh`.
+- **Done on 2026-12-28:** live attacks in the VM with and without the switch (`attacks/results/live_p7.md`): 28 of 81 password-spraying requests refused. Start the bank there with `DEMOBANK_BLOCKLIST=true bash deploy/linux/start.sh`.
 
 **Work and ask questions in one session only** (user's wish, 2026-12-27). Side sessions report back and do not ask the user.
 
-**Not tested yet:** `deploy/linux/setup.sh` was changed (two more steps: audit key, login key) and not run in the VM. No real phone app was tried; the codes were made with OpenSSL.
+**Not tested yet:** `deploy/linux/setup.sh` was changed (two more steps: audit key, login key); run in the VM on 2026-12-28, works. No real phone app was tried; the codes were made with OpenSSL.
 
 **6.8 in short:** the CI job `security` runs `bandit` (medium and high), `pip-audit` and `npm audit`; any finding fails it, also a flaw that becomes known later without a change by us. Two flaws without a fix are ignored with a reason (`docs/14`, section 8; G65). Fixed: `vite`, `axios`, `follow-redirects`, and I34. To run the scanners locally, install them in a venv outside the project.
 
@@ -91,7 +91,7 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 
 **Rules that always apply:** the repo is public (no passwords or tokens in files). C2, C4 and `eval/data/splits/test.jsonl` are only for the final run (P8.6). Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
 
-**VM, only if needed:** `BankShield-Lab` (VirtualBox, BIOS firmware, snapshot `clean-setup`, user `ubuntu`, SSH on 127.0.0.1:2222). Access scripts and key are in `C:\Users\Alok Mevawala\bankshield-vmtools\`. The P3 rules have not been run in it. Live results from 2b.8: `attacks/results/live_vs_event.md`.
+**VM, only if needed:** `BankShield-Lab` (VirtualBox, BIOS firmware, snapshot `clean-setup`, user `ubuntu`, SSH on 127.0.0.1:2222). Access scripts and key are in `C:\Users\Alok Mevawala\bankshield-vmtools\`. Newer snapshot `before-p7-test`; P7 is installed in `~/bankshield-p7`. During attacks cut the internet link (`VBoxManage controlvm BankShield-Lab setlinkstate1 off`) and use SSH on the host-only address (192.168.56.104 on 2026-12-28). Results: `live_vs_event.md` (before P3), `live_p7.md` (now).
 
 ---
 
@@ -101,7 +101,7 @@ Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `b
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 656/656, lab/eval/demobank/attacks 187/187, console 7/7 (Windows, 2026-12-28). The live VM was not re-run |
+| Status | Backend 656/656, lab/eval/demobank/attacks 187/187, console 7/7 (Windows, 2026-12-28). In the VM (Ubuntu) all of them pass too, one only with the PostgreSQL programs on the PATH |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -121,7 +121,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P4 Correlation engine | M | Done | 2026-12-26 | 2026-12-26 | Alerts are grouped into one incident per attack, with a chain API and database migrations. RQ1 table: `lab/results/correlation.md`. C2 and C4 not run (P8.6). |
 | P5 Risk-based alerting | M | Done | 2026-12-26 | 2026-12-26 | Risk builds up per user, address and account from alerts and weak signals. RQ2 table: `lab/results/risk.md`. C2 and C4 not run (P8.6). |
 | P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
-| P7 Analyst console | R | Done | 2026-12-27 | 2026-12-27 | 7.1 to 7.7. Exit check passed: a lab attack (C1, live replay) appears as a chain in the console. Also resolved: G37, G42, G62, G67, I41. Not run in the VM. |
+| P7 Analyst console | R | Done | 2026-12-27 | 2026-12-27 | 7.1 to 7.7. Exit check passed: a lab attack (C1, live replay) appears as a chain in the console. Also resolved: G37, G42, G62, G67, I41. **Checked in the VM on 2026-12-28:** fresh clone and setup, all tests, live attacks, console, upgrade of an old installation (`attacks/results/live_p7.md`). |
 | P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.7 with result files. RQ2 holds. RQ1: version 1 is no better than grouping by address; version 2 is clearly better on new attacks by the same author. Found and fixed: I36 to I40, G57. Open: G18, G24, G66, G67 |
 | P9 Documentation and delivery | M | Not started | | | |
 
@@ -231,6 +231,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I40 | 2026-12-27 | P8.7 | `CORRELATION_VERSION=2` in the environment was refused, because the text "2" was not accepted as a number | Version 2 could not have been switched on outside the lab. Found by running the PostgreSQL tests with it, before any release | Resolved 2026-12-27 | Plain number from 1 to 2 in `backend/app/core/config.py`. Test: `test_the_version_can_be_set_in_the_environment` |
 | I41 | 2026-12-27 | P7 | The Incidents page jumped back to the first incident every 5 seconds, because its timer kept the first state of the page | An analyst could note or judge the wrong incident. Older than P7; found by trying the verdict buttons | Resolved 2026-12-27 | The choice is kept, the details of the previous incident are cleared at once, checked in the browser for 9 seconds |
 | I42 | 2026-12-28 | P7 | The ignore rule `lib/` (meant for Python builds) also hid `frontend/src/lib` from git | The pushed console would not have built. Found in `git status` before the commit | Resolved 2026-12-28 | Exception in `.gitignore`; built from the committed files only |
+| I43 | 2026-12-28 | P7 | `attacks/correlate.py` also counted incidents that were merged into others | The live report showed 20 incidents for password spraying instead of 1 | Resolved 2026-12-28 | Counts only visible incidents; live runs repeated |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -424,6 +425,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-28 | P7 check in the VM | At the user's wish, before the push: fresh clone from a bundle, setup, all tests, C1, C3, C5 and C6 live with both rule versions and with the block list, console through an SSH tunnel, upgrade of the old installation with its data. Found I43. | |
 | 2026-12-27 | P7.1 to 7.7 | Pushed 8.7 (CI green). Attack graph, timeline, verdicts, live charts, tactic tags and lab results in the console; checked in the browser at desktop and phone size with 567 lab events on a throwaway server. Found by trying it: the selection jumped back (I41), and lab events were too old for the live charts (`--until-now`). | |
 | 2026-12-27 | P8.7 and push of P8 | Pushed P8; one new test failed at random on GitHub (I39), corrected and pushed. Wrote and froze six new attacks, found the causes of the weak cases of version 1, built version 2 beside it, compared each addition, froze it, ran both once on the new attacks. 36 new tests. | |
 | 2026-12-27 | P8 8.1 to 8.6, finished | Found why the lab run hung (I37). Adaptive attackers, frozen re-run, significance, sweep, load test. The load test found a collision when two events block one address (I38); fixed, and all lab results re-run: identical. Final run on C2, C4 and the test split, once. 26 new tests in this session. P7 gets live charts (7.7). | |
