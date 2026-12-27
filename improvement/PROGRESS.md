@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State:** P0 to P6 and **P8 are done** (P8 finished 2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. The commits of P8 are local; pushing needs the user's yes.
+**State:** P0 to P6 and **P8 are done** (P8 finished 2026-12-27). Left: P7 (analyst console) and P9 (thesis and delivery). Nothing is half-finished. P8 was pushed on 2026-12-27 (`c72043b`): security and frontend checks passed, the backend job failed because of a fault in a new test (I39). The correction is committed, not pushed.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -31,7 +31,7 @@
 
 **Next step:** P7, first 7.1 (chain graph) and 7.7 (live charts, the user's wish), or P9 if the deadline is close. Before P7: decide on G34 (switch tactic order off or make it optional) and G66 (limit for senders). Any change to grouping needs `lab.correlation_eval final` again, reported as a change after P8.
 
-**The user must decide or do:** (1) push the commits of P8; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) push the correction of I39, then check that CI is green; (2) submission deadline (Q1; asked before, do not ask again); (3) later, in the VM: a live run with and without `DEMOBANK_BLOCKLIST`, and the changed setup script; (4) a login with a real phone app; (5) G18 needs a download of public ordinary traffic. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -220,6 +220,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I36 | 2026-12-27 | P8 | `lab/correlation_eval.py` crashed inside the risk engine on every event since P6.1, and the server's own fault handling hid it | A re-run would have reported wrong numbers; no stored result is affected | Resolved 2026-12-27 | Stand-in accepts all arguments, and the lab stops when a part of the analysis crashes |
 | I37 | 2026-12-27 | P8 | Lab runs with 9 workers hung for ever: Python 3.12 can stop replacing worker processes when `max_tasks_per_child` is set. It cost about 13 hours of waiting | No wrong result, only no result | Resolved 2026-12-27 | `in_batches` in `lab/multiseed.py` starts new processes for each batch and prints the progress |
 | I38 | 2026-12-27 | P8.5 | Found by the load test: two events that blocked the same address at the same moment collided. The second event stayed "incomplete" until the later repeat | Under load an alert's follow-up came late; nothing was lost. The lab replays send one event at a time, so they never met it | Resolved 2026-12-27 | `quarantine_ip` inserts or waits, then updates. Test: `test_two_events_can_block_the_same_address_at_once`. All lab results re-run |
+| I39 | 2026-12-27 | P8.5 | The new test for I38 failed on GitHub after the push. Its random IPv6 address sometimes has a leading zero (about 1 run in 6), which the app removes when it stores the address, so the two blocks had different addresses and never met | Only the test was wrong, not the app. CI was red for `c72043b`, and its later steps were skipped | Resolved 2026-12-27 | `new_address` in `backend/tests/conftest.py` gives the spelling that the app stores |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.

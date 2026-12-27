@@ -1,5 +1,6 @@
 """The tests never touch the data of the database in backend/.env. Each run works in a PostgreSQL schema of its own on that
 server, set up by seed.py and dropped afterwards, so several runs can go on at the same time."""
+import ipaddress
 import os
 import re
 import secrets
@@ -46,9 +47,10 @@ def session(username, role=None):
 
 
 def new_address(prefix="2001:db8"):
-    """One that no other test used: the tests of a run share a database, and the engine would join their alerts."""
+    """One that no other test used: the tests of a run share a database, and the engine would join their alerts.
+    Spelled as the app stores it: without leading zeros."""
     h = uuid.uuid4().hex
-    return f"{prefix}:{h[:4]}:{h[4:8]}:{h[8:12]}::1"
+    return str(ipaddress.ip_address(f"{prefix}:{h[:4]}:{h[4:8]}:{h[8:12]}::1"))
 
 
 @pytest.fixture(scope="session", autouse=True)
