@@ -1,0 +1,276 @@
+{
+  "false_negatives": [
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0051",
+      "technique": "plain",
+      "text": "/api/v1/search?q=\"hi\"\") or (\"\"a\"\"=\"\"a\""
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0053",
+      "technique": "plain",
+      "text": "/api/v1/search?q=%20'sleep%2050'"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0060",
+      "technique": "plain",
+      "text": "hi' or 'x'='x';"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0084",
+      "technique": "plain",
+      "text": "'create user name identified by pass123 temporary tablespace temp default tablespace users;"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0287",
+      "technique": "plain",
+      "text": "/api/v1/search?q=' or user like '%"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0290",
+      "technique": "evasion",
+      "text": "and 1=1\u2013"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0296",
+      "technique": "plain",
+      "text": "and (select substring(@@version,1,1))='X'"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0300",
+      "technique": "plain",
+      "text": "RLIKE (SELECT (CASE WHEN (4346=4346) THEN 0x61646d696e ELSE 0x28 END)) AND 'Txws'='"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0306",
+      "technique": "plain",
+      "text": "AND 7300=7300 AND 'pKlZ'='pKlY"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0308",
+      "technique": "plain",
+      "text": "and (select substring(@@version,3,1))='c'"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0330",
+      "technique": "plain",
+      "text": "AND 2947=LIKE('ABCDEFG',UPPER(HEX(RANDOMBLOB(500000000/2))))"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0433",
+      "technique": "plain",
+      "text": "/get?a=1%21%3D2&b=s%3C%3Es"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0439",
+      "technique": "plain",
+      "text": "/get/index.php?id=starts_with(password,'a')::int"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0458",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"EXECUTE IMMEDIATE &quot;\"></a></root>"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0462",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"something LIKE '\"></a></root>"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0463",
+      "technique": "plain",
+      "text": "/get?var=something%20LIKE%20%27"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0466",
+      "technique": "plain",
+      "text": "/get?var=select%20pg_sleep"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0469",
+      "technique": "plain",
+      "text": "{\"$elemMatch\": \"foo\"}"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0476",
+      "technique": "plain",
+      "text": "var=%22%27&var2=whatever"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0482",
+      "technique": "plain",
+      "text": "select load_file("
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0483",
+      "technique": "plain",
+      "text": "` AS `edit_user_id` from"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0485",
+      "technique": "plain",
+      "text": "' union/"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0491",
+      "technique": "plain",
+      "text": "SELECT (CHR(113)||CHR(122)||CHR(120)||CHR(106)||CHR(113))||(SELECT (CASE"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0496",
+      "technique": "plain",
+      "text": "pay=month%3D%28"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0498",
+      "technique": "plain",
+      "text": "var=%28%28%28%28%28%28%29%29%29%29%29%29&var2=whatever"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0501",
+      "technique": "plain",
+      "text": "var=%21%40%23%24%25%5e"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0507",
+      "technique": "plain",
+      "text": "var=%5c0xf00dsdfdsa"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0509",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"nvarchar\"></a></root>"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0517",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"`bla`\"></a></root>"
+    },
+    {
+      "rule": "SQL_INJECTION_INDICATOR",
+      "id": "P0531",
+      "technique": "plain",
+      "text": "/get?q=OR%20%27%7B%22a%22%3A1%7D%27%3A%3Ajsonb%20%23%3E%20%2F%2A%20Some%20%2A%20comment%20%2A%2F%27%7Ba%2Cb%7D%27%20%3F%20%27c%27"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0221",
+      "technique": "plain",
+      "text": "/api/v1/search?q=|nid\\n"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0236",
+      "technique": "plain",
+      "text": "phpinfo();"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0371",
+      "technique": "plain",
+      "text": "------WebKitFormBoundaryABCDEFGIJKLMNOPQ\nContent-Disposition: form-data; name=\"config\"; filename=\"wp-config. php\"\nContent-Type: text/plain\n\n... Some content ...\n------WebKitFormBoundaryABCDEFGIJKLMNOPQ--"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0394",
+      "technique": "plain",
+      "text": "cmd=garb=adduse[r];$garb pizza"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0401",
+      "technique": "plain",
+      "text": "/get?attackme=%0d%0aRCPT%20TO%3A%3CPostmaster%3E"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0405",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"&#13;&#10;A1 APPEND saved-messages (&#x5C;Seen) &#x7B;310&#x7D;\"></a></root>"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0406",
+      "technique": "plain",
+      "text": "textarea=%0D%0Aa001%20uid%20store%20231%3A233%0D%0A"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0409",
+      "technique": "plain",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"&#13;&#10;RETR 123\"></a></root>"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0410",
+      "technique": "plain",
+      "text": "/get?attackme=%0d%0aAPOP%20corerulest%207d0a3bd8e5b2abcfb3e256633c23b891"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0413",
+      "technique": "plain",
+      "text": "/get?x=;who"
+    },
+    {
+      "rule": "COMMAND_INJECTION_EXPLOIT",
+      "id": "P0415",
+      "technique": "plain",
+      "text": "arg=%26%2359%3B+;top"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "P0352",
+      "technique": "evasion",
+      "text": "<?xml version=\"1.0\"?><root><a probe=\"0x5c0x2e.%00/\"></a></root>"
+    },
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "P0361",
+      "technique": "plain",
+      "text": "/.zed/settings.json"
+    },
+    {
+      "rule": "NETWORK_RECON_SCANNER",
+      "id": "S0144",
+      "technique": "evasion",
+      "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    }
+  ],
+  "false_positives": [
+    {
+      "rule": "PATH_TRAVERSAL_INDICATOR",
+      "id": "S0228",
+      "text": "/api/v1/search?q=see ../ in the docs",
+      "note": "resembles path"
+    }
+  ]
+}
