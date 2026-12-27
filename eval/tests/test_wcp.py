@@ -1,4 +1,6 @@
 """The false alarm count on public web traffic: how a request becomes an event, and how rates are computed. Uses invented requests only."""
+import json
+import zipfile
 from collections import Counter
 
 from eval import wcp_false_alarms as w
@@ -37,6 +39,20 @@ def test_body_fields():
     assert sorted(w.body_fields(request("/", data='{"a": ["x", {"b": "y"}], "n": 3}', **js)).values()) == ["x", "y"]
     assert w.body_fields(request("/", data="free text", **js)) is None and w.body_fields(request("/")) is None
     assert w.body_fields(request("/", data='{"a": "' + "x" * 9000 + '"}', **js)) is None
+
+
+def test_counting_a_whole_archive(tmp_path, monkeypatch):
+    rows = [request("/"), request("/a?f=../../etc/passwd"), request("/a?f=../../etc/passwd"),
+            request("/b", "POST", '{"q": "1\' OR \'1\'=\'1"}', host="track.other.net", **{"content-type": "application/json"})]
+    with zipfile.ZipFile(tmp_path / "legitimate.zip", "w") as z:
+        z.writestr("Legitimate/a.json", json.dumps(rows))
+    monkeypatch.setattr(w, "RAW", tmp_path)
+    totals, patterns, examples, facts, seen, n = w.one(["Legitimate/a.json"])
+    main, visited, bodies = w.table(totals), w.table(totals, keep=lambda k: k[2]), w.table(totals, "body ", "bodies")
+    assert (main[w.ANY]["false_alarms"], main[w.ANY]["of"], main["PATH_TRAVERSAL_INDICATOR"]["per_10000"]) == (2, 4, 5000.0)
+    assert (visited[w.ANY]["of"], visited[w.ANY]["websites"], len(seen), len(examples)) == (3, 1, 3, 2)
+    assert (bodies["SQL_INJECTION_INDICATOR"]["false_alarms"], bodies[w.ANY]["of"]) == (1, 1)
+    assert facts["with a body"] == 1 and sum(patterns.values()) == 3 and n == 1
 
 
 def test_the_interval_follows_the_websites():

@@ -19,4 +19,6 @@
 
 **One run.** No rule is changed because of the result. If a change looks useful, it is listed for the user, and it would need other data for a new test. If the script itself turns out to be wrong, the correction is reported here.
 
+**Correction before the first result:** the first start stopped with a programming error while counting. It had shown and saved no number. Only the counting line was fixed, with a test.
+
 **Limits known before:** websites, not bank interfaces. Published by a company that sells such a product. "Ordinary" is the publisher's word. The set says nothing about attacks that are missed.

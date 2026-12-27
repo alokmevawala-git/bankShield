@@ -107,7 +107,7 @@ def one(names):
                 hit = alarms(to_event(request))
                 c = totals[recording, site, site == visited]
                 c["requests"] += 1
-                c.update(hit)
+                c.update(list(hit))
                 c[ANY] += bool(hit)
                 facts["larger than the bank accepts"] += too_large(request)
                 seen[hashlib.blake2b(f"{site} {r['method']} {r['url']}".encode("utf-8", "replace"), digest_size=8).digest()] = tuple(sorted(hit))
@@ -116,7 +116,7 @@ def one(names):
                 if fields is not None:
                     more = alarms(SecurityEvent(source="web", event_type="web_request", source_ip="198.51.100.10", resource="/", metadata_json=fields))
                     c["bodies"] += 1
-                    c.update({"body " + k: 1 for k in more})
+                    c.update(["body " + k for k in more])
                     c["body " + ANY] += bool(more)
                     patterns.update(("body", *x) for x in more.items())
                 patterns.update(("request", *x) for x in hit.items())
