@@ -3,7 +3,7 @@
 > Update this file at the end of every working session.
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-28
 **Overall progress:** 10 of 11 phases done (P0 to P8 with P2b). Only P9 is left.
 
 ---
@@ -31,9 +31,11 @@
 **The final run is used up.** Do not run C2, C4 or the test split again after a change to the rules, and do not tune on what they showed.
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
-**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** Running now: **does the public alert dataset AIT-ADS fit, to test our grouping on attacks the author did not write?** Only a fit check; no decision to run the evaluation yet.
+**Next step (user, 2026-12-28): the thesis (P9) waits until the user says so; do not bring it up. First more work on the project itself.** Two results wait for the user's choice:
+1. **AIT-ADS fit check, done 2026-12-28:** `AIT_ADS_FIT.md`. It fits partly. The authors have a label for each alert, matched without a gap. In a small try on `russellmitchell` our rules group worse (F1 32% version 1, 24% version 2) than "time only" (81%) and "same machine" (51%), because they do not know machines (G69). Plan: add the machine as an option, develop on `russellmitchell` and `shaw`, one final run on the other six. **Not started; ask the user first. The other seven scenarios were only counted: do not group them before the final run (`shaw` may be used for development).**
+2. **Deep online search, done 2026-12-28:** eleven ranked ideas in `IMPROVEMENT_IDEAS.md`. Suggested order: false alarms on 1,040,242 public ordinary requests (closes G18; 1.2 GB), AIT-ADS, accumulated risk on AIT-ADS against a published method, MITRE's fraud framework as tags, RBI's new rules for mule accounts.
 
-**AIT-ADS so far:** approved by the user, downloaded to `eval/external/raw/ait_ads/` (ignored by git), checksums match Zenodo record 8263181, CC BY 4.0, cite Landauer et al. 2024 (arXiv 2308.12627). 8 scenarios, one multi-step attack each, 2,655,821 alerts from Wazuh, Suricata (both in `<scenario>_wazuh.json`) and AMiner; one JSON object per line; smallest scenario: `russellmitchell` (45,544 alerts, 48 MB unpacked). Read it from the zip, do not unpack 2.8 GB. `labels.csv` has only start and end times of 10 attack phases per scenario, **not a label per alert**, so ordinary alerts in the same minutes count as attack unless filtered. No bank transfers, so it can test the grouping, not the banking rules of version 2. `dnsteal` and `service_stop` can lie days away from the rest. Still to find out: which alerts carry an address or user, how our correlation would read them, what a fair measure and split is, how long it takes.
+The user allowed downloads that help (2026-12-28); say the size and the use first for large ones. Script: `eval/ait_ads_fit.py` (`counts` about 2 minutes, `try` about 9, nearly all of it version 1).
 
 **Similar projects (search on 2026-12-28, descriptions only):** closest is `chaitanyashimpi05/siem_analyzer` (grouping by address or acting account within 2 hours); also MiniSiem, WARDEN-SIEM, two small bank-themed ones, `Commando-X/vuln-bank`. Commercial: Microsoft Sentinel Fusion, Elastic entity risk, Splunk RBA. So correlation and risk-based alerting are not new; the claim is a small, explainable system that links security events with transfers and was measured. Other ideas: Sigma rules, comparison with GAC (`0snap/graph_alert_correlation`) or SAGE.
 
@@ -319,6 +321,8 @@ Status values: Open, Workaround, Resolved.
 | G66 | The limit for event senders (100 per second for each sender) is higher than what one BankShield process can analyse (about 40 to 60 per second), so the limit does not protect against overload | Checked | P9 (limitation), or lower the default | Low |
 | G67 | ~~Version 2 looks up the first login address of a user for each alert. This takes about 13 ms with 200,000 stored events and grows with their number. An index on the lower-case user name and time would solve it~~ Resolved 2026-12-27: index in migration 0007. Worst case (a user without history, 200,000 events) 103 ms before, 0.7 ms after | Resolved | P7 or P9 (limitation) | Low |
 | G68 | Version 2 still joins two crimes on one customer if both come from unusual addresses (H4 and H5), and takes the first person seen on an account for its owner | Checked | P9 (limitation) | Medium |
+| G69 | The correlation and the risk score have no entity "machine". On network alerts (AIT-ADS, one scenario) most attack steps then stay apart, and simple grouping by machine or time is better | Checked | Before a test on AIT-ADS; user decides | High |
+| G70 | Version 1 gets slow when an address used by five or more people raises many alerts: each opens its own incident and every new alert is compared with all of them (522 seconds for 9,640 alerts, version 2: 182). It could be used to slow the server down (not tested) | Checked | With G69 | Medium |
 
 ### Open questions
 | ID | Question | Needed by | Decision |
@@ -366,6 +370,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-28 | AIT-ADS is scored with the authors' label for each alert, not with the times of the phases. Repeats within 60 seconds count once, joined without looking at labels. | The times mark ordinary alerts as attack and miss 72,191 attack alerts in two scenarios. Without joining, two scans decide the whole result. |
 | 2026-12-27 | A verdict takes a new incident to "triaged". | Correlation merges only incidents that nobody has taken on; a judged incident must not disappear into another one. |
 | 2026-12-27 | Two versions of the correlation rules, side by side (8.7). Version 1 stays the default and keeps its results. | The user's wish. Changing version 1 would have made the final results of P8.6 describe another system. |
 | 2026-12-27 | Version 2 asks for 2 shared victims, although 1 scored 0.6 points higher on the development attacks. | One customer who mistypes at two addresses is no evidence of an attack; the lab has few such cases. |
@@ -431,6 +436,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-28 | AIT-ADS fit check, deep search | Read the paper and scripts, found labels for each alert, small try on one scenario, `AIT_ADS_FIT.md`. Search for datasets, papers, rules and projects, `IMPROVEMENT_IDEAS.md`. No rule changed. Found G69 and G70. | |
 | 2026-12-28 | Push, search, dataset | P7 pushed, GitHub green. Searched for similar projects and papers. Downloaded AIT-ADS for a fit check, handed over to a new session. | |
 | 2026-12-28 | P7 check in the VM | At the user's wish, before the push: fresh clone from a bundle, setup, all tests, C1, C3, C5 and C6 live with both rule versions and with the block list, console through an SSH tunnel, upgrade of the old installation with its data. Found I43. | |
 | 2026-12-27 | P7.1 to 7.7 | Pushed 8.7 (CI green). Attack graph, timeline, verdicts, live charts, tactic tags and lab results in the console; checked in the browser at desktop and phone size with 567 lab events on a throwaway server. Found by trying it: the selection jumped back (I41), and lab events were too old for the live charts (`--until-now`). | |
