@@ -27,7 +27,7 @@ def utc(moment: datetime) -> datetime:
 
 def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: Session, config=None) -> Optional[Incident]:
     """Returns the incident of this detection, or None if it is not serious enough and linked to nothing."""
-    config = config or settings.VERSIONS[app_settings.CORRELATION_VERSION]
+    config = config or settings.chosen(app_settings.CORRELATION_VERSION, app_settings.CORRELATION_MACHINES)
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": _LOCK_ID})
     member = db.get(IncidentMember, detection.id)
@@ -59,7 +59,7 @@ def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: S
     _add_members(incident, _loose_ends([l["other"] for l in strong], config, db), db)
     for other in incidents[1:]:
         _merge(incident, other, config, db)
-    if config.use_strength:
+    if config.use_strength and not _from_a_machine(entities):  # many machines share weak evidence every day, so there it does not add up
         for other in _open_incidents({l["other"] for l in links if not l["strong"] and l["groups"]}, now, config, db):
             if other.id != incident.id and _shared_weak_entities(incident, other, config, db) >= config.weak_merge_entities:
                 survivor, absorbed = sorted((incident, other), key=lambda i: (not _in_progress(i), i.id))
@@ -72,6 +72,10 @@ def correlate(detection: Detection, risk: RiskScore, opens_incident: bool, db: S
 
 
 # ---------------------------------------------------------------- links
+def _from_a_machine(entities) -> bool:
+    return any(kind == "host" for kind, _ in entities)  # only with config.machines
+
+
 def _link(detection, now, entities, config, db) -> List[dict]:
     """Link to the nearest alert before and after this one, for each shared entity, tactic and strength.
 
@@ -80,7 +84,7 @@ def _link(detection, now, entities, config, db) -> List[dict]:
     """
     if not entities:
         return []
-    window = timedelta(hours=config.window_hours)
+    window = timedelta(hours=config.machine_window_hours if _from_a_machine(entities) else config.window_hours)
     e = DetectionEntity
     same = or_(*(and_(e.kind == k, e.value == v) for k, v in entities))
     group = (e.kind, e.value, e.tactic, e.strong)

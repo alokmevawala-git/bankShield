@@ -84,9 +84,59 @@ What this says, for one scenario only:
 
 A project on GitHub ([AlertGraph](https://github.com/safamarzouk/AlertGraph-Hybrid-Attack-Correlation)) reports a BCubed value of 0.49 on all eight scenarios, with other data preparation, so the numbers cannot be compared directly.
 
+## The evaluation: development and frozen plan (2026-12-28)
+Written before the six other scenarios were grouped. They were only counted.
+
+### What was added to the rules
+An option, off by default (`CORRELATION_MACHINES`), so versions 1 and 2 stay as they are. An event may name its machine (`host` in its metadata).
+1. Alerts of one machine belong together if no more than **1 hour** of silence lies between them. The same 1 hour applies to address and user of such alerts, instead of 72.
+2. **Routine alerts:** a rule that already fired **5 times on this machine in the last 24 hours** is routine there. Such an alert links only to its own kind, so it neither joins an attack nor connects two things.
+3. Weak evidence does not add up for machine alerts.
+
+Rule 2 came from looking at the attack alerts of the two development scenarios: their kinds are rare on the machine, ordinary ones repeat all day.
+
+### Development on `russellmitchell` and `shaw`
+BCubed F1, each attack step counting the same. "Both at once": the two recordings moved onto the same days.
+
+| Method | russellmitchell | shaw | both at once (mean of the two attacks) |
+|---|---:|---:|---:|
+| Time only, 15 min | 81.0% | 6.7% | 38.7% |
+| Same machine, 1 h | 50.6% | 65.8% | 58.2% |
+| Same address, 1 h | 25.5% | 26.6% | 26.1% |
+| Time only, routine apart | 60.7% | 45.1% | 63.5% |
+| Same machine, routine apart | 51.1% | 70.2% | 60.7% |
+| Version 1 | 31.7% | 38.1% | 34.7% |
+| Version 2 | 23.5% | 27.2% | 25.3% |
+| **Version 2 + machines** (version 1 + machines: the same) | **76.1%** | **70.2%** | **73.2%** |
+
+- 72 combinations were compared: window (0.25 to 8 h), routine limit (never, 3 to 40) and "the source address counts as that machine too". The last one made things worse and was removed. Limits 3 and 5 were equal; 5 gives fewer incidents.
+- The result depends on the settings: 30 minutes cost 26 points and 4 hours 20. Two scenarios are little to choose from, so expect less on new ones.
+- "Time only" fails on `shaw` even without overlap: that network is never quiet for 15 minutes.
+- Without the routine rule the option reaches 31%.
+- On `shaw` we are no better than "same machine, routine apart". So part of the gain comes from the routine rule, not from linking.
+
+### Frozen plan for the one final run
+| | |
+|---|---|
+| Data | `fox`, `harrison`, `santos`, `wardbeck`, `wheeler`, `wilson`, repeats within 60 s joined, labels for each alert, "unknown" not scored, as above |
+| Methods | One incident per alert; time only (15 min); same machine (1 h); same address (1 h); time only and same machine also with routine alerts apart; versions 1 and 2 as they are; both with the machine option. Every grouping of ours runs in the real engine |
+| Measure | BCubed F1 with equal weight per attack step. Also precision, recall, steps in the best incident, other alerts in it, number of incidents |
+| **Main test** | Version 2 + machines against **same machine, 1 h** (the best plain simple method in development), each recording alone. One difference per attack, exact two-sided sign-flip test over six pairs. The smallest possible p is 0.031, reached only if all six differences point the same way. Only this one test, so no correction |
+| Second part | All six on the same days, moved by whole days so that the daily rhythm stays. No machine occurs twice (checked). Shown with intervals, no further test |
+| Expected | Better than "same machine" by about 10 points; versions 1 and 2 clearly worse; "time only" very different from network to network |
+| Afterwards | Nothing is tuned and nothing is run again. If ours loses, that is the result |
+
+**Limits known before:** the six attacks follow one plan, in one kind of simulated company network, not a bank. The routine rule was found on data from the same authors. Putting recordings on the same days joins separate networks; it is not several attackers inside one network. Every alert may open an incident, without the risk score.
+
 ## Repeat it
 ```
 backend\.venv-win\Scripts\python -I eval\ait_ads_fit.py counts
 backend\.venv-win\Scripts\python -I eval\ait_ads_fit.py try
+```
+Settings, development and final run (`final` refuses to run twice):
+```
+backend\.venv-win\Scripts\python -I eval\ait_ads_eval.py settings
+backend\.venv-win\Scripts\python -I eval\ait_ads_eval.py develop
+backend\.venv-win\Scripts\python -I eval\ait_ads_eval.py final --final
 ```
 The data lies in `eval/external/raw/` and is not in git. Checksums: `ait_ads.zip` MD5 `43db6b1f0996e0024befd617706c50e9`, `alerts_csv.zip` SHA-256 `2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3` (repository commit `ce927dd`, GPL-3.0).

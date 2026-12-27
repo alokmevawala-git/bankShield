@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.correlation import banking
 from app.detection.rules.brute_force import THRESHOLD_FAILED_ATTEMPTS, WINDOW_SECONDS
+from app.models.correlation import DetectionEntity
 from app.models.detection import Detection
 from app.models.telemetry import SecurityEvent
 
@@ -22,7 +23,7 @@ RULE_SUBJECT = {
     "DISTRIBUTED_LOGIN_GUESSING": "user",
     "MULE_FAN_IN_SUSPECTED": "destination",
 }
-SHARED_IP_WINDOW = timedelta(hours=24)
+SHARED_IP_WINDOW = ROUTINE_WINDOW = timedelta(hours=24)
 
 
 def normalize_ip(text) -> Optional[str]:
@@ -67,6 +68,14 @@ def _users(event, db, window, condition) -> int:
         SecurityEvent.timestamp <= event.timestamp).scalar()
 
 
+def is_routine(detection: Detection, event: SecurityEvent, machine: str, limit: int, db: Session) -> bool:
+    """Does this rule fire on this machine all the time? Such an alert says little about an attack."""
+    e = DetectionEntity
+    before = db.query(func.count(e.id)).filter(e.kind == "host", e.value == machine, e.rule_name == detection.rule_name,
+                                               e.event_time >= event.timestamp - ROUTINE_WINDOW, e.event_time <= event.timestamp).scalar()
+    return before >= limit
+
+
 def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> Dict[Tuple[str, str], bool]:
     """{(kind, value): strong}. Strong means that sharing it points to the same attack."""
     found: Dict[Tuple[str, str], bool] = {}
@@ -81,7 +90,9 @@ def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> 
     add("session", name(metadata.get("session_id")), True)
     victim = config.victims_apart and subject == "destination"  # the case is about the account that collects the money
     account, user = name(metadata.get("source_account")), name(event.username)
-    user_is_strong = bool(user) and not victim and (event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
+    machine = name(metadata.get("host")) if config.machines else None
+    routine = bool(machine and config.routine_alerts) and is_routine(detection, event, machine, config.routine_alerts, db)
+    user_is_strong = bool(user) and not victim and not routine and (event.event_type not in CLAIMED_USER_EVENTS or subject == "user" or _is_targeted(event, db))
     if config.split_owner:
         who = "usual address" if banking.is_usual_address(event, user, db) else "other address"
         for value, strong in ((user, user_is_strong), (account, not victim)):
@@ -90,7 +101,11 @@ def extract(detection: Detection, event: SecurityEvent, config, db: Session) -> 
     add("account", account, not victim and not config.split_owner)
     add("account", name(metadata.get("destination_account")), subject == "destination")
     add("user", user, user_is_strong and not config.split_owner)
+    if machine:
+        found["host", machine] = not routine
+    if routine:  # so that they fill one incident of their own instead of one each
+        found["routine", f"{machine[:120]} {detection.rule_name}"] = True
     ip = normalize_ip(event.source_ip)
     if ip and ip not in {normalize_ip(i) for i in settings.CORRELATION_IGNORED_IPS}:
-        add("ip", ip, not victim and (subject == "ip" or not is_shared_ip(event, config.shared_ip_users, db)))
+        add("ip", ip, not victim and not routine and (subject == "ip" or not is_shared_ip(event, config.shared_ip_users, db)))
     return found

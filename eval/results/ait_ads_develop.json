@@ -1,0 +1,592 @@
+{
+ "overlap | version 2 + machines": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 1250,
+    "attack": 6,
+    "precision": 0.9241615443363344,
+    "recall": 0.6473765432098765,
+    "f1": 0.7613948534637277,
+    "plain_f1": 0.8177121534527003,
+    "phases": "6 of 8",
+    "best_size": 47,
+    "best_ordinary": 1
+   },
+   "shaw": {
+    "incidents": 1250,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 385
+ },
+ "overlap | one incident per alert": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 25845,
+    "attack": 54,
+    "precision": 1.0,
+    "recall": 0.018518518518518517,
+    "f1": 0.03636363636363636,
+    "plain_f1": 0.03636363636363636,
+    "phases": "1 of 8",
+    "best_size": 1,
+    "best_ordinary": 0
+   },
+   "shaw": {
+    "incidents": 25845,
+    "attack": 37,
+    "precision": 1.0,
+    "recall": 0.02702702702702703,
+    "f1": 0.052631578947368425,
+    "plain_f1": 0.052631578947368425,
+    "phases": "1 of 8",
+    "best_size": 1,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | time only, 15 min": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 63,
+    "attack": 5,
+    "precision": 0.7124375752198107,
+    "recall": 0.7816358024691358,
+    "f1": 0.7454342258309578,
+    "plain_f1": 0.7570038348107758,
+    "phases": "7 of 8",
+    "best_size": 59,
+    "best_ordinary": 11
+   },
+   "shaw": {
+    "incidents": 63,
+    "attack": 2,
+    "precision": 0.013985539308808779,
+    "recall": 0.8344594594594594,
+    "f1": 0.027510010875943812,
+    "plain_f1": 0.029664438141284253,
+    "phases": "7 of 8",
+    "best_size": 2199,
+    "best_ordinary": 2164
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | same machine, 1 h": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 422,
+    "attack": 11,
+    "precision": 0.9136585449662276,
+    "recall": 0.3499228395061728,
+    "f1": 0.5060378323429532,
+    "plain_f1": 0.4569258654362655,
+    "phases": "6 of 8",
+    "best_size": 28,
+    "best_ordinary": 0
+   },
+   "shaw": {
+    "incidents": 422,
+    "attack": 4,
+    "precision": 0.833684456928839,
+    "recall": 0.543918918918919,
+    "f1": 0.6583269996027545,
+    "plain_f1": 0.8049966830135622,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | version 1 + machines": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 1250,
+    "attack": 6,
+    "precision": 0.9241615443363344,
+    "recall": 0.6473765432098765,
+    "f1": 0.7613948534637277,
+    "plain_f1": 0.8177121534527003,
+    "phases": "6 of 8",
+    "best_size": 47,
+    "best_ordinary": 1
+   },
+   "shaw": {
+    "incidents": 1250,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 386
+ },
+ "overlap | same address, 1 h": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 4239,
+    "attack": 29,
+    "precision": 0.9198263888888889,
+    "recall": 0.1476851851851852,
+    "f1": 0.25450727445105814,
+    "plain_f1": 0.22351554876071786,
+    "phases": "4 of 8",
+    "best_size": 20,
+    "best_ordinary": 3
+   },
+   "shaw": {
+    "incidents": 4239,
+    "attack": 25,
+    "precision": 0.625,
+    "recall": 0.16891891891891891,
+    "f1": 0.26595744680851063,
+    "plain_f1": 0.23462602761807536,
+    "phases": "4 of 8",
+    "best_size": 91,
+    "best_ordinary": 78
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | time only, 15 min, routine apart": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 2757,
+    "attack": 5,
+    "precision": 0.8607745391886127,
+    "recall": 0.7816358024691358,
+    "f1": 0.8192985402230193,
+    "plain_f1": 0.8308379841937226,
+    "phases": "7 of 8",
+    "best_size": 50,
+    "best_ordinary": 2
+   },
+   "shaw": {
+    "incidents": 2757,
+    "attack": 5,
+    "precision": 0.925,
+    "recall": 0.2972972972972973,
+    "f1": 0.4499723604201216,
+    "plain_f1": 0.5596897605912415,
+    "phases": "4 of 8",
+    "best_size": 13,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | same machine, 1 h, routine apart": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 1301,
+    "attack": 11,
+    "precision": 0.946505376344086,
+    "recall": 0.3499228395061728,
+    "f1": 0.5109482265949638,
+    "plain_f1": 0.4630719743353106,
+    "phases": "6 of 8",
+    "best_size": 28,
+    "best_ordinary": 0
+   },
+   "shaw": {
+    "incidents": 1301,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "overlap | version 1": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 4022,
+    "attack": 25,
+    "precision": 0.4320098742534528,
+    "recall": 0.24739583333333331,
+    "f1": 0.3146203855978326,
+    "plain_f1": 0.2962928560185887,
+    "phases": "6 of 8",
+    "best_size": 342,
+    "best_ordinary": 318
+   },
+   "shaw": {
+    "incidents": 4022,
+    "attack": 17,
+    "precision": 0.46531547204824864,
+    "recall": 0.31906906906906907,
+    "f1": 0.3785586449176675,
+    "plain_f1": 0.3763734677423872,
+    "phases": "6 of 8",
+    "best_size": 958,
+    "best_ordinary": 937
+   }
+  },
+  "seconds": 420
+ },
+ "overlap | version 2": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 4057,
+    "attack": 26,
+    "precision": 0.4459041585753687,
+    "recall": 0.15868055555555555,
+    "f1": 0.23406585695433113,
+    "plain_f1": 0.20995669674374337,
+    "phases": "4 of 8",
+    "best_size": 315,
+    "best_ordinary": 298
+   },
+   "shaw": {
+    "incidents": 4057,
+    "attack": 18,
+    "precision": 0.483810531788473,
+    "recall": 0.18836336336336337,
+    "f1": 0.2711565553366469,
+    "plain_f1": 0.26300482259545577,
+    "phases": "4 of 8",
+    "best_size": 924,
+    "best_ordinary": 911
+   }
+  },
+  "seconds": 456
+ },
+ "russellmitchell | version 1 + machines": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 495,
+    "attack": 6,
+    "precision": 0.9241615443363344,
+    "recall": 0.6473765432098765,
+    "f1": 0.7613948534637277,
+    "plain_f1": 0.8177121534527003,
+    "phases": "6 of 8",
+    "best_size": 47,
+    "best_ordinary": 1
+   }
+  },
+  "seconds": 150
+ },
+ "russellmitchell | one incident per alert": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 9640,
+    "attack": 54,
+    "precision": 1.0,
+    "recall": 0.018518518518518517,
+    "f1": 0.03636363636363636,
+    "plain_f1": 0.03636363636363636,
+    "phases": "1 of 8",
+    "best_size": 1,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | time only, 15 min": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 50,
+    "attack": 5,
+    "precision": 0.8411321493570068,
+    "recall": 0.7816358024691358,
+    "f1": 0.8102933038644218,
+    "plain_f1": 0.8228251077888455,
+    "phases": "7 of 8",
+    "best_size": 50,
+    "best_ordinary": 2
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | same machine, 1 h": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 162,
+    "attack": 11,
+    "precision": 0.9136585449662276,
+    "recall": 0.3499228395061728,
+    "f1": 0.5060378323429532,
+    "plain_f1": 0.4569258654362655,
+    "phases": "6 of 8",
+    "best_size": 28,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | same address, 1 h": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 1484,
+    "attack": 29,
+    "precision": 0.9198263888888889,
+    "recall": 0.1476851851851852,
+    "f1": 0.25450727445105814,
+    "plain_f1": 0.22351554876071786,
+    "phases": "4 of 8",
+    "best_size": 20,
+    "best_ordinary": 3
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | time only, 15 min, routine apart": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 1135,
+    "attack": 6,
+    "precision": 0.9387326568054122,
+    "recall": 0.44830246913580246,
+    "f1": 0.6068140020876646,
+    "plain_f1": 0.6027615500649354,
+    "phases": "5 of 8",
+    "best_size": 32,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | same machine, 1 h, routine apart": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 526,
+    "attack": 11,
+    "precision": 0.946505376344086,
+    "recall": 0.3499228395061728,
+    "f1": 0.5109482265949638,
+    "plain_f1": 0.4630719743353106,
+    "phases": "6 of 8",
+    "best_size": 28,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "russellmitchell | version 1": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 2232,
+    "attack": 25,
+    "precision": 0.4398223742534528,
+    "recall": 0.24739583333333331,
+    "f1": 0.316668626051608,
+    "plain_f1": 0.29804801641604844,
+    "phases": "6 of 8",
+    "best_size": 342,
+    "best_ordinary": 318
+   }
+  },
+  "seconds": 174
+ },
+ "russellmitchell | version 2": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 2252,
+    "attack": 26,
+    "precision": 0.4537166585753687,
+    "recall": 0.15868055555555555,
+    "f1": 0.2351284747424008,
+    "plain_f1": 0.21076952760252426,
+    "phases": "4 of 8",
+    "best_size": 315,
+    "best_ordinary": 298
+   }
+  },
+  "seconds": 166
+ },
+ "russellmitchell | version 2 + machines": {
+  "attacks": {
+   "russellmitchell": {
+    "incidents": 495,
+    "attack": 6,
+    "precision": 0.9241615443363344,
+    "recall": 0.6473765432098765,
+    "f1": 0.7613948534637277,
+    "plain_f1": 0.8177121534527003,
+    "phases": "6 of 8",
+    "best_size": 47,
+    "best_ordinary": 1
+   }
+  },
+  "seconds": 156
+ },
+ "shaw | version 1 + machines": {
+  "attacks": {
+   "shaw": {
+    "incidents": 755,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 242
+ },
+ "shaw | one incident per alert": {
+  "attacks": {
+   "shaw": {
+    "incidents": 16205,
+    "attack": 37,
+    "precision": 1.0,
+    "recall": 0.02702702702702703,
+    "f1": 0.052631578947368425,
+    "plain_f1": 0.052631578947368425,
+    "phases": "1 of 8",
+    "best_size": 1,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | time only, 15 min": {
+  "attacks": {
+   "shaw": {
+    "incidents": 76,
+    "attack": 2,
+    "precision": 0.03476011823556162,
+    "recall": 0.8344594594594594,
+    "f1": 0.06674012002930475,
+    "plain_f1": 0.046873479586864775,
+    "phases": "7 of 8",
+    "best_size": 2199,
+    "best_ordinary": 2164
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | same machine, 1 h": {
+  "attacks": {
+   "shaw": {
+    "incidents": 260,
+    "attack": 4,
+    "precision": 0.833684456928839,
+    "recall": 0.543918918918919,
+    "f1": 0.6583269996027545,
+    "plain_f1": 0.8049966830135622,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | same address, 1 h": {
+  "attacks": {
+   "shaw": {
+    "incidents": 2784,
+    "attack": 25,
+    "precision": 0.625,
+    "recall": 0.16891891891891891,
+    "f1": 0.26595744680851063,
+    "plain_f1": 0.23462602761807536,
+    "phases": "4 of 8",
+    "best_size": 91,
+    "best_ordinary": 78
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | time only, 15 min, routine apart": {
+  "attacks": {
+   "shaw": {
+    "incidents": 1692,
+    "attack": 5,
+    "precision": 0.9375,
+    "recall": 0.2972972972972973,
+    "f1": 0.4514363885088919,
+    "plain_f1": 0.5605905210394788,
+    "phases": "4 of 8",
+    "best_size": 13,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | same machine, 1 h, routine apart": {
+  "attacks": {
+   "shaw": {
+    "incidents": 775,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 0
+ },
+ "shaw | version 1": {
+  "attacks": {
+   "shaw": {
+    "incidents": 2038,
+    "attack": 17,
+    "precision": 0.47156547204824867,
+    "recall": 0.31906906906906907,
+    "f1": 0.38061063195877914,
+    "plain_f1": 0.38142813813040466,
+    "phases": "6 of 8",
+    "best_size": 958,
+    "best_ordinary": 937
+   }
+  },
+  "seconds": 274
+ },
+ "shaw | version 2": {
+  "attacks": {
+   "shaw": {
+    "incidents": 2053,
+    "attack": 18,
+    "precision": 0.490060531788473,
+    "recall": 0.18836336336336337,
+    "f1": 0.27212912363193126,
+    "plain_f1": 0.26503677300176715,
+    "phases": "4 of 8",
+    "best_size": 924,
+    "best_ordinary": 911
+   }
+  },
+  "seconds": 267
+ },
+ "shaw | version 2 + machines": {
+  "attacks": {
+   "shaw": {
+    "incidents": 755,
+    "attack": 5,
+    "precision": 1.0,
+    "recall": 0.5405405405405406,
+    "f1": 0.7017543859649124,
+    "plain_f1": 0.82991452991453,
+    "phases": "5 of 8",
+    "best_size": 31,
+    "best_ordinary": 0
+   }
+  },
+  "seconds": 246
+ }
+}

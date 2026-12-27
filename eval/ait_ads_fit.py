@@ -148,7 +148,7 @@ def engine(rows, raw, config):
         if len(r["tactics"]) == 1:  # several tactics for one rule: unknown which one
             ATTACK_TAGS[r["rule"][:100]] = SimpleNamespace(tactic=r["tactics"][0].lower().replace(" ", "-"), technique=None)
         event = SecurityEvent(timestamp=datetime.fromtimestamp(r["time"], timezone.utc), source=r["tool"], event_type=kind, username=user, source_ip=ip,
-                              resource=r["host"], severity="medium", metadata_json={})
+                              resource=r["host"], severity="medium", metadata_json={"host": r["host"]})
         db.add(event)
         db.flush()
         d = Detection(event_id=event.id, rule_name=r["rule"][:100], description=r["rule"], severity="medium", confidence_score=0.5)

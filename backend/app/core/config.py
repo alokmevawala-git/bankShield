@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     CORRELATION_ENABLED: bool = True
     # Rules that group alerts into incidents: 1 as evaluated in P8, 2 with the additions for banking (improvement/CORRELATION_DESIGN.md).
     CORRELATION_VERSION: int = Field(1, ge=1, le=2)
+    # For alerts of network tools: the machine that an event names ("host" in its metadata) links alerts too. The bank does not need it.
+    CORRELATION_MACHINES: bool = False
     # Addresses that never link alerts, such as your own proxies or NAT gateways.
     CORRELATION_IGNORED_IPS: List[str] = []
     # Addresses or networks that are never blocked, by the system or by hand: your own servers, proxies and offices.
