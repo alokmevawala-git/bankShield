@@ -5,7 +5,7 @@
 - A1 account takeover, A2 password spraying, A3 insider, A4 structuring and mules, A5 web attack. *Payloads* change A5 and hide the name of the scanner; *reversed order* changes A1 and A5. The other attacks of those streams are as before.
 - The three speeds are the attacker's choice to slow down: 1, 24 and 720 times slower.
 - An attack counts as found when at least one alert or ticket belongs to it. That does not mean that every step was seen.
-- Seeds 21 to 30, used for nothing else. Simple count: 5 in 720 h. Code version `308c732a401b`.
+- Seeds 21 to 30, used for nothing else. Simple count: 5 in 720 h. Code version `b458304316d2`.
 
 ## Attacks found
 
