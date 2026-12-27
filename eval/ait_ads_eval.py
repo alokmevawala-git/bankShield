@@ -182,12 +182,13 @@ def one(job):
     return name, method, measure(rows, cluster), round(time.perf_counter() - start)
 
 
-def compare(scenarios, out, workers):
-    start, found = time.time(), {}
+def compare(scenarios, out, workers, resume=False):
+    """resume: keep the results that an interrupted run saved, and compute only the missing ones."""
+    start, found = time.time(), json.loads(out.read_text(encoding="utf-8")) if resume and out.exists() else {}
     for s in scenarios:
         prepared(s)
     # The slowest first
-    jobs = [(n, scenarios, m) for n in (OVERLAP, *scenarios) for m in (OLD1, NEW1, OLD2, NEW2, *SIMPLE)]
+    jobs = [(n, scenarios, m) for n in (OVERLAP, *scenarios) for m in (OLD1, NEW1, OLD2, NEW2, *SIMPLE) if f"{n} | {m}" not in found]
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as pool:
         for job in as_completed([pool.submit(one, j) for j in jobs]):
             name, method, result, seconds = job.result()
@@ -230,7 +231,7 @@ def final(workers):
     target = RESULTS / "ait_ads_final.json"
     if target.exists():
         raise SystemExit("The final run was done already. It is not repeated.")
-    found = compare(UNSEEN, CACHE / "final.json", workers)
+    found = compare(UNSEEN, CACHE / "final.json", workers, resume=True)
     target.write_text(json.dumps({"git_sha": git_sha(), "scenarios": UNSEEN, "results": found}, indent=1) + "\n", encoding="utf-8")
     text = report(found, UNSEEN)
     (RESULTS / "ait_ads_final.md").write_text(HEAD + text + "\n", encoding="utf-8")

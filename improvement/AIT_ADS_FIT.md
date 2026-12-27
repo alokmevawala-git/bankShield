@@ -126,6 +126,8 @@ BCubed F1, each attack step counting the same. "Both at once": the two recording
 | Expected | Better than "same machine" by about 10 points; versions 1 and 2 clearly worse; "time only" very different from network to network |
 | Afterwards | Nothing is tuned and nothing is run again. If ours loses, that is the result |
 
+**Interruption:** the program that ran the final evaluation was closed after 17 minutes, with 52 of 70 results saved. The 18 missing ones were computed afterwards with the same rules, settings and data (only the script learned to continue). No saved result was computed again or replaced.
+
 **Limits known before:** the six attacks follow one plan, in one kind of simulated company network, not a bank. The routine rule was found on data from the same authors. Putting recordings on the same days joins separate networks; it is not several attackers inside one network. Every alert may open an incident, without the risk score.
 
 ## Repeat it
