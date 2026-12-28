@@ -111,9 +111,9 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
 
 | Role | Username | Password | Operational Capabilities |
 | :--- | :--- | :--- | :--- |
-| **SOC Analyst** | `analyst` | `AnalystPass123!` | Ingest telemetry, triage incidents, quarantine & unblock threat IPs, view feeds |
-| **SOC Manager** | `manager` | `ManagerPass123!` | Approve ticket containment & resolution (`RESOLVED` $\rightarrow$ `CLOSED`), manage GRC controls |
-| **Administrator** | `admin` | `AdminPass123!` | Full unrestricted administrative access and system configuration |
+| **SOC Analyst** | `analyst` | `AnalystPass123!` | Triage and judge incidents, quarantine & unblock threat IPs, view feeds |
+| **SOC Manager** | `manager` | `ManagerPass123!` | As analyst, and also resolve and close incidents, read and check the audit log |
+| **Administrator** | `admin` | `AdminPass123!` | Same rights as the manager in the console |
 | **Customer** | `demo_user` | `UserPass123!` | Standard retail banking user (demonstrates RBAC restrictions) |
 
 At the first login the console shows a key for an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis). Every later login asks for its six-digit code. Lost phone: `python scripts/mfa.py reset USERNAME`. Details: [docs/04](docs/04-auth-and-rbac.md).
@@ -132,7 +132,7 @@ At the first login the console shows a key for an authenticator app on your phon
                                              ▼
 +-----------------------------------------------------------------------------------------+
 | [Phase 11] Perimeter IPS Firewall Middleware (FastAPI / Starlette)                       |
-|   • Sub-millisecond in-memory cache lookup (< 0.1 ms latency)                           |
+|   • Block list in memory: about 0.7 ms per request (lab/results/p8_load.md)             |
 |   • Drops blacklisted IPs immediately with HTTP 403 Forbidden (SECURITY_QUARANTINE)     |
 |   • Whitelists operational probes (/health, /docs, /openapi.json)                       |
 +-----------------------------------------------------------------------------------------+
@@ -184,7 +184,7 @@ At the first login the console shows a key for an authenticator app on your phon
                                              ▼
 +-----------------------------------------------------------------------------------------+
 | React SOC Analyst Console (http://localhost:5173)                                       |
-|   • 7 Operations Views: Overview, Events, Detections, Incidents, IPS Defense, Audit, GRC |
+|   • 8 views: Overview, Events, Detections, Incidents, IPS, Audit, GRC, Lab Results      |
 +-----------------------------------------------------------------------------------------+
 ```
 

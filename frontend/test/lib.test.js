@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildGraph, buildTimeline, duration, reasonText, ruleName } from '../src/lib/chain.js';
+import { readableDetail } from '../src/lib/errors.js';
 import { parseInline, parseMarkdown } from '../src/lib/markdown.js';
 import { ticks } from '../src/lib/scale.js';
 
@@ -55,4 +56,10 @@ test('axis steps', () => {
   assert.deepEqual(ticks(0), [0, 1]);
   assert.deepEqual(ticks(3), [0, 1, 2, 3]);
   assert.deepEqual(ticks(437), [0, 200, 400, 600]);
+});
+
+test('an explanation of the server is always text', () => {
+  assert.equal(readableDetail('No such incident'), 'No such incident');
+  assert.equal(readableDetail([{ type: 'x', loc: ['body', 'reason'], msg: 'too long' }, { msg: 'wrong' }]), 'reason: too long; input: wrong');
+  assert.equal(readableDetail(undefined), undefined);
 });

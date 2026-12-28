@@ -19,7 +19,7 @@ def _to_dict(detection: Detection) -> dict:
 
 @router.get("", status_code=status.HTTP_200_OK)
 def list_detections(
-    skip: int = Query(0, ge=0),
+    skip: int = Query(0, ge=0, le=1_000_000_000),
     limit: int = Query(50, ge=1, le=200),
     severity: Optional[str] = None,
     rule_name: Optional[str] = None,

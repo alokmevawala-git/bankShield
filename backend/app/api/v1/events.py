@@ -66,7 +66,7 @@ def ingest_security_event(
 
 @router.get("", response_model=List[SecurityEventOut])
 def list_security_events(
-    skip: int = Query(0, ge=0),
+    skip: int = Query(0, ge=0, le=1_000_000_000),
     limit: int = Query(50, ge=1, le=500),
     event_type: Optional[str] = None,
     severity: Optional[str] = None,

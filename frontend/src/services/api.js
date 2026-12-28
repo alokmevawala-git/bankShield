@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { readableDetail } from '../lib/errors';
 
 // The same host as the page: a page on 127.0.0.1 would not get the session cookie of "localhost".
 const api = axios.create({
@@ -53,6 +54,9 @@ const showHidden = (value) => {
 
 api.interceptors.response.use((response) => ({ ...response, data: showHidden(response.data) }), async (error) => {
   const { config, response } = error;
+  if (response?.data?.detail) {
+    response.data.detail = readableDetail(response.data.detail);
+  }
   const isLogin = /^\/auth\/(login|mfa|session)/.test(config?.url ?? '');
   if (response?.status !== 401 || isLogin || config.retried) {
     throw error;

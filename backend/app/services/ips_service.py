@@ -23,12 +23,15 @@ def is_protected(ip_address: str) -> bool:
     networks = [ipaddress.ip_network(n, strict=False) for n in settings.QUARANTINE_ALLOW_LIST]
     return any(address in n for n in networks if n.version == address.version)
 
+AUTOMATIC = "SOAR-Auto-IPS"
+
+
 class IPSService:
     @staticmethod
     def quarantine_ip(
         ip_address: str,
         reason: str,
-        quarantined_by: str = "SOAR-Auto-IPS",
+        quarantined_by: str = AUTOMATIC,
         expires_in_hours: Optional[int] = 2,
         source_detection_id: Optional[int] = None,
         incident_id: Optional[int] = None,
@@ -53,6 +56,10 @@ class IPSService:
         db.execute(insert.values(ip_address=ip_address, reason=reason, quarantined_by=quarantined_by, is_active=True, created_at=now).on_conflict_do_nothing())
         record = db.scalars(select(BlockedIP).where(BlockedIP.ip_address == ip_address)
                             .with_for_update().execution_options(populate_existing=True)).one()
+        by_a_person = record.is_active and record.quarantined_by not in (AUTOMATIC, quarantined_by)
+        if quarantined_by == AUTOMATIC and by_a_person and (record.expires_at is None or record.expires_at > expires_at):
+            db.commit()  # a person decided on a longer block; an automatic one must not shorten it
+            return record
         record.is_active = True
         record.reason = reason
         record.quarantined_by = quarantined_by

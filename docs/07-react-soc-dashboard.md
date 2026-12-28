@@ -19,7 +19,7 @@ npm install lucide-react axios clsx tailwindcss   # Recommended UI utilities
 npm run dev
 ```
 
-The frontend development server runs at `http://localhost:5173`, proxying API requests to FastAPI on `http://localhost:8000`.
+The frontend development server runs at `http://localhost:5173`. The browser sends API requests directly to FastAPI on port 8000 of the same host.
 
 ---
 

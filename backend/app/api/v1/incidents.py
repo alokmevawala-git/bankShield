@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 from typing import List, Literal, Optional
 
@@ -23,9 +23,16 @@ class VerdictRequest(BaseModel):
 class NoteCreateRequest(BaseModel):
     note: str
 
+    @field_validator("note")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("the note is empty")
+        return v
+
 @router.get("")
 def list_incidents(
-    skip: int = Query(0, ge=0),
+    skip: int = Query(0, ge=0, le=1_000_000_000),
     limit: int = Query(50, ge=1, le=200),
     status: Optional[str] = None,
     severity: Optional[str] = None,

@@ -291,7 +291,7 @@ export default function IpsView() {
                       {new Date(record.created_at).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-400">
-                      {record.expires_at ? new Date(record.expires_at).toLocaleTimeString() : 'Permanent'}
+                      {record.expires_at ? new Date(record.expires_at).toLocaleString() : 'Permanent'}
                     </td>
                     <td className="py-3 px-4 text-right">
                       {record.is_active ? (

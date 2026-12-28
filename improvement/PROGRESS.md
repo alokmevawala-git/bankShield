@@ -19,7 +19,7 @@
 | Step | Result | File |
 |---|---|---|
 | 8.1 | Re-run with 10 seeds on the frozen code: identical to the stored results | `lab/results/risk.*`, `correlation.*`, `multiseed_p8.*` |
-| 8.2 | Attackers who stay just under every limit: alerts alone find 62/42/20% of the attacks (fast, normal, low-and-slow; without adapting 100/100/80%), with accumulated risk 86/62/40%. Changing addresses: 96/96/62%, with risk 96/96/82%. Disguised payloads cost alerts, but no whole attack was missed | `p8_adaptive.md` |
+| 8.2 | Attackers who stay just under every limit: alerts alone find 62/42/20% of the attacks (fast, normal, low-and-slow; without adapting 100/100/80%), with accumulated risk 86/62/40% (a simple count does better at low-and-slow: 52%). Changing addresses: 96/96/62%, with risk 96/96/82%. Disguised payloads cost alerts, but no whole attack was missed | `p8_adaptive.md` |
 | 8.2 | Correlation helps against changing addresses (F1 +24 to +59 points over grouping by address). **Tactic order does harm** when the steps are reversed (4.8 to 9.7 points, G34) | `p8_adaptive.md` |
 | 8.3 | **RQ1: no difference** between the engine and grouping by source address (-0.2 points, p 0.83). RQ2: +17.5 points against alerts alone (p 0.006), +3.0 against a simple count (p 0.008) | `p8_significance.md` |
 | 8.4 | Sweep of the ticket limit and precision-recall, two charts. The limit was not changed | `p8_sweep.md`, `.svg`, `p8_precision_recall.svg` |
@@ -33,14 +33,16 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 
 **Done on 2026-12-28, all three with data by other people:**
 - **(A) False alarms on public web traffic:** 43 per 10,000 ordinary requests, nearly all from the SQL rule. `WEB_FALSE_ALARMS.md`. No rule changed (G71 is a possible change).
-- **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
+- **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Always say with it: "time only" with our own routine rule reaches 60%, and the difference to that (+9.0) is not clear. Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
 - **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
+
+**Review of the whole project, in progress (2026-12-29):** findings, status and what is left are in `improvement/PROJECT_REVIEW.md`; go on there. Done: backend and demo bank read, security, main results, links; 11 faults fixed. Left: console in the browser, the rest of the first-time setup (M4 blocks it, the user decides), `lab/` to `deploy/`, old documents. A fresh clone for the setup check is in `E:\bsreview` (ports 5441, 8010, 8110, 5183); remove it at the end.
 
 **Next step (decided by the user on 2026-12-29):** a check of the whole project in a new session: code, security, results in the documents, console, old documents, first-time setup. Findings go into `improvement/PROJECT_REVIEW.md`. Clear faults that change no result are fixed at once with a test; changes to detection, stored results, the look of the console, and deleting files are the user's decision. **No new features after that.** The thesis (P9) waits until the user says so; do not bring it up.
 
 **New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). Not tried: the login with a phone, and `start.sh` in the VM (syntax checked only).
 
-**For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
+**For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks, with the strongest rival at 60% beside it; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
 
 **Computer:** 16 GB of memory, 12 cores. Long runs: measure the memory of one job first (I44).
 
@@ -102,7 +104,7 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 45 s in total; two runs of the same file may overlap):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (675 pass, about 50 s in five parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (693 pass, about 80 s in four parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
 - Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (207 pass in total, about 75 s in parallel)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
@@ -118,7 +120,7 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 675/675, lab/eval/demobank/attacks 207/207, console 7/7 (Windows, 2026-12-28, code of G73). The version before G69 also passed in the VM (Ubuntu) |
+| Status | Backend 693/693, lab/eval/demobank/attacks 207/207, console 8/8 (Windows, 2026-12-29, with the fixes of the review). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -250,6 +252,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I42 | 2026-12-28 | P7 | The ignore rule `lib/` (meant for Python builds) also hid `frontend/src/lib` from git | The pushed console would not have built. Found in `git status` before the commit | Resolved 2026-12-28 | Exception in `.gitignore`; built from the committed files only |
 | I43 | 2026-12-28 | P7 | `attacks/correlate.py` also counted incidents that were merged into others | The live report showed 20 incidents for password spraying instead of 1 | Resolved 2026-12-28 | Counts only visible incidents; live runs repeated |
 | I44 | 2026-12-28 | G69 | The final run on AIT-ADS used up the memory (up to 10 GB for each of several processes, 16 GB in the computer); Windows crashed twice. Python's automatic clean-up was off for speed | Clean-up every 500 alerts: 110 MB, same result. **Before a long run, measure the memory of one job and multiply** |
+| I45 | 2026-12-29 | Review | Windows Application Control blocks the new `pip.exe` in a fresh clone, so `deploy/windows/setup.ps1` stops at line 28 | First-time setup fails on this computer | Open | The user decides (M4 in `PROJECT_REVIEW.md`) |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
 Status values: Open, Workaround, Resolved.
@@ -512,3 +515,4 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | P2 2.6, 2.8 | Live replay reads detections and incidents from PostgreSQL; safe live DB reset (tested); live equals offline on all campaigns (seed 1, fast). Found I11. Commit `3fc4953`. | |
 | 2026-12-26 | P0 0.1 to 0.6 | Private PostgreSQL cluster (`pg-local.ps1`), fixed missing `blocked_ips` table (25/25 tests), ran the simulations on a clean DB, froze dependencies, demo-credential notices, re-check found and fixed `setup.ps1` and CI bugs (no seed step, `psql` on PATH). Commit `d872dca`. | |
 | 2026-12-26 | Planning and first build | Review, research, plan v2. Windows toolchain, P1 corpus and baseline (270 samples), P2 lab with offline replay and coverage at three speeds, Windows-first docs and scripts, demo bank (P2b) added to the plan. Commits `5b2c1b7`, `910a7d5`, `557c76b`. | |
+| 2026-12-29 | Review, part 1 | Checked the backend, the demo bank, security, main results and links. Fixed M1 to M3 and S1 to S9 with 19 new tests. The failed login of the user was the stopped demo, not a fault. Handed over at 71% context. | Fresh setup stops at `pip.exe` (I45) |

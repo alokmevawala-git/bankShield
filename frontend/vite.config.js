@@ -11,11 +11,5 @@ export default defineConfig({
   server: {
     host: '127.0.0.1', // the start scripts set another one with BIND_HOST
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true,
-      }
-    }
   }
 })

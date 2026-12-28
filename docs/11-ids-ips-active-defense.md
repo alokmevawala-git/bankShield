@@ -28,7 +28,7 @@ The IDS/IPS vertical adds:
 +-------------------------------------------------------------------------------+
 | Perimeter IPS Middleware (app/core/middleware.py)                             |
 |  - Checks thread-safe in-memory cache: IPSFirewallCache                       |
-|  - Zero database latency overhead (< 0.1 ms)                                  |
+|  - No database query per request (about 0.7 ms, lab/results/p8_load.md)       |
 +-------------------------------------------------------------------------------+
          │                                                       │
          │ (IP Quarantined)                                      │ (Clean IP)
