@@ -183,7 +183,8 @@ At the first login the console shows a QR code (and the key as text) for an auth
                                              ▼
 +-----------------------------------------------------------------------------------------+
 | React SOC Analyst Console (http://localhost:5173)                                       |
-|   • 8 views: Overview, Events, Detections, Incidents, IPS, Audit, GRC, Lab Results      |
+|   • 8 pages: Overview, Incidents, Alerts, Events, Blocked addresses, Audit log,         |
+|     Compliance, Lab results                                                             |
 +-----------------------------------------------------------------------------------------+
 ```
 

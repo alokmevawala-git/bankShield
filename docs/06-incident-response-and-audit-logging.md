@@ -76,7 +76,7 @@ A change to the log is not prevented, but it is noticed.
 
 1. **Hash chain.** Each row stores a SHA-256 hash of its own columns plus the hash of the row before it. Changing, deleting, inserting or moving a row breaks the chain. All rows are chained in one place (`backend/app/models/audit.py`) when a transaction commits; a row that goes around it has no hash and is refused by the database. A lock keeps parallel writers in one chain.
 2. **Signed digests outside the database.** Someone who can write to the database could calculate every hash again. So after each commit the application adds a signed line (Ed25519) to a file in `audit-digests/`: "I wrote rows 41 to 42, and row 42 has this hash". A rebuilt or shortened log no longer fits the file, and a row added directly in the database has no signature.
-3. **Check.** `GET /api/v1/audit/verify` (manager and administrator only), the Audit Trail page and `python scripts/audit_log.py verify` give one of three results:
+3. **Check.** `GET /api/v1/audit/verify` (manager and administrator only), the Audit log page and `python scripts/audit_log.py verify` give one of three results:
 
 | Result | Meaning |
 |---|---|

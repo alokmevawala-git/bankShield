@@ -42,7 +42,9 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 
 The 23 old files of the first build (`plan/`, old `scripts/*.sh`, `docs/09` and two more) are deleted; they stay in the Git history (last in `4abe519`).
 
-**Next step:** the user decides whether the effect of the SQL change is measured on new data. Still open: the console on a real phone; the user deletes the test copy `E:\bsreview`.
+**New look of the console (2026-12-29, the user chose "A: light"):** light pages, side menu, larger text, new page names (Alerts, Events, Blocked addresses, Audit log, Compliance), Overview starts with the most urgent incidents, no fixed heights on the Incidents page. Colours in `frontend/src/index.css`, see `docs/07`. Backend not changed. Seen in the VM on all pages, also at phone size. Then, at the user's wish: navy and blue instead of green, IBM Plex as the font (files in the project, no new package), a bank-in-a-shield sign, the side menu in groups (Monitoring, Protection, Records). Green is only the state "fine". The blue look was checked with sample data on all pages and at phone size, not against the real server. Tests on 2026-12-29 (backend, lab and demo bank before the blue look, which changed only the console): backend 715, lab and eval 88, demo bank and attacks 120 (1 skipped), console 12, build and lint without errors. The local database was found stopped; it was started again for the tests and left running.
+
+**Next step:** open, the user says what comes next. The effect of the SQL change is not measured (user's decision, 2026-12-29; do not ask again). Still open: the console on a real phone; the user deletes the test copy `E:\bsreview` (checked on 2026-12-29: nothing in it is missing here; Claude's deletion is blocked by a safety check).
 
 Standing wish: no new features. The thesis (P9) waits until the user says so; do not bring it up, and do not ask for the deadline.
 
@@ -126,7 +128,7 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 715/715, lab/eval/demobank/attacks 208/208, console 8/8 (Windows, 2026-12-29, with the fixes of the review and the two rule changes). The version before G69 also passed in the VM (Ubuntu) |
+| Status | Backend 715/715, lab/eval/demobank/attacks 208/208, console 12/12 (Windows, 2026-12-29, with the fixes of the review and the two rule changes). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -396,6 +398,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-29 | The console is light, with a side menu. | User's choice of three drawn designs. Easier to read on a projector and in print. |
 | 2026-12-29 | The SQL rule leaves out the privacy code of advertising services; transfers without a user name are not counted as one person. No stored result was run again. | User's decision. The code is one exact, published format, so almost no attack is lost. |
 | 2026-12-29 | The running system uses version 2 of the grouping rules, set in the start scripts. The default in the code stays 1, for tests and experiments. | User's choice. Version 2 was 93 to 97% against 60 to 78% on new lab attacks, and stored results stay repeatable. |
 | 2026-12-29 | Next: a double-click demo file for Windows, then a check of the whole project in a new session. No new features after that. | User's choice. |
@@ -470,6 +473,8 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-29 | Blue bank look | Navy and blue, IBM Plex, new sign, grouped menu. Committed and pushed together with the light look. | |
+| 2026-12-29 | New look of the console | Light design after the rules of the skill Impeccable (read, not installed), all pages and the login, checked in the VM with test data. | |
 | 2026-12-29 | After the review | Dates in the console, two rule changes with 19 tests, Linux scripts in the VM, console at phone size, 23 old files deleted. Committed and pushed at the user's wish. | |
 | 2026-12-29 | Review, part 2 | Console in the browser (all pages, three roles, computer and phone size), the code not read before, numbers, documents, first-time setup in a clean copy. Fixed M4 to M7 and S11 to S19 with 5 new tests. | Open points for the user in `PROJECT_REVIEW.md` |
 | 2026-12-29 | QR code for the login | At the user's wish, an exception to "no new features". The QR code was read back from the page and a login with it worked on a throwaway server. | Later the same day the user logged in as `analyst` and `manager` with a real phone |

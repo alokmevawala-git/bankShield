@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { buildGraph, distinct, duration, reasonText, ruleName, tacticName } from '../lib/chain';
 
-const NODE = { width: 168, height: 58 };
-const COLUMN = 224;
-const ROW = 84;
+const NODE = { width: 176, height: 64 };
+const COLUMN = 232;
+const ROW = 90;
 const TOP = 34;
-const EDGE = '#64748b';
-const PATH = '#338ced';
+const EDGE = '#8593ab';
+const PATH = '#1b4f9c';
 
 function curve(a, b) {
   const middle = (n) => n.y + NODE.height / 2;
@@ -56,7 +56,7 @@ export default function AttackGraph({ chain }) {
             ))}
           </defs>
           {graph.columns.map((c, i) => (
-            <text key={c.tactic ?? 'none'} x={i * COLUMN + 2} y={14} className="fill-slate-400 text-[11px] font-semibold capitalize">{i + 1}. {tacticName(c.tactic)}</text>
+            <text key={c.tactic ?? 'none'} x={i * COLUMN + 2} y={14} className="fill-muted text-[13px] font-medium capitalize">{i + 1}. {tacticName(c.tactic)}</text>
           ))}
           {[...graph.edges].sort((a, b) => a.onPath - b.onPath).map((e) => (
             <path key={e.key} d={curve(graph.at.get(e.from.key), graph.at.get(e.to.key))} fill="none" stroke={e.onPath ? PATH : EDGE} strokeWidth={e.onPath ? 2.5 : 1.5}
@@ -67,16 +67,16 @@ export default function AttackGraph({ chain }) {
           {[...graph.at.values()].map((n) => (
             <foreignObject key={n.key} x={n.x} y={n.y} width={NODE.width} height={NODE.height}>
               <button type="button" onClick={() => setSelected(selected === n.key ? null : n.key)} aria-pressed={selected === n.key}
-                className={`w-full h-full text-left px-2.5 py-1.5 rounded-lg border bg-slate-950 transition ${selected === n.key ? 'border-sky-400' : 'border-slate-700 hover:border-slate-500'}`}>
-                <div className="text-[11px] leading-tight font-semibold text-slate-100 line-clamp-2">{ruleName(n.rule)}</div>
-                <div className="text-[10px] text-slate-400">{n.alerts.length} {n.alerts.length === 1 ? 'alert' : 'alerts'}</div>
+                className={`w-full h-full text-left px-2.5 py-1.5 rounded-lg border transition-colors focus-visible:-outline-offset-2 ${selected === n.key ? 'border-brand bg-brand-tint' : 'border-[#c0cadb] bg-panel hover:bg-well'}`}>
+                <div className="text-[13px] leading-tight font-medium text-ink line-clamp-2">{ruleName(n.rule)}</div>
+                <div className="text-xs text-muted">{n.alerts.length} {n.alerts.length === 1 ? 'alert' : 'alerts'}</div>
               </button>
             </foreignObject>
           ))}
         </svg>
       </div>
 
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-400">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1.5"><svg width="22" height="4"><path d="M0,2 H22" stroke={PATH} strokeWidth="2.5" /></svg>Main path</span>
         <span className="flex items-center gap-1.5"><svg width="22" height="4"><path d="M0,2 H22" stroke={EDGE} strokeWidth="1.5" /></svg>Joined</span>
         <span className="flex items-center gap-1.5"><svg width="22" height="4"><path d="M0,2 H22" stroke={EDGE} strokeWidth="1.5" strokeDasharray="4 4" /></svg>Weak hint only</span>
@@ -84,23 +84,23 @@ export default function AttackGraph({ chain }) {
       </div>
 
       {node && (
-        <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1.5">
-          <div className="font-semibold text-slate-100">{ruleName(node.rule)}</div>
-          <div className="text-slate-400">
+        <div className="p-4 bg-well rounded-lg space-y-1 text-soft">
+          <div className="font-medium text-ink">{ruleName(node.rule)}</div>
+          <div className="text-muted">
             {new Date(node.first).toLocaleString()}{node.last > node.first && `, for ${duration(node.last - node.first)}`}
           </div>
-          <div className="text-slate-300 break-words">Addresses: <span className="font-mono">{distinct(node.alerts, 'source_ip').slice(0, 12).join(', ') || 'none'}</span></div>
-          <div className="text-slate-300 break-words">Users: <span className="font-mono">{distinct(node.alerts, 'username').slice(0, 12).join(', ') || 'none'}</span></div>
-          <div className="text-slate-300 break-words">Latest alert: {node.alerts.at(-1).description}</div>
+          <div className="break-words">Addresses: <span>{distinct(node.alerts, 'source_ip').slice(0, 12).join(', ') || 'none'}</span></div>
+          <div className="break-words">Users: <span>{distinct(node.alerts, 'username').slice(0, 12).join(', ') || 'none'}</span></div>
+          <div className="break-words">Latest alert: {node.alerts.at(-1).description}</div>
         </div>
       )}
 
       {listed.length > 0 && (
-        <details className="text-xs" open={Boolean(node)}>
-          <summary className="cursor-pointer text-slate-300 font-semibold">Why these alerts belong together ({listed.length})</summary>
-          <ul className="mt-2 space-y-1 text-slate-400">
+        <details open={Boolean(node)}>
+          <summary className="w-fit font-medium text-soft hover:text-ink">Why these alerts belong together ({listed.length})</summary>
+          <ul className="mt-2 space-y-1 text-muted">
             {listed.map((e) => (
-              <li key={e.key}><span className="text-slate-200">{ruleName(e.from.rule)}</span> to <span className="text-slate-200">{ruleName(e.to.rule)}</span>: {reasonText(e.kinds)}{!e.strong && ' (weak hint)'}</li>
+              <li key={e.key}><span className="text-ink">{ruleName(e.from.rule)}</span> to <span className="text-ink">{ruleName(e.to.rule)}</span>: {reasonText(e.kinds)}{!e.strong && ' (weak hint)'}</li>
             ))}
           </ul>
         </details>

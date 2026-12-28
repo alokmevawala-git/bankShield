@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ticks } from '../lib/scale';
 
-const HEIGHT = 132;
+const HEIGHT = 150;
 const LEFT = 44;
 const RIGHT = 10;
 const TOP = 8;
-const BOTTOM = 20;
-const GRID = '#1e293b';
-const AXIS = '#475569';
-const SURFACE = '#0f172a';
+const BOTTOM = 24;
+const GRID = '#e3e8f0';
+const AXIS = '#95a2b8';
+const SURFACE = '#ffffff';
 
 const clock = (iso, step) => new Date(iso).toLocaleString([], step >= 10800 ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
 
@@ -64,10 +64,10 @@ export default function TimeChart({ title, series, keys, step, kind = 'area', ma
 
   return (
     <figure className="m-0">
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 text-xs font-semibold text-slate-200 mb-1">
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 font-medium text-ink mb-2">
         <span>{title}</span>
         {keys.length > 1 && (
-          <span className="flex gap-3 font-normal text-[11px] text-slate-400">
+          <span className="flex gap-3 font-normal text-xs text-muted">
             {keys.map((k) => <span key={k.key} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: k.color }} />{k.label}</span>)}
           </span>
         )}
@@ -78,10 +78,10 @@ export default function TimeChart({ title, series, keys, step, kind = 'area', ma
           {marks.map((m) => (
             <g key={m}>
               <line x1={LEFT} x2={width - RIGHT} y1={y(m)} y2={y(m)} stroke={m === 0 ? AXIS : GRID} />
-              <text x={LEFT - 6} y={y(m) + 3.5} textAnchor="end" className="fill-slate-400 text-[10px] tabular-nums">{format(m)}</text>
+              <text x={LEFT - 6} y={y(m) + 3.5} textAnchor="end" className="fill-muted text-[12px] tabular-nums">{format(m)}</text>
             </g>
           ))}
-          {labels.map((i, n) => <text key={i} x={x(i)} y={HEIGHT - 5} textAnchor={['start', 'middle', 'end'][n]} className="fill-slate-400 text-[10px]">{clock(series[i].time, step)}</text>)}
+          {labels.map((i, n) => <text key={i} x={x(i)} y={HEIGHT - 5} textAnchor={['start', 'middle', 'end'][n]} className="fill-muted text-[12px]">{clock(series[i].time, step)}</text>)}
           {kind === 'stack' ? stack() : area()}
           {shown && (
             <>
@@ -91,9 +91,9 @@ export default function TimeChart({ title, series, keys, step, kind = 'area', ma
           )}
         </svg>
         {shown && (
-          <div className="absolute top-0 z-10 pointer-events-none px-2.5 py-1.5 rounded border border-slate-700 bg-slate-950 text-[11px] text-slate-200 whitespace-nowrap"
+          <div className="absolute top-0 z-10 pointer-events-none px-2.5 py-1.5 rounded-md border border-line bg-panel shadow-md shadow-ink/10 text-xs text-ink whitespace-nowrap"
             style={hover < series.length / 2 ? { left: x(hover) + 10 } : { right: width - x(hover) + 10 }}>
-            <div className="text-slate-400">{clock(shown.time, step)}</div>
+            <div className="text-muted">{clock(shown.time, step)}</div>
             {keys.map((k) => <div key={k.key}>{k.label}: <span className="font-semibold tabular-nums">{shown[k.key] === null ? 'no verdicts yet' : format(shown[k.key])}</span></div>)}
           </div>
         )}

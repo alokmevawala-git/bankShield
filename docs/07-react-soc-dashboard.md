@@ -23,9 +23,31 @@ The frontend development server runs at `http://localhost:5173`. The browser sen
 
 ---
 
-## The 9 Essential Dashboard Sections
+## The console as it is (since 2026-12-29)
 
-The user interface is divided into 9 dedicated views to support the complete analyst triage workflow:
+| Page | What it is for |
+|---|---|
+| Overview | How many incidents are open, the most urgent ones, the highest risk, activity over time |
+| Incidents | One attack at a time: next step, block the address, verdict, attack graph, timeline, risk score, notes |
+| Alerts | Every match of a detection rule, with acknowledge |
+| Events | What the bank reports, with a filter for the severity |
+| Blocked addresses | Block, unblock, check one address |
+| Audit log | Who did what, and the check for changes. Managers and administrators only |
+| Compliance | Which controls BankShield helps with, and what is missing |
+| Lab results | The saved reports of the event-level lab |
+
+* The page is light, so that it can be read on a projector and in print. Colours, buttons and labels are defined once, in `frontend/src/index.css`.
+* Navy and blue are the colours of the console itself. Red, amber, teal and green show a state and are never decoration: severity, risk above the ticket limit, errors. Every coloured label also says its meaning in words.
+* The font is IBM Plex Sans, and IBM Plex Mono for addresses (SIL Open Font License). The files are in `frontend/src/assets/fonts`, so the console needs no internet.
+* How states and titles are shown is in `frontend/src/lib/display.js`, tested by `npm test`.
+* On a phone the side menu opens with the button "Menu".
+* The design follows the written rules for dashboards of the skill [Impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0). Nothing of it is installed.
+
+---
+
+## The 9 Sections of the First Plan
+
+The plan before the console was built. Some of it was never built (for example the list of vulnerabilities):
 
 ```
 +-------------------------------------------------------------------------------+
@@ -84,9 +106,9 @@ The user interface is divided into 9 dedicated views to support the complete ana
 | Page | New | Source |
 |---|---|---|
 | Overview | Live charts, updated every 5 seconds, for the last hour, 24 hours or 7 days: events, alerts, highest risk against the ticket limit, verdicts, precision. Also as a table | `GET /metrics/live` |
-| Detections | ATT&CK tactic and technique | `GET /detections` |
+| Alerts | ATT&CK tactic and technique | `GET /detections` |
 | Incidents | Attack graph: one box per rule, one column per tactic in the order they were seen, lines with the reason why the alerts belong together. Timeline with alerts and notes. Verdict: real attack or false alarm | `GET /incidents/{id}/chain`, `POST /incidents/{id}/verdict` |
-| Lab Results | The saved reports of the event-level lab. They do not change while the system runs | `GET /lab-results` |
+| Lab results | The saved reports of the event-level lab. They do not change while the system runs | `GET /lab-results` |
 
 * **Precision** is the share of real attacks among all verdicts given so far. Incidents without a verdict do not count, so it depends on what the analysts chose to judge. It is not the precision measured in the lab.
 * A verdict can be changed or taken back. The incident keeps the last one; the audit log keeps all of them. Judging a new incident also takes it to "triaged", so correlation no longer merges it into another one.

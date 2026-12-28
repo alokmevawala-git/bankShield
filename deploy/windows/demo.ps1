@@ -27,7 +27,7 @@ function Invoke-Attack {
     Write-Host "[*] Playing attack C1 (account takeover) between ordinary customers ..."
     $ErrorActionPreference = "Continue"   # what Python writes to stderr is not a fault of this script
     & $py -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset --seed $seed --run-id demo *> run\demo.log
-    if ($LASTEXITCODE -eq 0) { Write-Host "[+] Done. Open 'Incidents & Triage' in the console and choose the newest one marked CRITICAL." -ForegroundColor Green }
+    if ($LASTEXITCODE -eq 0) { Write-Host "[+] Done. Open 'Incidents' in the console and choose the newest one marked Critical." -ForegroundColor Green }
     else { Write-Host "[!] The attack could not be played. Details: run\demo.log" -ForegroundColor Red }
 }
 
