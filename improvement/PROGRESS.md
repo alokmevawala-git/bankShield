@@ -44,7 +44,9 @@ The 23 old files of the first build (`plan/`, old `scripts/*.sh`, `docs/09` and 
 
 **New look of the console (2026-12-29, the user chose "A: light"):** light pages, side menu, larger text, new page names (Alerts, Events, Blocked addresses, Audit log, Compliance), Overview starts with the most urgent incidents, no fixed heights on the Incidents page. Colours in `frontend/src/index.css`, see `docs/07`. Backend not changed. Seen in the VM on all pages, also at phone size. Then, at the user's wish: navy and blue instead of green, IBM Plex as the font (files in the project, no new package), a bank-in-a-shield sign, the side menu in groups (Monitoring, Protection, Records). Green is only the state "fine". The blue look was checked with sample data on all pages and at phone size, not against the real server. Tests on 2026-12-29 (backend, lab and demo bank before the blue look, which changed only the console): backend 715, lab and eval 88, demo bank and attacks 120 (1 skipped), console 12, build and lint without errors. The local database was found stopped; it was started again for the tests and left running.
 
-**Next step:** open, the user says what comes next. The effect of the SQL change is not measured (user's decision, 2026-12-29; do not ask again). Still open: the console on a real phone; the user deletes the test copy `E:\bsreview` (checked on 2026-12-29: nothing in it is missing here; Claude's deletion is blocked by a safety check).
+**Demo page for viewers (2026-12-29):** a copy of the console with sample data as one private web page on claude.ai, no server and no login; the user shares it. It does not follow later changes by itself. Build files are in the notes folder of the sessions (`console-demo-page`), not in the project. A temporary web link to the real demo was discussed, not built: before that, check whether `admin` has a phone set up.
+
+**Next step:** open, the user continues later on 2026-12-29 and says what comes next. The blue look is pushed (`e13a083`) and the check on GitHub passed. Nothing is half-finished. The effect of the SQL change is not measured (user's decision, 2026-12-29; do not ask again). Still open: the console on a real phone; the user deletes the test copy `E:\bsreview` (checked on 2026-12-29: nothing in it is missing here; Claude's deletion is blocked by a safety check).
 
 Standing wish: no new features. The thesis (P9) waits until the user says so; do not bring it up, and do not ask for the deadline.
 
@@ -473,6 +475,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-29 | Demo page for viewers | Console with sample data as one web page, all pages checked. No project code changed. | |
 | 2026-12-29 | Blue bank look | Navy and blue, IBM Plex, new sign, grouped menu. Committed and pushed together with the light look. | |
 | 2026-12-29 | New look of the console | Light design after the rules of the skill Impeccable (read, not installed), all pages and the login, checked in the VM with test data. | |
 | 2026-12-29 | After the review | Dates in the console, two rule changes with 19 tests, Linux scripts in the VM, console at phone size, 23 old files deleted. Committed and pushed at the user's wish. | |
