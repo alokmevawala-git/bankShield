@@ -27,7 +27,10 @@ def evaluate_transaction_anomaly(event: SecurityEvent, db: Session) -> Optional[
             "description": f"High-value transfer of ${amount:,.2f} executed on account {event.metadata_json.get('source_account', 'N/A')} exceeding ${HIGH_VALUE_THRESHOLD:,.2f} baseline."
         }
 
-    # Velocity Burst Check
+    # Velocity Burst Check. Without a name, transfers of different people would be counted as one person.
+    if not event.username:
+        return None
+
     cutoff = event.timestamp - timedelta(seconds=BURST_WINDOW_SECONDS)
     recent_count = db.query(func.count(SecurityEvent.id)).filter(
         SecurityEvent.event_type == "funds_transferred",

@@ -46,8 +46,7 @@ Banking / Demo App  -->  Security Events + Audit Logs  -->  FastAPI Backend
    - Frontend architecture with Vite + React, dashboard layout, and 9 key analyst views.
 8. [Controlled Security Testing & Evidence Collection](./08-security-testing-and-scenarios.md)
    - 4 lab attack scenarios, evidence package generation, and optional tools (Nmap, OWASP ZAP).
-9. [14-Day Build Plan & Testing Checklist](./09-14-day-build-plan-and-checklist.md)
-   - Day-by-day implementation roadmap and comprehensive 16-point QA checklist.
+9. (Removed: the day plan of the first build. The current plan is [`improvement/PLAN.md`](../improvement/PLAN.md).)
 10. [Interview Preparation & Resume Guide](./10-interview-prep-and-resume.md)
     - 17 critical interview questions, answer strategies, commit sequence, and resume description.
 11. [Intrusion Detection & Prevention System (IDS/IPS)](./11-ids-ips-active-defense.md)

@@ -99,6 +99,17 @@ def test_ordinary_text_is_not_flagged(text):
     assert [r.__name__ for r in PAYLOAD_RULES if r(event(text))] == []
 
 
+@pytest.mark.parametrize("text", ["1---", "1Y--", "1N--", "1YN-", "1YNN"])
+def test_the_us_privacy_code_is_not_sql_injection(text):
+    """Advertising services attach it to requests (IAB "US Privacy String"). It is the version 1 and three of Y, N or -."""
+    assert evaluate_sql_injection(event(text)) is None
+
+
+@pytest.mark.parametrize("text", ["1--", "1 --", "1-- -", "11---", "2---", "1----", "x1---", "1---\n", "1A--", "id=1---", "1' or 1=1---", "1)--"])
+def test_a_comment_at_the_end_still_counts(text):
+    assert evaluate_sql_injection(event(text))["rule_name"] == "SQL_INJECTION_INDICATOR"
+
+
 @pytest.mark.parametrize("hostile", ["-" * 50_000 + "x", "-- " * 20_000 + "x", "'" + " " * 50_000 + "x", "'#" * 25_000 + "x",
                                      "select," * 8_000, "' " * 25_000, "&" * 50_000, "%27" * 20_000 + "x",
                                      ";" + " " * 50_000 + "x", "; echo " * 8_000, "; echo " + "a" * 50_000, "for /f \"" * 6_000, "$((" * 15_000,

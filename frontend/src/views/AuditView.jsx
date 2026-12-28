@@ -26,7 +26,7 @@ function IntegrityPanel({ check, checking, onCheck }) {
                 {check.protected_since && `Protected since ${new Date(check.protected_since).toLocaleString()}. `}
                 {check.older_rows > 0 && `${check.older_rows} older rows are protected only from that moment on. `}
                 {check.accepted_rows > 0 && `${check.accepted_rows} rows were signed later, by hand. `}
-                Checked at {new Date(check.checked_at).toLocaleTimeString()}. Someone who controls both this server and its signing key could still change the log.
+                Checked at {new Date(check.checked_at).toLocaleString()}. Someone who controls both this server and its signing key could still change the log.
               </p>
             )}
           </div>
@@ -127,7 +127,7 @@ export default function AuditView() {
                   <tr key={log.id} className={`transition ${check?.break_row === log.id ? 'bg-rose-950/60' : 'hover:bg-slate-800/40'}`}>
                     <td className="py-3 px-4 text-slate-500" title={`SHA-256: ${log.hash}`}>{log.id}</td>
                     <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
-                      {new Date(log.timestamp).toLocaleTimeString()}
+                      {new Date(log.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-sky-400 font-medium">{log.actor_username}</td>
                     <td className="py-3 px-4 text-slate-200">{log.action}</td>

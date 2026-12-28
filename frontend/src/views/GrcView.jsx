@@ -61,6 +61,16 @@ export default function GrcView() {
                 <p className="text-slate-300 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800/80">
                   {item.mechanism}
                 </p>
+                {item.rules.length > 0 && (
+                  <>
+                    <span className="text-[10px] uppercase font-semibold text-slate-500 tracking-wider block mt-3 mb-1">
+                      Detection rules
+                    </span>
+                    <p className="font-mono text-sky-400 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800/80">
+                      {item.rules.join(', ')}
+                    </p>
+                  </>
+                )}
               </div>
 
               <div>
@@ -69,7 +79,6 @@ export default function GrcView() {
                 </span>
                 <div className="bg-slate-950 p-3 rounded-lg border border-slate-800/80 text-slate-300 leading-relaxed">
                   {item.gap || 'Nothing known'}
-                  {item.rules.length > 0 && <div className="mt-2 font-mono text-sky-400">{item.rules.join(', ')}</div>}
                 </div>
               </div>
             </div>

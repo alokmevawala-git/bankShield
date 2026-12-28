@@ -47,9 +47,9 @@ None found.
 Not a fault in the login. The server log shows the right password and the key at 01:59:48; the demo was stopped at 01:59:55, so the code never arrived. The account is not enrolled; the next login shows a new key, and the old entry in the phone app must be deleted.
 
 ## Open: the user decides
-1. **Dates in the console.** Events, incidents, notes and the audit page show only the time. An event of 26 December looks as if it happened today. Proposal: date and time, as in S5.
-2. **Transfers without a user name.** `TRANSACTION_VELOCITY_BURST` counts all of them together, so four strangers within a minute give one alert "by user 'None'". The demo bank always sends the name. Proposal: skip the rule without a name. It is detection, so it was not changed.
-3. **Old files that nothing uses.** `scripts/_common.sh`, `setup_backend_venv.sh`, `setup_frontend.sh`, `setup_nodejs.sh`, `setup_postgres.sh`, `start_all.sh`, `start_backend.sh`, `start_frontend.sh` (replaced by `deploy/linux`), `bankshield_context_export.md` (state of 26 December), `plan/` (first build guide, marked as historical), `BankShield_VMware_Ubuntu_No_Docker_Guide.pdf`, and `docs/09` (historical). `docs/10` (interview questions) is up to date again and can stay. Nothing was deleted.
+1. **Done 2026-12-29: date and time are shown.** Dates in the console. Events, incidents, notes and the audit page show only the time. An event of 26 December looks as if it happened today. Proposal: date and time, as in S5.
+2. **Done 2026-12-29: such transfers are not counted.** Transfers without a user name. `TRANSACTION_VELOCITY_BURST` counts all of them together, so four strangers within a minute give one alert "by user 'None'". The demo bank always sends the name. Proposal: skip the rule without a name. The rule for large transfers still works without a name.
+3. **Done 2026-12-29: the 23 files are deleted, except `docs/10`** (still in the Git history). Old files that nothing used. `scripts/_common.sh`, `setup_backend_venv.sh`, `setup_frontend.sh`, `setup_nodejs.sh`, `setup_postgres.sh`, `start_all.sh`, `start_backend.sh`, `start_frontend.sh` (replaced by `deploy/linux`), `bankshield_context_export.md` (state of 26 December), `plan/` (first build guide, marked as historical), `BankShield_VMware_Ubuntu_No_Docker_Guide.pdf`, and `docs/09` (historical). `docs/10` (interview questions) is up to date again and can stay.
 4. **S10**, optional.
 
 Small and left as they are: the help of `lab/run_campaigns.py` says `--token <jwt>` but means the token for event senders (`lab/*.py` is not edited because its hash is stored with the results). `attacks.run --campaigns all` includes the held-out C2 and C4 and says so only afterwards.
@@ -66,7 +66,7 @@ Small and left as they are: the help of `lab/run_campaigns.py` says `--token <jw
 - **Tests after the fixes:** backend 696, lab/eval/demobank/attacks 208 (one more runs only on Linux), console 8, build, lint without errors.
 
 ## Not checked
-- `start.sh` and the other Linux scripts were not run in the VM (syntax checked; the new refusal has a test that runs on GitHub).
+- Done 2026-12-29: a fresh clone of `4abe519` in the VM, `setup.sh` (76 seconds), `start.sh`, a second start (refused), `stop.sh`, start again, C1 played: one incident with 15 alerts.
 - Once, a reload of the page asked for the login again. The server log shows no refused session. Five more reloads kept the login, so the cause is unknown.
 - `23,116` and `9,186` alerts in `AIT_ADS_RISK.md` (development) are in no result file, so they could not be compared.
-- The console was tried only in the browser of the Claude app (Chromium), not on a real phone.
+- The console was tried only in the browser of the Claude app (Chromium), also at phone size (375 x 812: no page is wider than the screen), not on a real phone. At phone size the incident list keeps its full height, so with few incidents one scrolls past an empty box to the details.

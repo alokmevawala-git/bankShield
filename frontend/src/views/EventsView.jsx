@@ -94,7 +94,7 @@ export default function EventsView() {
                 events.map((evt) => (
                   <tr key={evt.id} className="hover:bg-slate-800/40 transition">
                     <td className="py-3 px-4 font-mono text-slate-400 whitespace-nowrap">
-                      {new Date(evt.timestamp).toLocaleTimeString()}
+                      {new Date(evt.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 font-mono font-medium text-sky-400">{evt.event_type}</td>
                     <td className="py-3 px-4 text-slate-300 font-medium">{evt.username || <span className="text-slate-500 italic">anonymous</span>}</td>

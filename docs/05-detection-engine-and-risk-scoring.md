@@ -110,7 +110,7 @@ Two rules with fixed limits. They do not compare with the customer's own history
 | `rule_name` | Condition | Severity | Confidence |
 |---|---|---|---|
 | `TRANSACTION_ANOMALY_HIGH_VALUE` | One transfer of \$10,000 or more | `MEDIUM` | 0.80 |
-| `TRANSACTION_VELOCITY_BURST` | 4 or more transfers by one user within 60 seconds | `HIGH` | 0.88 |
+| `TRANSACTION_VELOCITY_BURST` | 4 or more transfers by one user within 60 seconds. Transfers without a user name are not counted | `HIGH` | 0.88 |
 
 ---
 

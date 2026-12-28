@@ -90,7 +90,6 @@ bash deploy/linux/stop.sh           # stop the services (stop.sh --all also stop
 ```bash
 BIND_HOST=192.168.56.10 DEMOBANK_HARDENED=false bash deploy/linux/start.sh
 ```
-- `deploy/linux/setup.sh` replaces the old `scripts/*.sh` (which hard-coded a home directory and assumed WSL plus the system PostgreSQL service).
 
 *(FastAPI boots on `http://<host>:8000` with Swagger UI at `/api/v1/docs`; the SOC console on `http://<host>:5173`; the demo bank on `http://<host>:8100`.)*
 
@@ -259,7 +258,6 @@ Detailed engineering guides extracted from the build specification:
 - [**06 — Incident Response & Audit Logging**](docs/06-incident-response-and-audit-logging.md)
 - [**07 — React SOC Analyst Dashboard**](docs/07-react-soc-dashboard.md)
 - [**08 — Controlled Security Testing & Evidence Collection**](docs/08-security-testing-and-scenarios.md)
-- [**09 — 14-Day Build Plan & Testing Checklist**](docs/09-14-day-build-plan-and-checklist.md)
 - [**10 — Interview Preparation & Resume Guide**](docs/10-interview-prep-and-resume.md)
 - [**11 — Intrusion Detection & Prevention System (IDS/IPS)**](docs/11-ids-ips-active-defense.md)
 - [**12 — Failure Policy (fail open / fail closed)**](docs/12-failure-policy.md)
@@ -268,6 +266,6 @@ Detailed engineering guides extracted from the build specification:
 
 ---
 
-## 🚀 Phase-by-Phase Master Implementation Plan
-The master roadmap tracking all implementation stages is available in [`plan/README.md`](plan/README.md).
+## 🚀 Implementation Plan
+The steps of the project are in [`improvement/ROADMAP.md`](improvement/ROADMAP.md).
 

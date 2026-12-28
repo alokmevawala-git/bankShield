@@ -54,6 +54,13 @@ def test_a_burst_of_broken_amounts_still_counts_as_a_burst(send):
     assert "TRANSACTION_VELOCITY_BURST" in fired[3]
 
 
+@pytest.mark.parametrize("user", [None, ""])
+def test_transfers_without_a_user_name_are_not_counted_as_one_person(send, user):
+    fired = [send("funds_transferred", metadata={"amount": 50}, second=i, user=user) for i in range(5)]
+    assert all("TRANSACTION_VELOCITY_BURST" not in f for f in fired)
+    assert "TRANSACTION_ANOMALY_HIGH_VALUE" in send("funds_transferred", metadata={"amount": 35000}, second=6, user=user)
+
+
 @pytest.mark.parametrize("resource", [AUDIT, f"{AUDIT}?limit=10", "/api/v1/admin/users"])
 def test_a_refused_privileged_request_alerts(send, resource):
     assert "PRIVILEGED_ACCESS_ABUSE" in send("unauthorized_access_attempt", resource, severity="high", user="analyst")

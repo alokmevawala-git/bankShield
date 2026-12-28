@@ -56,7 +56,11 @@ By recording instead of website the interval is nearly the same (27.1 to 61.3).
 - One false alarm per 234 requests is **a lot for a busy site**: 100,000 requests a day would give about 430 alerts. A bank does not send tracking codes, so its figure may be lower, but this data cannot show that.
 - **Do not send request bodies to these rules as they are.** The demo bank does not, and this result is a reason to keep it so.
 
-### Possible change, not made
+### Change made afterwards (2026-12-29, not measured)
+At the user's wish the SQL rule now leaves out one exact text: the privacy code of advertising services (IAB "US Privacy String"), which is the version 1 and three of Y, N or `-`, for example `1---`. Everything else that ends in `--` still counts, also `id=1--`. The price: a value of exactly `1---`, `1Y--` or `1N--` raises no SQL alert.
+**The 43 per 10,000 above belong to the rule before this change.** There is no new figure: this data led to the change, so it cannot test it. On the development texts (train and validation) the SQL rule finds the same as before: 173 of 281, 1 of 97 ordinary texts flagged.
+
+### Wider change, not made
 A text that ends in `--` could count only after a space, a quote or a bracket. That would remove most of the alarms, but it may miss attacks such as `id=1--`. The user decides; a new figure would then need other data or a split by website, because these results have now been seen.
 
 ### Limits

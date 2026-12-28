@@ -9,7 +9,8 @@ SQLI_PATTERNS = [
     r"(?i)('\s*(?:or|and)\s*[\w\d_]+\s*=\s*[\w\d_]+)",
     # A comment marker counts only where it cuts off a query: at the end of the text, or after a quote. Prose such as
     # "invoice #2024" or "price -- negotiable" has neither. Written so that long runs of dashes or spaces stay linear.
-    r"(?<![\s\-+])[\s+]*--[\s\-+]*$",
+    # The first part leaves out one exact text: the privacy code of advertising services (IAB), such as "1---" or "1YN-".
+    r"(?<!^1(?=---\Z))(?<!^1[YNyn](?=--\Z))(?<![\s\-+])[\s+]*--[\s\-+]*$",
     r"'[^']*#\s*$",
     r"['\"`][\s);]*(?:--|#|/\*)",
     r"(?i)\b(?:or|and|where)\s+[\w']+\s*=\s*[\w']+\s*(?:--|#)",

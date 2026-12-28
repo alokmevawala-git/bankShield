@@ -77,7 +77,7 @@ git clone <repo-url> bankshield && cd bankshield
 bash deploy/linux/setup.sh    # can be run again; says what is missing
 bash deploy/linux/start.sh    # binds 127.0.0.1; set BIND_HOST to the host-only address if needed
 ```
-Stop with `bash deploy/linux/stop.sh`. The older `scripts/*.sh` are from the first build and no longer needed.
+Stop with `bash deploy/linux/stop.sh`.
 
 ---
 

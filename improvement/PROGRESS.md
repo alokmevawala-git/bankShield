@@ -12,7 +12,7 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State (2026-12-28):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Nothing is half-finished. Everything up to `47779a1` (P7, P8, G18, G69, G70, G73) is pushed (2026-12-28), GitHub checks green.
+**State (2026-12-29):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Everything is pushed (2026-12-29), including the steps after the review. Run `gh run list -L 1` for the last check on GitHub.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -32,15 +32,21 @@
 The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it and run it again.
 
 **Done on 2026-12-28, all three with data by other people:**
-- **(A) False alarms on public web traffic:** 43 per 10,000 ordinary requests, nearly all from the SQL rule. `WEB_FALSE_ALARMS.md`. No rule changed (G71 is a possible change).
+- **(A) False alarms on public web traffic:** 43 per 10,000 ordinary requests, nearly all from the SQL rule. `WEB_FALSE_ALARMS.md`. The rule was changed later without a new figure (G71).
 - **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Always say with it: "time only" with our own routine rule reaches 60%, and the difference to that (+9.0) is not clear. Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
 - **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
 
 **Review of the whole project: finished (2026-12-29).** Findings, fixes and what was not checked: `improvement/PROJECT_REVIEW.md`. No serious fault, no result changed. The most important fixes: notes on an incident showed "System" instead of the person, the button "Quarantine IP" never appeared, an automatic block shortened a person's block, the documents explained the risk score with a formula that was never built, and the first-time setup stopped on Windows.
 
-**Next step: the user decides** the open points in `PROJECT_REVIEW.md`, *Open*: dates in the console, transfers without a user name (detection), deleting the old files. The user also deletes the test copy `E:\bsreview` (nothing in it is needed, nothing in it runs). **No new features.** The thesis (P9) waits until the user says so; do not bring it up.
+**Done on 2026-12-29 after the review (the user chose all five points):** date and time everywhere in the console; `TRANSACTION_VELOCITY_BURST` needs a user name; the SQL rule leaves out the privacy code `1---` (G71, not measured, see `WEB_FALSE_ALARMS.md`); Linux scripts run in the VM; console checked at phone size. Stored results are from before the two rule changes and stay as they are.
 
-**New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). The login with a phone works (2026-12-29, `analyst` and `manager`). Not tried: `start.sh` in the VM (syntax checked only).
+The 23 old files of the first build (`plan/`, old `scripts/*.sh`, `docs/09` and two more) are deleted; they stay in the Git history (last in `4abe519`).
+
+**Next step:** the user decides whether the effect of the SQL change is measured on new data. Still open: the console on a real phone; the user deletes the test copy `E:\bsreview`.
+
+Standing wish: no new features. The thesis (P9) waits until the user says so; do not bring it up, and do not ask for the deadline.
+
+**New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). The login with a phone works (2026-12-29, `analyst` and `manager`). `start.sh` was run in the VM on 2026-12-29 and works.
 
 **For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks, with the strongest rival at 60% beside it; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
 
@@ -56,7 +62,7 @@ The user allowed downloads that help (2026-12-28); say the size and the use firs
 
 Version 1 of the correlation rules is the default in the code, version 2 is what the start scripts use (user's decision, 2026-12-29). G66 (limit for senders) stays a limitation.
 
-**The user must decide or do:** (1) done: version 2; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) done on 2026-12-29: a login with a real phone app; (5) whether the SQL pattern of G71 is changed. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) done: version 2; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) done on 2026-12-29: a login with a real phone app; (5) done on 2026-12-29: G71. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -120,7 +126,7 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 696/696, lab/eval/demobank/attacks 208/208, console 8/8 (Windows, 2026-12-29, with the fixes of the review). The version before G69 also passed in the VM (Ubuntu) |
+| Status | Backend 715/715, lab/eval/demobank/attacks 208/208, console 8/8 (Windows, 2026-12-29, with the fixes of the review and the two rule changes). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -337,7 +343,7 @@ Status values: Open, Workaround, Resolved.
 | G68 | Version 2 still joins two crimes on one customer if both come from unusual addresses (H4 and H5), and takes the first person seen on an account for its owner | Checked | P9 (limitation) | Medium |
 | G69 | ~~The grouping has no entity "machine"~~ Resolved for the grouping 2026-12-28: option `CORRELATION_MACHINES`, tested on six unseen scenarios (`AIT_ADS_FIT.md`). The risk score knows them since G73 | Resolved | Done | Medium |
 | G70 | ~~Version 1 slow when an address used by many raises many alerts~~ Resolved 2026-12-28: the comparison reads each incident once. 522 seconds before, 174 now for 9,640 alerts; version 1 is no longer slower than version 2. Stored lab results identical (297 of 297) | Resolved | With G69 | Medium |
-| G71 | The SQL pattern "text ends in `--`" causes 3,638 of 4,452 false alarms on public web traffic, mostly the privacy code `1---` of advertising services. Counting it only after a space, quote or bracket would remove most, but may miss `id=1--`. Not changed; a new figure would need other data | Checked | User decides | Medium |
+| G71 | ~~The SQL pattern "text ends in `--`" causes 3,638 of 4,452 false alarms on public web traffic, mostly the privacy code `1---`~~ Changed 2026-12-29: exactly this code is left out, `id=1--` still counts. The effect is not measured; that needs other data | Resolved, not measured | P9 (limitation) | Medium |
 | G72 | The payload rules are not usable on request bodies: 684 false alarms per 10,000 form and JSON bodies. The demo bank does not send bodies, so keep it so | Checked | P9 (limitation) | Medium |
 | G73 | ~~The risk score was never compared with a published method on foreign attacks~~ Done 2026-12-28 (`AIT_ADS_RISK.md`): 98.9% against 89.0% AUROC, not significant (p 0.094). Stays open as a limit: six runs of one attack plan may be too few for a gain that varies this much | Resolved | Done | Medium |
 
@@ -390,6 +396,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-29 | The SQL rule leaves out the privacy code of advertising services; transfers without a user name are not counted as one person. No stored result was run again. | User's decision. The code is one exact, published format, so almost no attack is lost. |
 | 2026-12-29 | The running system uses version 2 of the grouping rules, set in the start scripts. The default in the code stays 1, for tests and experiments. | User's choice. Version 2 was 93 to 97% against 60 to 78% on new lab attacks, and stored results stay repeatable. |
 | 2026-12-29 | Next: a double-click demo file for Windows, then a check of the whole project in a new session. No new features after that. | User's choice. |
 | 2026-12-28 | The result of G73 is reported as not significant, with the simple methods beside it. `CORRELATION_MACHINES` stays off by default. | The plan allowed one test and it gave p 0.094. Nothing is tuned or run again. |
@@ -463,6 +470,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-29 | After the review | Dates in the console, two rule changes with 19 tests, Linux scripts in the VM, console at phone size, 23 old files deleted. Committed and pushed at the user's wish. | |
 | 2026-12-29 | Review, part 2 | Console in the browser (all pages, three roles, computer and phone size), the code not read before, numbers, documents, first-time setup in a clean copy. Fixed M4 to M7 and S11 to S19 with 5 new tests. | Open points for the user in `PROJECT_REVIEW.md` |
 | 2026-12-29 | QR code for the login | At the user's wish, an exception to "no new features". The QR code was read back from the page and a login with it worked on a throwaway server. | Later the same day the user logged in as `analyst` and `manager` with a real phone |
 | 2026-12-29 | Review, part 1 | Checked the backend, the demo bank, security, main results and links. Fixed M1 to M3 and S1 to S9 with 19 new tests. The failed login of the user was the stopped demo, not a fault. Handed over at 71% context. | Fresh setup stops at `pip.exe` (I45) |

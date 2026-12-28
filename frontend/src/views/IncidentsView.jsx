@@ -147,10 +147,10 @@ export default function IncidentsView() {
                     </span>
                   </div>
                   <div className="text-sm font-semibold text-slate-100 truncate">{inc.title}</div>
-                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-400 whitespace-nowrap">
                     <span>Severity: <strong className="text-slate-200">{inc.severity}</strong></span>
                     <span>{inc.detection_count} {inc.detection_count === 1 ? 'alert' : 'alerts'}{inc.verdict && `, ${VERDICT_TEXT[inc.verdict].toLowerCase()}`}</span>
-                    <span>{new Date(inc.created_at).toLocaleTimeString()}</span>
+                    <span>{new Date(inc.created_at).toLocaleString()}</span>
                   </div>
                 </div>
               ))
@@ -320,7 +320,7 @@ export default function IncidentsView() {
                       <div key={note.id} className="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1">
                         <div className="flex justify-between text-[10px] text-slate-400">
                           <span className="font-semibold text-sky-400">{note.author || 'System'}</span>
-                          <span>{new Date(note.created_at).toLocaleTimeString()}</span>
+                          <span>{new Date(note.created_at).toLocaleString()}</span>
                         </div>
                         <p className="text-slate-200">{note.note}</p>
                       </div>
