@@ -66,11 +66,15 @@ def get_incident_details(
     ids = [incident.id] + [i for i, in db.query(Incident.id).filter(Incident.merged_into_id == incident.id)]
     notes = db.query(IncidentNote).filter(IncidentNote.incident_id.in_(ids)).order_by(IncidentNote.created_at.asc()).all()
 
+    names = dict(db.query(User.id, User.username).filter(User.id.in_({n.author_id for n in notes if n.author_id})))
     return {
         "incident": incident,
         "detection": incident.detection,
+        "source_ip": incident.detection.event.source_ip if incident.detection and incident.detection.event else None,
         "risk_score": incident.detection.risk_score if incident.detection else None,
-        "notes": notes
+        # Only the name: a whole user would carry the password hash.
+        "notes": [{"id": n.id, "incident_id": n.incident_id, "author_id": n.author_id, "author": names.get(n.author_id),
+                   "note": n.note, "created_at": n.created_at} for n in notes]
     }
 
 @router.get("/{incident_id}/chain")

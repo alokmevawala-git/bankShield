@@ -20,9 +20,11 @@ if ($LASTEXITCODE -ne 0) { throw "Could not reset the BankShield event tables" }
 Push-Location backend
 & $py seed.py
 Pop-Location
+if ($LASTEXITCODE -ne 0) { throw "Could not create the demo users again" }
 
 # Reseed the demo bank from scratch (drops and recreates its own tables).
 Write-Host "[*] Reseeding the demo bank ..."
 & $py -m demobank.seed --reset
+if ($LASTEXITCODE -ne 0) { throw "Could not reseed the demo bank" }
 
 Write-Host "[+] Reset complete. BankShield events and IP blocks cleared; both databases reseeded." -ForegroundColor Green

@@ -77,10 +77,10 @@ export default function IpsView() {
     setProbeLoading(true);
     setProbeResult(null);
     try {
-      const res = await api.get(`/ips/status/${probeIP.trim()}`);
+      const res = await api.get(`/ips/status/${encodeURIComponent(probeIP.trim())}`);
       setProbeResult(res.data);
     } catch (err) {
-      setProbeResult({ error: 'Failed to inspect firewall status' });
+      setProbeResult({ error: err.response?.data?.detail || 'Failed to inspect firewall status' });
     } finally {
       setProbeLoading(false);
     }
@@ -114,7 +114,7 @@ export default function IpsView() {
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => { setActionMessage(null); setShowAddModal(true); }}
             className="flex items-center space-x-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold shadow-sm transition"
           >
             <PlusCircle className="h-4 w-4" />
@@ -131,7 +131,7 @@ export default function IpsView() {
       </div>
 
       {/* Action Notification */}
-      {actionMessage && (
+      {actionMessage && !showAddModal && (
         <div className={`p-3 rounded-lg text-xs border flex items-center justify-between ${
           actionMessage.type === 'success'
             ? 'bg-emerald-950/50 border-emerald-800 text-emerald-300'
@@ -173,11 +173,11 @@ export default function IpsView() {
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Firewall In-Memory Latency</span>
+            <span>Block Check per Request</span>
             <CheckCircle className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="text-2xl font-bold text-slate-100 font-mono mt-2">&lt; 0.1 ms</div>
-          <div className="text-[10px] text-emerald-400 mt-1 font-mono">Zero DB query overhead</div>
+          <div className="text-2xl font-bold text-slate-100 font-mono mt-2">about 0.7 ms</div>
+          <div className="text-[10px] text-emerald-400 mt-1 font-mono">Measured in the lab, list in memory</div>
         </div>
       </div>
 
@@ -323,7 +323,7 @@ export default function IpsView() {
                 <span>Quarantine Threat IP</span>
               </h2>
               <button
-                onClick={() => setShowAddModal(false)}
+                onClick={() => { setActionMessage(null); setShowAddModal(false); }}
                 className="text-slate-400 hover:text-slate-200 text-sm"
               >
                 ✕
@@ -369,10 +369,12 @@ export default function IpsView() {
                 </select>
               </div>
 
+              {actionMessage?.type === 'error' && <p role="alert" className="text-rose-300">{actionMessage.text}</p>}
+
               <div className="flex justify-end space-x-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => { setActionMessage(null); setShowAddModal(false); }}
                   className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg"
                 >
                   Cancel

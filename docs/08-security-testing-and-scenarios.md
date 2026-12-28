@@ -1,5 +1,7 @@
 # 08 - Controlled Security Testing & Evidence Collection
 
+> **Original plan of the first build.** The scenarios run as `scripts/run_all_simulations.py`, which sends finished events. The tests of the thesis are in `lab/README.md` (event-level lab) and `attacks/README.md` (live, only in the isolated VM).
+
 ## Ethical Testing & Lab Scope
 
 > [!WARNING]
@@ -39,7 +41,7 @@ Demonstrate end-to-end functionality by generating controlled attack traffic acr
   * Test Case 2 (Unauthorized/Abnormal): Non-admin user attempts admin route, or admin user performs high-risk role modification during simulated off-hours.
 * **Expected System Behavior**:
   1. Unauthorized request receives HTTP 403 Forbidden.
-  2. `PRIVILEGED_ACCESS_ABUSE` or `UNAUTHORIZED_ACCESS_ATTEMPT` fires.
+  2. `PRIVILEGED_ACCESS_ABUSE` fires.
   3. Event logged in `audit_logs` with result `DENIED`.
 
 ### Scenario D — Transaction Anomaly & Fraud Pattern
@@ -50,7 +52,7 @@ Demonstrate end-to-end functionality by generating controlled attack traffic acr
 * **Expected System Behavior**:
   1. Transactions saved to `transactions` table.
   2. Velocity/threshold check flags abnormal volume.
-  3. `TRANSACTION_ANOMALY` detection triggers.
+  3. `TRANSACTION_ANOMALY_HIGH_VALUE` or `TRANSACTION_VELOCITY_BURST` fires.
   4. Incident generated with associated account ID and risk score breakdown.
 
 ---
@@ -77,7 +79,7 @@ evidence/
 For every scenario, document:
 1. **What happened**: Detailed summary of the test event.
 2. **What the system detected**: The exact rule that triggered.
-3. **How risk was calculated**: Detailed breakdown of the score points (e.g., $25 + 19 + 20 + 15 + 9 = 88$).
+3. **How risk was calculated**: Detailed breakdown of the score points (e.g., $30 + 23.75 + 20 + 15 = 88.75$).
 4. **Recommended analyst actions**: Containment, eradication, and verification steps.
 5. **Mapped Security Control**: Which NIST CSF, CIS, or PCI-DSS control governs this activity.
 

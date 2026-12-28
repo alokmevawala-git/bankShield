@@ -149,7 +149,7 @@ At the first login the console shows a QR code (and the key as text) for an auth
 |   • BRUTE_FORCE_SUSPECTED: Rapid failed auth bursts (k >= 5 in 2m window)               |
 |   • SQL_INJECTION_INDICATOR: SQL meta-characters & union-select syntax probing          |
 |   • PRIVILEGED_ACCESS_ABUSE: Unauthorized role deviations & policy bypasses             |
-|   • TRANSACTION_ANOMALY: High-velocity & abnormal value wire transfers                 |
+|   • TRANSACTION_ANOMALY_HIGH_VALUE, TRANSACTION_VELOCITY_BURST: large or rapid transfers|
 |   • COMMAND_INJECTION_EXPLOIT: Shell metacharacters, RCE, reverse shell patterns        |
 |   • PATH_TRAVERSAL_INDICATOR: Directory traversal, LFI, and sensitive file probing      |
 |   • NETWORK_RECON_SCANNER: Vulnerability scanners (nmap, sqlmap) & fuzzing clusters     |

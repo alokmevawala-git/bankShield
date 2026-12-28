@@ -66,7 +66,7 @@ The user interface is divided into 9 dedicated views to support the complete ana
    * Sortable table of active tickets with actionable status badges (`NEW`, `TRIAGED`, `INVESTIGATING`, `CONTAINED`).
 6. **Incident Details & Investigation Pane**
    * Drill-down view for an individual incident:
-     * Full risk score breakdown (severity + confidence + asset + privilege + repetition).
+     * Full risk score breakdown (severity + confidence + asset + actor).
      * Attached security events and forensic timeline.
      * Status transition dropdown (with permission checking).
      * Chronological analyst investigation notes.

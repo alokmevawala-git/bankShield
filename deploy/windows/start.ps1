@@ -9,6 +9,14 @@ New-Item -ItemType Directory -Force run | Out-Null
 $bindHost = if ($env:BIND_HOST) { $env:BIND_HOST } else { "127.0.0.1" }
 $hardened = if ($env:DEMOBANK_HARDENED) { $env:DEMOBANK_HARDENED } else { "false" }
 
+# A second start would write over the PID files, and stop.ps1 could no longer stop the first one.
+foreach ($name in "backend","demobank","frontend") {
+    $f = "run\$name.pid"
+    if (-not (Test-Path $f)) { continue }
+    $old = Get-Process -Id ([int](Get-Content $f)) -ErrorAction SilentlyContinue
+    if ($old -and $old.StartTime -le (Get-Item $f).LastWriteTime) { throw "BankShield already runs ($name). Stop it first with .\deploy\windows\stop.ps1" }
+}
+
 $py = Join-Path $Root "backend\.venv-win\Scripts\python.exe"
 # Rules that group alerts into incidents: version 2, unless the environment or backend\.env chooses another one.
 # Tests and experiments do not use this script and stay with version 1, the version of the stored results.

@@ -60,30 +60,32 @@ The detection engine runs on every ingested event before the request is answered
 |                                                              |
 | [Rule 1: Brute Force]         --> Count(login_failed) >= 5   |
 | [Rule 2: SQLi Indicator]      --> Regex / Token Check        |
-| [Rule 3: Privileged Abuse]    --> Actor != Authorized Policy |
+| [Rule 3: Privileged Abuse]    --> Refused or severe admin use|
 | [Rule 4: Transaction Anomaly] --> Amount > Thresh OR Velocity|
 +--------------------------------------------------------------+
 ```
 
+These are the four rules of the first build. Every rule is in `backend/app/detection/rules/`.
+
 ### Detection Rule 1 — Brute Force Suspected
-* **Heuristic**: Evaluates sliding time windows in PostgreSQL or Redis.
+* **Heuristic**: Counts events in PostgreSQL over a sliding time window.
 * **Condition**: $\ge 5$ failed login events targeting the same `username` or originating from the same `source_ip` within **2 minutes**.
 * **Output**:
   * `rule_name`: `BRUTE_FORCE_SUSPECTED`
   * `severity`: `HIGH`
   * `confidence`: `0.95`
-  * `description`: `"5 failed login attempts detected for account 'demo_user' within 120s from IP 10.0.2.15."`
+  * `description`: `"5 failed login attempts detected targeting user 'demo_user' within 120s from IP 10.0.2.15."`
 
 ### Detection Rule 2 — SQL Injection Indicator
 * **Heuristic**: Inspects string parameters, path parameters, and request payloads against known SQL metacharacters and injection primitives.
 * **Key Patterns**:
   * `' OR '1'='1`, `' OR 1=1 --`, `UNION SELECT`
-  * Comments (`--`, `/* ... */`), stacked query delimiters (`; DROP TABLE`)
+  * Comment markers that cut off a query (`--`, `#`, `/*` after a quote or at the end), `DROP TABLE`, `; DELETE FROM`
 * **Output**:
   * `rule_name`: `SQL_INJECTION_INDICATOR`
   * `severity`: `HIGH`
   * `confidence`: `0.90`
-  * `description`: `"SQL syntax anomaly and tautology signature detected in query parameter: 'id' on resource /api/accounts."`
+  * `description`: `"SQL injection signature matched: '' OR 1=1' in target parameter from IP 10.0.2.15."`
 
 ### Path Traversal and Directory Probing (changed in P8)
 * `PATH_TRAVERSAL_INDICATOR` finds `../` in several spellings, absolute server paths (`/etc/...`, `/var/log/...`, `C:\inetpub\...`) and names of a server's own files (`nginx.conf`, `.ssh/...`, `php.ini`). The patterns were widened from the training split and general knowledge: 21 of 24 validation samples are found (13 before), and no ordinary text of the corpus is flagged.
@@ -91,26 +93,24 @@ The detection engine runs on every ingested event before the request is answered
 * `NETWORK_RECON_FUZZING` alerts on a sensitive name (`.env`, `.git`, `actuator` and others) when the address sent 5 or more requests in the 3 minutes before. It counts from the time of the event, so late events are counted correctly. Tests: `backend/tests/test_directory_probing.py`.
 
 ### Detection Rule 3 — Privileged Access Abuse
-* **Heuristic**: Evaluates administrative and system-level actions against user roles and baseline authorizations.
-* **Condition**:
-  * An administrator account executing bulk export or sensitive table mutations during off-hours, or
-  * An analyst attempting to directly modify system credentials or bypass approval chains.
+* **Condition**, either of:
+  * a request to an administration path (`/admin`, `/config`, `/users/roles` and others) that was refused, or that the sender marked as `high` or `critical`
+  * a refused request to the audit log (`/api/v1/audit`)
 * **Output**:
   * `rule_name`: `PRIVILEGED_ACCESS_ABUSE`
   * `severity`: `CRITICAL`
   * `confidence`: `0.85`
-  * `description`: `"User 'admin_dev' executed unauthorized user role promotion outside scheduled maintenance window."`
+  * `description`: `"Unauthorized principal 'demo_user' attempted forbidden administrative access to '/admin/users' from IP 10.0.2.15."`
+
+It does not look at the time of day. Bulk reading by staff has its own rule, `INSIDER_BULK_ACCESS`.
 
 ### Detection Rule 4 — Transaction Anomaly
-* **Heuristic**: Compares transaction velocity and value against historical thresholds.
-* **Condition**:
-  * Single transfer exceeding high-value threshold (e.g., > \$10,000 for standard tier accounts), or
-  * Rapid successive transfers (> 3 transfers in under 60 seconds from the same source account).
-* **Output**:
-  * `rule_name`: `TRANSACTION_ANOMALY`
-  * `severity`: `MEDIUM` / `HIGH`
-  * `confidence`: `0.80`
-  * `description`: `"Rapid transfer velocity: 3 outbound transfers totaling $15,000 executed within 45s."`
+Two rules with fixed limits. They do not compare with the customer's own history.
+
+| `rule_name` | Condition | Severity | Confidence |
+|---|---|---|---|
+| `TRANSACTION_ANOMALY_HIGH_VALUE` | One transfer of \$10,000 or more | `MEDIUM` | 0.80 |
+| `TRANSACTION_VELOCITY_BURST` | 4 or more transfers by one user within 60 seconds | `HIGH` | 0.88 |
 
 ---
 
@@ -120,36 +120,35 @@ Unlike black-box risk engines, BankShield uses a **fully explainable, additive f
 
 ### The Scoring Formula
 
-$$\text{Risk Score} = \min\Big(100, \; w_{\text{sev}} + w_{\text{conf}} + w_{\text{crit}} + w_{\text{priv}} + w_{\text{freq}}\Big)$$
+$$\text{Risk Score} = \min\Big(100, \; w_{\text{sev}} + w_{\text{conf}} + w_{\text{asset}} + w_{\text{actor}}\Big)$$
 
-| Factor | Weight Range | Evaluation Criteria |
+| Factor | Range | How it is set (`backend/app/services/risk_service.py`) |
 | :--- | :---: | :--- |
-| **Event Severity ($w_{\text{sev}}$)** | 0 – 30 | `INFO` (0), `LOW` (10), `MEDIUM` (20), `HIGH` (25), `CRITICAL` (30) |
-| **Detection Confidence ($w_{\text{conf}}$)** | 0 – 20 | Rule certainty: based on false-positive probability ($20 \times \text{confidence}$) |
-| **Asset Criticality ($w_{\text{crit}}$)** | 0 – 20 | Target resource: e.g., Auth service / Core DB = 20, Public page = 5 |
-| **User Privilege ($w_{\text{priv}}$)** | 0 – 15 | Role of actor: Admin = 15, Manager = 10, Analyst = 5, Anonymous = 0 |
-| **Repetition / Velocity ($w_{\text{freq}}$)** | 0 – 15 | Frequency multiplier: repeated triggers over time increase score |
+| **Severity ($w_{\text{sev}}$)** | 0 – 40 | Severity of the alert: `INFO` 5, `LOW` 10, `MEDIUM` 20, `HIGH` 30, `CRITICAL` 40 |
+| **Confidence ($w_{\text{conf}}$)** | 0 – 25 | $25 \times$ the confidence of the rule |
+| **Asset ($w_{\text{asset}}$)** | 0 – 20 | Path of the request: administration, login, audit, configuration 20; accounts and transfers 15; profiles 10; others 5 |
+| **Actor ($w_{\text{actor}}$)** | 0 – 15 | Role of the user in BankShield: administrator 15, manager or analyst 12, customer 8, unknown 5 |
+
+Repetition is not a part of this score. It counts in the accumulated risk of an address, user or account (`improvement/RISK_DESIGN.md`).
 
 ### Severity Mapping
 
-| Normalized Score Range | Risk Level | Action Triggered |
+| Score | Risk Level | Action |
 | :---: | :---: | :--- |
-| **0 – 29** | `LOW` | Logged as event; informational alert. |
-| **30 – 59** | `MEDIUM` | Detection created; queued for scheduled review. |
-| **60 – 84** | `HIGH` | Incident created with status `NEW`; triggers analyst triage. |
-| **85 – 100** | `CRITICAL` | Incident created with status `NEW`; immediate priority banner in SOC UI. |
+| **0 – 29** | `LOW` | Alert only |
+| **30 – 59** | `MEDIUM` | Alert only |
+| **60 – 84** | `HIGH` | The alert goes into an incident: a new one, or one it belongs to |
+| **85 – 100** | `CRITICAL` | As above |
 
-### Interview Evidence Storage
-Each factor's contribution is stored directly in the `risk_scores` table alongside the incident. When asked:
-> *"Why was this incident rated 88 (Critical)?"*
+An alert with severity `CRITICAL` and a ticket for accumulated risk always go into an incident.
 
-You can answer directly from the persisted record:
-* Event Severity (`HIGH`): **25 pts**
-* Detection Confidence (95%): **19 pts**
-* Asset Criticality (Auth Server): **20 pts**
-* User Privilege (Admin account involved): **15 pts**
-* Repetition (Repeated attempts): **9 pts**
-* **Total = 88 / 100 (CRITICAL)**
+### Why was this alert rated 88.75?
+The parts are stored in the `risk_scores` table, one row per alert. Example, guessing the password of an administrator:
+* Severity (`HIGH`): **30**
+* Confidence (0.95): **23.75**
+* Asset (`/auth/login`): **20**
+* Actor (administrator): **15**
+* **Total = 88.75 / 100 (CRITICAL)**
 
 ---
 

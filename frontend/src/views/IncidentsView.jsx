@@ -14,6 +14,7 @@ export default function IncidentsView() {
   const [incidentDetail, setIncidentDetail] = useState(null);
   const [chain, setChain] = useState(null);
   const [newNote, setNewNote] = useState('');
+  const [noteError, setNoteError] = useState('');
   const [actionError, setActionError] = useState('');
   const [, setLoading] = useState(true);
   const wanted = useRef(null);
@@ -55,6 +56,7 @@ export default function IncidentsView() {
       setIncidentDetail(null);
       setChain(null);
       setNewNote('');
+      setNoteError('');
       setActionError('');
       fetchIncidentDetail(selectedIncident.id);
     }
@@ -91,12 +93,13 @@ export default function IncidentsView() {
   const handleAddNote = async (e) => {
     e.preventDefault();
     if (!newNote.trim()) return;
+    setNoteError('');
     try {
       await api.post(`/incidents/${selectedIncident.id}/notes`, { note: newNote });
       setNewNote('');
       fetchIncidentDetail(selectedIncident.id);
     } catch (err) {
-      console.error('Failed to add note', err);
+      setNoteError(err.response?.data?.detail || 'The note could not be saved');
     }
   };
 
@@ -281,16 +284,16 @@ export default function IncidentsView() {
                       Close Ticket (Manager Only)
                     </button>
                   )}
-                  {incidentDetail.detection?.event?.source_ip && (
+                  {incidentDetail.source_ip && (
                     <button
                       onClick={async () => {
                         try {
                           await api.post('/ips/block', {
-                            ip_address: incidentDetail.detection.event.source_ip,
+                            ip_address: incidentDetail.source_ip,
                             reason: `Manual quarantine from incident ${incidentDetail.incident.incident_number}`,
                             expires_in_hours: 2
                           });
-                          alert(`Threat IP ${incidentDetail.detection.event.source_ip} quarantined in perimeter firewall.`);
+                          alert(`Threat IP ${incidentDetail.source_ip} quarantined in perimeter firewall.`);
                           await fetchIncidentDetail(selectedIncident.id);
                         } catch (err) {
                           alert(err.response?.data?.detail || 'Failed to quarantine IP');
@@ -298,7 +301,7 @@ export default function IncidentsView() {
                       }}
                       className="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded text-xs font-semibold transition"
                     >
-                      Quarantine IP ({incidentDetail.detection.event.source_ip})
+                      Quarantine IP ({incidentDetail.source_ip})
                     </button>
                   )}
                 </div>
@@ -316,7 +319,7 @@ export default function IncidentsView() {
                     incidentDetail.notes.map((note) => (
                       <div key={note.id} className="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1">
                         <div className="flex justify-between text-[10px] text-slate-400">
-                          <span className="font-semibold text-sky-400">{note.author?.username || 'System'}</span>
+                          <span className="font-semibold text-sky-400">{note.author || 'System'}</span>
                           <span>{new Date(note.created_at).toLocaleTimeString()}</span>
                         </div>
                         <p className="text-slate-200">{note.note}</p>
@@ -330,6 +333,7 @@ export default function IncidentsView() {
                 </div>
 
                 {/* Add Note Form */}
+                {noteError && <p role="alert" className="text-xs text-rose-300">{noteError}</p>}
                 <form onSubmit={handleAddNote} className="flex gap-2">
                   <input
                     type="text"

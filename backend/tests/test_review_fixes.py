@@ -9,7 +9,7 @@ from app.core.middleware import IPSFirewallCache
 from app.main import app
 from app.models.ips import BlockedIP
 from app.services.ips_service import IPSService
-from tests.conftest import new_address, session
+from tests.conftest import INGEST_HEADERS, new_address, session
 
 client = TestClient(app, client=("127.0.0.1", 50000), raise_server_exceptions=False)
 
@@ -67,3 +67,24 @@ def test_a_number_too_large_for_the_database_is_no_crash(path):
 
 def test_an_empty_note_is_refused():
     assert client.post("/api/v1/incidents/1/notes", json={"note": " \n"}, headers=session("analyst")).status_code == 422
+
+
+def test_an_incident_names_who_wrote_a_note_and_the_address_to_block():
+    """The console showed "System" for every note and never offered to block the address: the server sent neither."""
+    address = new_address()
+    client.post("/api/v1/events", headers=INGEST_HEADERS, json={"source": "web", "event_type": "http_request", "source_ip": address, "resource": "/search",
+                                                                "metadata": {"q": "' OR 1=1 --"}})
+    analyst = session("analyst")
+    incident = next(i for i in client.get("/api/v1/incidents", params={"limit": 200}, headers=analyst).json()
+                    if client.get(f"/api/v1/incidents/{i['id']}", headers=analyst).json()["source_ip"] == address)
+    path = f"/api/v1/incidents/{incident['id']}"
+    assert client.post(f"{path}/notes", json={"note": "seen"}, headers=analyst).status_code == 201
+    detail = client.get(path, headers=analyst)
+    assert [n["author"] for n in detail.json()["notes"] if n["note"] == "seen"] == ["analyst"]
+    assert all(n["author"] is None for n in detail.json()["notes"] if n["author_id"] is None)
+    assert "password" not in detail.text
+
+
+@pytest.mark.parametrize("text", ["junk", "198.51.100.999"])
+def test_the_block_check_does_not_call_a_wrong_address_clean(text):
+    assert client.get(f"/api/v1/ips/status/{text}", headers=session("analyst")).status_code == 400

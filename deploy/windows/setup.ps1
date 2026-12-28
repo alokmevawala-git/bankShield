@@ -22,10 +22,12 @@ if (-not $ok) { throw "Install the missing tools above, open a new PowerShell, a
 if (-not (Test-Path "backend\.venv-win\Scripts\python.exe")) {
     Write-Host "[*] Creating backend\.venv-win ..."
     py -3.12 -m venv backend\.venv-win
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment. Is Python 3.12 installed?" }
 }
 $req = if (Test-Path "backend\requirements.lock") { "backend\requirements.lock" } else { "backend\requirements.txt" }
 & backend\.venv-win\Scripts\python.exe -m pip install --upgrade pip
-& backend\.venv-win\Scripts\pip.exe install -r $req
+& backend\.venv-win\Scripts\python.exe -m pip install -r $req
+if ($LASTEXITCODE -ne 0) { throw "Could not install the Python packages" }
 
 # .env (demo credentials only)
 if (-not (Test-Path "backend\.env")) {
@@ -50,14 +52,17 @@ if ($LASTEXITCODE -ne 0) { throw "Could not create the login key" }
 Push-Location backend
 & .\.venv-win\Scripts\python.exe seed.py
 Pop-Location
+if ($LASTEXITCODE -ne 0) { throw "Could not create the tables and demo users" }
 
 # Demo bank: its own role and database (demobank_user, random password), the shared token, and its seed data.
 & (Join-Path $PSScriptRoot "pg-local.ps1") demobank
 & backend\.venv-win\Scripts\python.exe -m demobank.seed
+if ($LASTEXITCODE -ne 0) { throw "Could not fill the demo bank" }
 
 # Frontend
 Push-Location frontend
 npm ci
 Pop-Location
+if ($LASTEXITCODE -ne 0) { throw "Could not install the console packages" }
 
 Write-Host "`n[+] Setup finished. Next:  .\tasks.ps1 test   then   .\deploy\windows\start.ps1" -ForegroundColor Green

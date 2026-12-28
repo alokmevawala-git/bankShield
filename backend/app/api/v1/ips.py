@@ -1,3 +1,5 @@
+import ipaddress
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -76,6 +78,10 @@ def check_ip_status(
     _user: User = Depends(require_roles(["analyst", "manager", "administrator"]))
 ):
     """Checks whether an IP address is currently blocked by the in-memory perimeter firewall."""
+    try:
+        ipaddress.ip_address(ip_address.strip())
+    except ValueError as error:  # "not blocked" would be a wrong answer about something that is no address
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
     is_blocked = IPSFirewallCache.is_blocked(ip_address)
     return BlockedIPStatus(
         ip_address=ip_address,

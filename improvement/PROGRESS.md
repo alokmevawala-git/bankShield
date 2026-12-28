@@ -36,9 +36,9 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 - **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Always say with it: "time only" with our own routine rule reaches 60%, and the difference to that (+9.0) is not clear. Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
 - **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
 
-**Review of the whole project, in progress (2026-12-29):** findings, status and what is left are in `improvement/PROJECT_REVIEW.md`; go on there. Done: backend and demo bank read, security, main results, links; 11 faults fixed. Left: console in the browser, the rest of the first-time setup (M4 blocks it, the user decides), `lab/` to `deploy/`, old documents. A fresh clone for the setup check is in `E:\bsreview` (ports 5441, 8010, 8110, 5183); remove it at the end.
+**Review of the whole project: finished (2026-12-29).** Findings, fixes and what was not checked: `improvement/PROJECT_REVIEW.md`. No serious fault, no result changed. The most important fixes: notes on an incident showed "System" instead of the person, the button "Quarantine IP" never appeared, an automatic block shortened a person's block, the documents explained the risk score with a formula that was never built, and the first-time setup stopped on Windows.
 
-**Next step (decided by the user on 2026-12-29):** a check of the whole project in a new session: code, security, results in the documents, console, old documents, first-time setup. Findings go into `improvement/PROJECT_REVIEW.md`. Clear faults that change no result are fixed at once with a test; changes to detection, stored results, the look of the console, and deleting files are the user's decision. **No new features after that.** The thesis (P9) waits until the user says so; do not bring it up.
+**Next step: the user decides** the open points in `PROJECT_REVIEW.md`, *Open*: dates in the console, transfers without a user name (detection), deleting the old files. The user also deletes the test copy `E:\bsreview` (nothing in it is needed, nothing in it runs). **No new features.** The thesis (P9) waits until the user says so; do not bring it up.
 
 **New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). The login with a phone works (2026-12-29, `analyst` and `manager`). Not tried: `start.sh` in the VM (syntax checked only).
 
@@ -104,8 +104,8 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 
 **Commands** (repo root, Git Bash; run the suites in parallel, about 45 s in total; two runs of the same file may overlap):
 - `PY=backend/.venv-win/Scripts/python`
-- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (693 pass, about 80 s in four parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
-- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (207 pass in total, about 75 s in parallel)
+- Backend: `cd backend && .venv-win/Scripts/python -m pytest tests -q` (696 pass, about 90 s in four parts at once; does not touch your data; needs PostgreSQL: `powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy/windows/pg-local.ps1 start`)
+- Others: `$PY -m pytest <lab|eval|demobank|attacks>/tests -q` (208 pass in total and 1 only on Linux, about 110 s in parallel)
 - Lab: `$PY -m lab.multiseed --name <name> --workers 4`. C7 runs as its own stream, so the development stream stays comparable with the baseline; add later development campaigns to `SEPARATE` in `lab/holdout.py`. Never overwrite `baseline.json` or `multiseed_baseline.*`.
 
 **Rules that always apply:** the repo is public (no passwords or tokens in files). C2, C4 and `eval/data/splits/test.jsonl` are only for the final run (P8.6). Live attacks only in the VM against the demo bank. State that lab results are event-level and that the author wrote both the attacks and the rules. Do not bypass Windows Application Control.
@@ -120,7 +120,7 @@ Version 1 of the correlation rules is the default in the code, version 2 is what
 |---|---|
 | Current phase | P7 finished on 2026-12-27. Only P9 (thesis and delivery) is left |
 | Current step | None open |
-| Status | Backend 693/693, lab/eval/demobank/attacks 207/207, console 8/8 (Windows, 2026-12-29, with the fixes of the review). The version before G69 also passed in the VM (Ubuntu) |
+| Status | Backend 696/696, lab/eval/demobank/attacks 208/208, console 8/8 (Windows, 2026-12-29, with the fixes of the review). The version before G69 also passed in the VM (Ubuntu) |
 | Next action | See the next steps in section 0 |
 | Blocked? | No |
 
@@ -252,7 +252,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | I42 | 2026-12-28 | P7 | The ignore rule `lib/` (meant for Python builds) also hid `frontend/src/lib` from git | The pushed console would not have built. Found in `git status` before the commit | Resolved 2026-12-28 | Exception in `.gitignore`; built from the committed files only |
 | I43 | 2026-12-28 | P7 | `attacks/correlate.py` also counted incidents that were merged into others | The live report showed 20 incidents for password spraying instead of 1 | Resolved 2026-12-28 | Counts only visible incidents; live runs repeated |
 | I44 | 2026-12-28 | G69 | The final run on AIT-ADS used up the memory (up to 10 GB for each of several processes, 16 GB in the computer); Windows crashed twice. Python's automatic clean-up was off for speed | Clean-up every 500 alerts: 110 MB, same result. **Before a long run, measure the memory of one job and multiply** |
-| I45 | 2026-12-29 | Review | Windows Application Control blocks the new `pip.exe` in a fresh clone, so `deploy/windows/setup.ps1` stops at line 28 | First-time setup fails on this computer | Open | The user decides (M4 in `PROJECT_REVIEW.md`) |
+| I45 | 2026-12-29 | Review | Windows Application Control blocks the new `pip.exe` in a fresh clone, so `deploy/windows/setup.ps1` stops at line 28 | First-time setup fails on this computer | Resolved 2026-12-29 | `python -m pip`, allowed by the user; the whole setup ran in a clean copy (M4 in `PROJECT_REVIEW.md`) |
 | I46 | 2026-12-29 | Login | The user typed the 32-character key into the phone app, and both codes were refused as wrong (the clock of the PC was right) | The user could not log in | Resolved 2026-12-29: the user logged in as `analyst` (02:24) and `manager` (02:25) | QR code on the first login page (`qrcode.react`, at the user's wish) |
 | I4 | 2026-12-26 | P0 | `scripts/start_*.sh` bound `0.0.0.0` and hard-coded `/home/alok/Project` | Exposed the API on the network; not portable | Resolved 2026-12-26 | Replaced by `deploy/linux/*.sh` (2b.6): repo-relative, bind 127.0.0.1 with a `BIND_HOST` override, private cluster, no systemd/sudo. `bash -n` clean |
 
@@ -463,6 +463,9 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-29 | Review, part 2 | Console in the browser (all pages, three roles, computer and phone size), the code not read before, numbers, documents, first-time setup in a clean copy. Fixed M4 to M7 and S11 to S19 with 5 new tests. | Open points for the user in `PROJECT_REVIEW.md` |
+| 2026-12-29 | QR code for the login | At the user's wish, an exception to "no new features". The QR code was read back from the page and a login with it worked on a throwaway server. | Later the same day the user logged in as `analyst` and `manager` with a real phone |
+| 2026-12-29 | Review, part 1 | Checked the backend, the demo bank, security, main results and links. Fixed M1 to M3 and S1 to S9 with 19 new tests. The failed login of the user was the stopped demo, not a fault. Handed over at 71% context. | Fresh setup stops at `pip.exe` (I45) |
 | 2026-12-29 | Demo file, version 2 | Short tour of the project with diagrams. Double-click demo for Windows, version 2 of the grouping rules in the start scripts, safer `stop.ps1`, README status. | |
 | 2026-12-28 | Risk score against a published method (G73) | Method of Uetz et al. written anew and checked against the paper, machines as an option of the risk score, plan frozen, one final run on six recordings: +10.0 points, not significant (p 0.094). Notes. Pushed with the user's approval. | |
 | 2026-12-28 | False alarms (G18), machines (G69, G70) | Method frozen, then one run on 1,040,242 public requests. Machine as an option, developed on two scenarios, plan frozen, final run on six unseen ones: better in all six. Slow comparison fixed. The computer crashed twice (I44). 24 new tests. Not pushed. | |
@@ -516,5 +519,3 @@ Status values: Open, Workaround, Resolved.
 | 2026-12-26 | P2 2.6, 2.8 | Live replay reads detections and incidents from PostgreSQL; safe live DB reset (tested); live equals offline on all campaigns (seed 1, fast). Found I11. Commit `3fc4953`. | |
 | 2026-12-26 | P0 0.1 to 0.6 | Private PostgreSQL cluster (`pg-local.ps1`), fixed missing `blocked_ips` table (25/25 tests), ran the simulations on a clean DB, froze dependencies, demo-credential notices, re-check found and fixed `setup.ps1` and CI bugs (no seed step, `psql` on PATH). Commit `d872dca`. | |
 | 2026-12-26 | Planning and first build | Review, research, plan v2. Windows toolchain, P1 corpus and baseline (270 samples), P2 lab with offline replay and coverage at three speeds, Windows-first docs and scripts, demo bank (P2b) added to the plan. Commits `5b2c1b7`, `910a7d5`, `557c76b`. | |
-| 2026-12-29 | Review, part 1 | Checked the backend, the demo bank, security, main results and links. Fixed M1 to M3 and S1 to S9 with 19 new tests. The failed login of the user was the stopped demo, not a fault. Handed over at 71% context. | Fresh setup stops at `pip.exe` (I45) |
-| 2026-12-29 | QR code for the login | At the user's wish, an exception to "no new features". The QR code was read back from the page and a login with it worked on a throwaway server. | Later the same day the user logged in as `analyst` and `manager` with a real phone |

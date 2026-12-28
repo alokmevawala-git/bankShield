@@ -74,22 +74,22 @@ The VM runs the deliberately vulnerable demo bank and the attacker scripts. It m
 ```bash
 sudo apt update && sudo apt install -y git
 git clone <repo-url> bankshield && cd bankshield
-./scripts/setup_nodejs.sh && ./scripts/setup_postgres.sh && ./scripts/setup_backend_venv.sh
-./scripts/start_all.sh        # binds 127.0.0.1; set BIND_HOST to the host-only address if needed
+bash deploy/linux/setup.sh    # can be run again; says what is missing
+bash deploy/linux/start.sh    # binds 127.0.0.1; set BIND_HOST to the host-only address if needed
 ```
-The scripts use paths relative to the repo. They will be replaced by a single idempotent `deploy/linux/setup.sh` in step 2b.6.
+Stop with `bash deploy/linux/stop.sh`. The older `scripts/*.sh` are from the first build and no longer needed.
 
 ---
 
-## 3. Project layout (target)
+## 3. Project layout
 ```
 backend/     BankShield API (FastAPI, SQLAlchemy, PostgreSQL)
 frontend/    React + Vite SOC console
-demobank/    IN PROGRESS (P2b): vulnerable demo bank with its own database
+demobank/    vulnerable demo bank with its own database
 lab/         event-level red-team lab
-attacks/     PLANNED (P2b): live attack scripts
-deploy/      windows\ (setup, start, stop); linux\ planned (P2b)
-scripts/     original Linux helpers and the 5 simulation scripts
+attacks/     live attack scripts (only inside the isolated VM)
+deploy/      windows\ and linux/ (setup, start, stop, reset)
+scripts/     simulations, login and audit log tools, old Linux helpers
 improvement/ plan, roadmap and progress tracker
 docs/        technical documentation
 ```

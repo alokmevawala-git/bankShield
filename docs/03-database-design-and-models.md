@@ -1,5 +1,7 @@
 # 03 - Database Design & Data Models
 
+> **Original design.** The tables below were planned for the first build, and some columns were built differently. What exists is in `backend/app/models/` and `backend/migrations/`. Built later: `incident_notes`, `blocked_ips`, `refresh_tokens`, `incident_members`, `detection_entities`, `detection_links`, `entity_risk` and `risk_contributions`.
+
 ## Design Philosophy
 
 In BankShield, the database is intentionally optimized around **security telemetry, observability, and auditability** rather than attempting to reproduce an exhaustive enterprise banking core. The banking tables exist to generate realistic state, while the security tables capture, assess, and document operational threats and responses.
@@ -82,14 +84,12 @@ Created when an ingested event (or cluster of events) trips a rule in the Detect
 Provides explainable, decomposed risk metrics associated with incidents or detections.
 * `id` (UUID / Integer, Primary Key)
 * `detection_id` (Foreign Key -> `detections.id`, Nullable)
-* `incident_id` (Foreign Key -> `incidents.id`, Nullable)
-* `event_severity_weight` (FLOAT)
-* `detection_confidence_weight` (FLOAT)
-* `asset_criticality_weight` (FLOAT)
-* `user_privilege_weight` (FLOAT)
-* `repetition_weight` (FLOAT)
-* `total_score` (INTEGER: Scaled from 0 to 100)
-* `risk_category` (VARCHAR: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`)
+* `base_severity_weight` (FLOAT, 0 to 40)
+* `confidence_factor` (FLOAT, 0 to 25)
+* `asset_criticality` (FLOAT, 0 to 20)
+* `actor_privilege` (FLOAT, 0 to 15)
+* `composite_score` (FLOAT, 0 to 100)
+* `severity_label` (VARCHAR: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`)
 * `calculated_at` (TIMESTAMP WITH TIME ZONE)
 
 ### 7. `incidents`

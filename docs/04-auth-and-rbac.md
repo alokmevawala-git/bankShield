@@ -55,7 +55,7 @@ sequenceDiagram
 
 ## Role Definitions & Permissions Matrix
 
-The system specifies three internal operational roles:
+The system specifies three internal operational roles. Three rows are planned only: BankShield has no page or endpoint to make reports, to manage users or to change rules. Users come from `backend/seed.py`, and the rules are code.
 
 | Action / Capability | Analyst | Manager | Administrator |
 | :--- | :---: | :---: | :---: |
@@ -65,9 +65,9 @@ The system specifies three internal operational roles:
 | Update Incident Status (`TRIAGED`, `INVESTIGATING`, `CONTAINED`) | ✅ | ✅ | ✅ |
 | Add Analyst Notes to Incidents | ✅ | ✅ | ✅ |
 | Approve Incident Resolution / Close Incidents (`RESOLVED`, `CLOSED`) | ❌ | ✅ | ✅ |
-| Generate SOC & Compliance Reports | ❌ | ✅ | ✅ |
-| Manage User Accounts & Assign Roles | ❌ | ❌ | ✅ |
-| Configure Detection Engine Rules & System Settings | ❌ | ❌ | ✅ |
+| Generate SOC & Compliance Reports (planned) | ❌ | ✅ | ✅ |
+| Manage User Accounts & Assign Roles (planned) | ❌ | ❌ | ✅ |
+| Configure Detection Engine Rules & System Settings (planned) | ❌ | ❌ | ✅ |
 | View the Audit Log and Check It for Changes | ❌ | ✅ | ✅ |
 
 ---
@@ -95,6 +95,8 @@ def require_role(allowed_roles: list[str]):
 ```
 
 ### Example Route Enforcement
+
+The idea, not the exact code. Incidents are closed with `PATCH /incidents/{id}/status`, and there is no route for user roles.
 ```python
 # Analysts, Managers, and Admins can view incidents
 @router.get("/incidents")

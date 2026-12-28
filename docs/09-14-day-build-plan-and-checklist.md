@@ -1,5 +1,7 @@
 # 09 - 14-Day Build Plan & Testing Checklist
 
+> **Historical document.** The plan of the first build. The current plan is `improvement/PLAN.md`.
+
 ## 14-Day Implementation Roadmap
 
 Follow this incremental, day-by-day plan to build BankShield methodically without getting overwhelmed by infrastructure:

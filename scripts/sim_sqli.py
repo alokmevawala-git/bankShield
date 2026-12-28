@@ -25,7 +25,7 @@ def run_sqli_attack():
                 "source": "web",
                 "event_type": "sql_syntax_anomaly",
                 "username": "attacker",
-                "source_ip": "45.33.32.156",
+                "source_ip": "203.0.113.156",
                 "resource": payload,
                 "severity": "high",
                 "metadata": {"user_agent": "sqlmap/1.7#stable", "flagged_pattern": payload}

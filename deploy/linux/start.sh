@@ -17,6 +17,16 @@ if [ ! -x "$VENV_PY" ]; then
     exit 1
 fi
 
+# A second start would write over the PID files, and stop.sh could no longer stop the first one.
+for name in backend demobank frontend; do
+    f="$ROOT/run/$name.pid"
+    # A service is the leader of its own process group. After a reboot the number may belong to another program.
+    if [ -s "$f" ] && kill -0 -- "-$(cat "$f")" 2>/dev/null; then
+        echo "[!] BankShield already runs ($name). Stop it first with:  bash deploy/linux/stop.sh" >&2
+        exit 1
+    fi
+done
+
 pg_locate
 pg_start   # make sure the private cluster is up
 

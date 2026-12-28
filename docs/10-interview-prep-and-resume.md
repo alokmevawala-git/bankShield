@@ -7,7 +7,7 @@ Copy and adapt this concise, impact-oriented summary for your resume and portfol
 ### Bullet-Point Version
 * **BankShield — Cybersecurity Monitoring, Detection, Risk & Incident Response Platform**
   * Developed a localized security operations platform using **Python (FastAPI)**, **PostgreSQL**, and **React** to ingest, detect, and triage application security threats.
-  * Architected a deterministic rule-based **Detection Engine** and an explainable **Risk Scoring Algorithm** (0–100 scale) accounting for event severity, asset criticality, user privilege, and occurrence frequency.
+  * Architected a deterministic rule-based **Detection Engine** and an explainable **Risk Scoring Algorithm** (0–100 scale) accounting for alert severity, rule confidence, asset criticality and user privilege.
   * Built an end-to-end **Incident Response Lifecycle** (`NEW` $\rightarrow$ `CLOSED`) with a tamper-evident audit trail (hash chain and signed digests), strict role-based access control (RBAC), and SOC-style analyst dashboards.
   * Executed controlled offensive simulations (brute force attacks, SQL injection heuristics, administrative privilege escalation) and collected forensic evidence packages mapped to **NIST CSF** and **PCI-DSS** controls.
 
@@ -56,7 +56,7 @@ Maintain clean git hygiene. Follow this 11-step commit timeline to show structur
 
 ### Q7: How is the risk score calculated?
 **Answer**: It uses an additive, explainable formula:
-$$\text{Score} = \min(100, \text{Severity} + \text{Confidence} + \text{Criticality} + \text{Privilege} + \text{Repetition})$$
+$$\text{Score} = \min(100, \text{Severity (40)} + \text{Confidence (25)} + \text{Asset (20)} + \text{Actor (15)})$$
 Each component contributes points up to its defined maximum, producing an explainable 0–100 score mapped to Low, Medium, High, or Critical.
 
 ### Q8: How would you reduce false positives?
@@ -67,7 +67,7 @@ Each component contributes points up to its defined maximum, producing an explai
 4. Implement alert grouping to avoid alert fatigue.
 
 ### Q9: How does RBAC protect the application?
-**Answer**: RBAC enforces the Principle of Least Privilege. FastAPI dependencies inspect the claims in the caller's JWT before executing handler code. Analysts cannot close incidents or alter user roles; managers cannot alter detection configurations; administrators cannot bypass audit logging.
+**Answer**: RBAC enforces the Principle of Least Privilege. A FastAPI dependency checks the caller's token and reads the role from the database for every request. Analysts cannot resolve or close incidents, and cannot read the audit log.
 
 ### Q10: Why are audit logs important?
 **Answer**: Audit logs provide accountability and help reconstruct what happened. In the event of a breach or insider threat, they show who performed an action, what system state was altered, when it occurred, and what the source IP was.

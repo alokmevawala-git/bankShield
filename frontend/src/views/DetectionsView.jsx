@@ -6,6 +6,7 @@ import TacticTag from '../components/TacticTag';
 export default function DetectionsView() {
   const [detections, setDetections] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchDetections = async () => {
     try {
@@ -25,11 +26,12 @@ export default function DetectionsView() {
   }, []);
 
   const handleResolve = async (id) => {
+    setError('');
     try {
       await api.patch(`/detections/${id}/resolve`);
       fetchDetections();
     } catch (err) {
-      console.error('Failed to resolve detection', err);
+      setError(err.response?.data?.detail || 'The alert could not be acknowledged');
     }
   };
 
@@ -47,6 +49,8 @@ export default function DetectionsView() {
         <h2 className="text-xl font-bold text-slate-100">Triggered Detection Alerts</h2>
         <p className="text-xs text-slate-400 mt-0.5">Alerts evaluated by deterministic heuristic engines with confidence scoring</p>
       </div>
+
+      {error && <div role="alert" className="p-3 bg-rose-950/80 border border-rose-800 text-rose-300 text-xs rounded-lg">{error}</div>}
 
       <div className="grid grid-cols-1 gap-3">
         {detections.length > 0 ? (
