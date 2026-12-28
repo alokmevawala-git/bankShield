@@ -3,7 +3,7 @@
 > Update this file at the end of every working session.
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 **Overall progress:** 10 of 11 phases done (P0 to P8 with P2b). Only P9 is left.
 
 ---
@@ -36,9 +36,9 @@ The run of 8.7 on H1 to H6 is used up too: do not change version 2 because of it
 - **(B) Grouping of recorded attacks (AIT-ADS):** with the machine as an option, F1 69% against 50% for the best simple method of the plan, better on all six unseen scenarios (p 0.031). Without the option 27 to 30%. `AIT_ADS_FIT.md`, `eval/results/ait_ads_final.md`. **This final run is used up:** do not tune the option on the six scenarios.
 - **(C) Order of alerts by risk (AIT-ADS), against a published method (G73):** AUROC 98.9% with machines against 89.0%, +10.0 points (-0.3 to +20.2), better on 5 of 6. **Not statistically significant (p 0.094): never call it a proven win.** The simple rule "routine alerts last, then rule level" reaches 97.6%, rarity alone 96.6%, our score without machines 53.1%. `AIT_ADS_RISK.md`, `eval/results/ait_ads_risk_final.md`. **This final run is used up too:** nothing is tuned or run again.
 
-**Start here in the morning:** ask the user one question: should version 2 of the grouping rules be the default of the running system (`CORRELATION_VERSION`)? Version 2 reached 93 to 97% against 60 to 78% on new lab attacks; version 1 is the default so that the P8 results stay as they are. Change nothing without a yes. Files of the last session: notes, `eval/DATA_SOURCES.md` and `eval/results/ait_ads_risk_final.*`; no code. Useful first command: `git status`, `gh run list -L 2`.
+**Next step (decided by the user on 2026-12-29):** a check of the whole project in a new session: code, security, results in the documents, console, old documents, first-time setup. Findings go into `improvement/PROJECT_REVIEW.md`. Clear faults that change no result are fixed at once with a test; changes to detection, stored results, the look of the console, and deleting files are the user's decision. **No new features after that.** The thesis (P9) waits until the user says so; do not bring it up.
 
-**Next step after that:** the user chooses. The thesis (P9) waits until the user says so; do not bring it up. Candidates: MITRE F3 tags (small), RBI rules for mule accounts (large; read RBI's own text first). Ideas: `IMPROVEMENT_IDEAS.md`.
+**New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). Not tried: the login with a phone, and `start.sh` in the VM (syntax checked only).
 
 **For the jury (user's question, 2026-12-28):** these tests answer the main objection, "you wrote the attacks and the rules yourself". They are **numbers, not a live demo**: one slide with three small tables (43 false alarms per 10,000 real requests; grouping 69% against 50% on six foreign attacks; order of alerts 98.9% against 89.0%, marked "not significant, p 0.094", with the simple rule at 97.6% beside it), with the limits. The live demo stays: replay C1 and watch the attack appear as a chain on the Incidents page (command below, "Demo path").
 
@@ -50,11 +50,11 @@ The user allowed downloads that help (2026-12-28); say the size and the use firs
 
 **Later:** P9, see `ROADMAP.md`. **First, once on each computer:** run `seed.py` in `backend/` (new migration `0007`; it keeps the data, and the server refuses to start without it).
 
-**P7 in short:** Incidents page: attack graph (`AttackGraph.jsx`), timeline, verdict "Real attack / False alarm" (`POST /incidents/{id}/verdict`, with an audit record). Overview: live charts from `GET /metrics/live`. Lab Results page: `GET /lab-results`, only the files listed in `lab_results.py`. Logic without React is in `frontend/src/lib` and tested by `npm test` (also in CI). **Demo path:** `python -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset`, then open Incidents. **Limits:** precision counts only incidents that somebody judged, and one person's word; it is not the precision of the lab. Alerts in the charts count at the time of their event.
+**P7 in short:** Incidents page: attack graph (`AttackGraph.jsx`), timeline, verdict "Real attack / False alarm" (`POST /incidents/{id}/verdict`, with an audit record). Overview: live charts from `GET /metrics/live`. Lab Results page: `GET /lab-results`, only the files listed in `lab_results.py`. Logic without React is in `frontend/src/lib` and tested by `npm test` (also in CI). **Demo path:** double-click `BankShield-Demo.cmd`, or by hand `python -m lab.run_campaigns --campaigns C1 --replay live --until-now --no-reset`, then open Incidents. **Limits:** precision counts only incidents that somebody judged, and one person's word; it is not the precision of the lab. Alerts in the charts count at the time of their event.
 
-Version 1 of the correlation rules is the default; `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on. Open: the user decides which one the running system uses. G66 (limit for senders) stays a limitation.
+Version 1 of the correlation rules is the default in the code, version 2 is what the start scripts use (user's decision, 2026-12-29). G66 (limit for senders) stays a limitation.
 
-**The user must decide or do:** (1) choose the version of the correlation rules that the running system uses; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) a login with a real phone app; (5) whether the SQL pattern of G71 is changed. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
+**The user must decide or do:** (1) done: version 2; (2) submission deadline (Q1; asked before, do not ask again); (3) done on 2026-12-28 in the VM: the block list and the changed setup script; (4) a login with a real phone app; (5) whether the SQL pattern of G71 is changed. `docs/jury-presentation.md` is not tracked and not ours: its slide 8 is outdated (the final test is done; the order of the steps does matter, in the wrong direction).
 
 **New in P8, for later work:** `lab.multiseed.in_batches` instead of `max_tasks_per_child` (I37). New scripts stay out of `lab/*.py`, because `code_version()` hashes that folder. The load test needs the computer for itself (26 minutes).
 
@@ -386,6 +386,8 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-29 | The running system uses version 2 of the grouping rules, set in the start scripts. The default in the code stays 1, for tests and experiments. | User's choice. Version 2 was 93 to 97% against 60 to 78% on new lab attacks, and stored results stay repeatable. |
+| 2026-12-29 | Next: a double-click demo file for Windows, then a check of the whole project in a new session. No new features after that. | User's choice. |
 | 2026-12-28 | The result of G73 is reported as not significant, with the simple methods beside it. `CORRELATION_MACHINES` stays off by default. | The plan allowed one test and it gave p 0.094. Nothing is tuned or run again. |
 | 2026-12-28 | The last four of 70 results of the final AIT-ADS run (ours, all recordings at once) are left out. | User: only if necessary. The main test is complete without them. |
 | 2026-12-28 | Machines are an option (`CORRELATION_MACHINES`), off by default, with a 1 hour window and "routine from 5 a day". Chosen on two scenarios of AIT-ADS, then frozen. | Versions 1 and 2 must keep their results. The bank does not need it. |
@@ -457,6 +459,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-29 | Demo file, version 2 | Short tour of the project with diagrams. Double-click demo for Windows, version 2 of the grouping rules in the start scripts, safer `stop.ps1`, README status. | |
 | 2026-12-28 | Risk score against a published method (G73) | Method of Uetz et al. written anew and checked against the paper, machines as an option of the risk score, plan frozen, one final run on six recordings: +10.0 points, not significant (p 0.094). Notes. Pushed with the user's approval. | |
 | 2026-12-28 | False alarms (G18), machines (G69, G70) | Method frozen, then one run on 1,040,242 public requests. Machine as an option, developed on two scenarios, plan frozen, final run on six unseen ones: better in all six. Slow comparison fixed. The computer crashed twice (I44). 24 new tests. Not pushed. | |
 | 2026-12-28 | AIT-ADS fit check, deep search | Read the paper and scripts, found labels for each alert, small try on one scenario, `AIT_ADS_FIT.md`. Search for datasets, papers, rules and projects, `IMPROVEMENT_IDEAS.md`. No rule changed. Found G69 and G70. | |

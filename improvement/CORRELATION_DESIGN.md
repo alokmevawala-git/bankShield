@@ -74,7 +74,7 @@ Full tables: `lab/results/correlation.md` and `correlation_tuning.md`. Event-lev
 How the test itself changed: after a first look at seed 1, the *shared addresses* stream was added, because every lab attacker has a private address and that favours IP grouping. *Crowded* was reduced from three copies to two, and copies of C6 count as one attack because they use one account. All of this was done before the settings were compared. The final seeds were run once.
 
 ## Version 2: additions for banking (P8.7)
-Version 1 is everything above. It is the version of the final evaluation and stays the default. `CORRELATION_VERSION=2` in `backend/.env` switches version 2 on for new alerts. Incidents that exist already are not regrouped. The risk score uses version 1 in both cases.
+Version 1 is everything above. It is the version of the final evaluation and stays the default in the code, for tests and experiments. Since 2026-12-29 the start scripts (`deploy/*/start.*`) switch version 2 on for the running system; `CORRELATION_VERSION` in `backend/.env` or the environment chooses another one. It counts for new alerts. Incidents that exist already are not regrouped. The risk score uses version 1 in both cases.
 
 | Weak point of version 1, seen in P8 | What version 2 does |
 |---|---|

@@ -32,8 +32,15 @@ start_service() { # name  command...
     echo $! > "$ROOT/run/$name.pid"
 }
 
+# Rules that group alerts into incidents: version 2, unless the environment or backend/.env chooses another one.
+# Tests and experiments do not use this script and stay with version 1, the version of the stored results.
+rules=()
+if [ -z "${CORRELATION_VERSION:-}" ] && ! grep -qE '^[[:space:]]*CORRELATION_VERSION[[:space:]]*=' "$ROOT/backend/.env" 2>/dev/null; then
+    rules=(CORRELATION_VERSION=2)
+fi
+
 start_service backend \
-    bash -c "cd '$ROOT/backend' && exec '$VENV_PY' -m uvicorn app.main:app --host '$BIND_HOST' --port 8000"
+    env "${rules[@]}" bash -c "cd '$ROOT/backend' && exec '$VENV_PY' -m uvicorn app.main:app --host '$BIND_HOST' --port 8000"
 
 start_service demobank \
     env DEMOBANK_LISTEN_HOST="$BIND_HOST" DEMOBANK_HARDENED="$DEMOBANK_HARDENED" "$VENV_PY" -m demobank

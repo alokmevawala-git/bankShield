@@ -44,6 +44,7 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("The block list could not be loaded")
     backlog.start(SessionLocal)
     monitor.start(SessionLocal)
+    logging.getLogger("uvicorn.error").info("Rules that group alerts into incidents: version %s", settings.CORRELATION_VERSION)
     yield
     monitor.stop()
     backlog.stop()

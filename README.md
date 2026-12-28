@@ -3,7 +3,7 @@
 > **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
 > Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
 >
-> **Status:** thesis improvement work is in progress; phases P0 to P5 are done (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank ([`demobank/README.md`](demobank/README.md)), its attack scripts ([`attacks/README.md`](attacks/README.md)) and the one-clone setup scripts work, and were rehearsed live in an isolated VM before P3. The rules, correlation and entity risk added in P3 to P5 have been measured in the event-level lab only, not in the VM.
+> **Status:** phases P0 to P8 are done (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank ([`demobank/README.md`](demobank/README.md)) and its attack scripts ([`attacks/README.md`](attacks/README.md)) were run live in an isolated VM, four of the campaigns also with the finished rules ([`live_p7.md`](attacks/results/live_p7.md)). Most results come from an event-level lab, where the author wrote both the attacks and the rules. Three tests use data by other people: [false alarms](improvement/WEB_FALSE_ALARMS.md), [grouping](improvement/AIT_ADS_FIT.md) and [order of alerts](improvement/AIT_ADS_RISK.md).
 
 BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
 
@@ -72,6 +72,11 @@ backend\.venv-win\Scripts\python scripts\audit_log.py verify
 - The `-ExecutionPolicy Bypass` part applies to that one command only; it does not change your system setting.
 
 More detail: `docs/02-environment-and-system-setup.md`.
+
+#### Demo in one step (Windows)
+After the setup, double-click `BankShield-Demo.cmd`. It starts everything, opens the console, and plays attack C1 each time you press Enter; Q stops it. The attack is played back as events, so nothing is really attacked, and stored data is kept. A short tour of the project: [`docs/how-it-works.html`](docs/how-it-works.html) ([PDF](docs/how-it-works.pdf)).
+
+The start scripts use version 2 of the rules that group alerts into incidents. Tests and experiments use version 1, the version of the stored results. To choose yourself, set `CORRELATION_VERSION` in `backend/.env`.
 
 ### 2. Ubuntu Server VM (the live-attack path)
 One clone, one script. These scripts build a private PostgreSQL cluster in `.pgdata` on `127.0.0.1:5440` (no `sudo`, no system service) and need no Docker. Run them from the repo root:

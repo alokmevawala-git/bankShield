@@ -10,10 +10,16 @@ $bindHost = if ($env:BIND_HOST) { $env:BIND_HOST } else { "127.0.0.1" }
 $hardened = if ($env:DEMOBANK_HARDENED) { $env:DEMOBANK_HARDENED } else { "false" }
 
 $py = Join-Path $Root "backend\.venv-win\Scripts\python.exe"
+# Rules that group alerts into incidents: version 2, unless the environment or backend\.env chooses another one.
+# Tests and experiments do not use this script and stay with version 1, the version of the stored results.
+$inFile = (Test-Path backend\.env) -and (Select-String -Path backend\.env -Pattern "^\s*CORRELATION_VERSION\s*=" -Quiet)
+$setVersion = -not $env:CORRELATION_VERSION -and -not $inFile
+if ($setVersion) { $env:CORRELATION_VERSION = "2" }
 $be = Start-Process -FilePath $py -WorkingDirectory (Join-Path $Root "backend") `
     -ArgumentList @("-m","uvicorn","app.main:app","--host",$bindHost,"--port","8000") `
     -RedirectStandardOutput "run\backend.log" -RedirectStandardError "run\backend.err.log" -PassThru -WindowStyle Hidden
 $be.Id | Set-Content run\backend.pid
+if ($setVersion) { Remove-Item Env:CORRELATION_VERSION }
 
 # Demo bank. It reads demobank\.env; the env vars below override the bind address and the hardened toggle.
 $env:DEMOBANK_LISTEN_HOST = $bindHost
