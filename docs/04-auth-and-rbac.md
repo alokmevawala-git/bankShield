@@ -32,7 +32,7 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | Password | bcrypt. Unknown users take as long as known ones and get the same answer | `app/core/security.py` |
 | Code | TOTP (RFC 6238): SHA-1, 6 digits, 30 seconds, one step of clock difference allowed. A code works once. Tested with the values of the RFC | `app/auth/totp.py` |
-| Secret of the app | Encrypted in the database with a key made from `SECRET_KEY`, shown once | `app/auth/totp.py` |
+| Secret of the app | Encrypted in the database with a key made from `SECRET_KEY`, shown once, as a QR code and as text. The QR code is drawn in the browser, so no other server sees the key | `app/auth/totp.py` |
 | Access token | JWT, 15 minutes, kept only in the memory of the page. Role and "active" are read from the database for every request | `app/core/deps.py` |
 | Refresh token | Random, only its hash is stored. In a cookie that scripts cannot read and other sites cannot send. A session ends after 60 minutes without a refresh, and always after 8 hours | `app/auth/sessions.py` |
 | Rotation | A refresh token works once. If a used one comes back, someone copied it, so the whole session ends (audit: `AUTH_REFRESH_REUSED`) | `app/auth/sessions.py` |

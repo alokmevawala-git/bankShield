@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { Shield, Lock, User, AlertCircle } from 'lucide-react';
 
@@ -82,8 +83,13 @@ export default function LoginModal() {
               <div className="space-y-3 text-sm text-slate-300">
                 <p>
                   First login: open an authenticator app on your phone (for example Google Authenticator, Microsoft Authenticator or Aegis),
-                  choose "Enter a setup key" and type this key.
+                  choose "Scan a QR code" and point the phone at this one. Delete older BankShield entries of this account first.
                 </p>
+                {/* Drawn in the browser: the code holds the key, so no other server may see it. White with a margin, or phones cannot read it. */}
+                <div className="flex justify-center">
+                  <QRCodeSVG value={setup.uri} size={208} level="M" marginSize={4} title="QR code for the authenticator app" className="rounded-lg" data-testid="setup-qr" />
+                </div>
+                <p>Cannot scan it? Choose "Enter a setup key" and type this key:</p>
                 <div className="bg-slate-950 border border-slate-800 rounded-lg p-3">
                   <div className="text-xs text-slate-500">Account</div>
                   <div className="font-mono text-slate-100">BankShield: {username}</div>
@@ -91,7 +97,7 @@ export default function LoginModal() {
                   <div className="font-mono text-slate-100 break-words" data-testid="setup-key">{setup.secret.match(/.{4}/g).join(' ')}</div>
                 </div>
                 <p className="text-xs text-slate-500">
-                  The key is shown only now. On the phone itself you can also <a href={setup.uri} className="text-sky-400 underline">open it in the app</a>.
+                  The code and the key are shown only now. On the phone itself you can also <a href={setup.uri} className="text-sky-400 underline">open it in the app</a>.
                 </p>
               </div>
             )}

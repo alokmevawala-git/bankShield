@@ -116,7 +116,7 @@ The demo bank (`demobank/`) is **intentionally vulnerable**. Run the live attack
 | **Administrator** | `admin` | `AdminPass123!` | Same rights as the manager in the console |
 | **Customer** | `demo_user` | `UserPass123!` | Standard retail banking user (demonstrates RBAC restrictions) |
 
-At the first login the console shows a key for an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis). Every later login asks for its six-digit code. Lost phone: `python scripts/mfa.py reset USERNAME`. Details: [docs/04](docs/04-auth-and-rbac.md).
+At the first login the console shows a QR code (and the key as text) for an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis). Every later login asks for its six-digit code. Lost phone: `python scripts/mfa.py reset USERNAME`. Details: [docs/04](docs/04-auth-and-rbac.md).
 
 > **Demo credentials only.** These accounts exist for the demo. They are created by `backend/seed.py` on a local, throwaway database. Never reuse them, never deploy them, and never expose the platform to a network with them in place. Change every password and the `SECRET_KEY` in `backend/.env` for anything beyond a local demo.
 
