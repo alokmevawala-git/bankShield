@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import reproduce  # noqa: E402
 import thesis  # noqa: E402
 
-FIRST_PARTS = {p.name for p in ROOT.iterdir()} | {"run", "audit-digests"}
+LOCAL_ONLY = {"run", "audit-digests"}  # made on each computer and not in Git, for example the recording of the demo
+FIRST_PARTS = {p.name for p in ROOT.iterdir()} - LOCAL_ONLY
 
 
 def paths_in(text):
