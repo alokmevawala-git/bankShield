@@ -1,11 +1,31 @@
 # BankShield
 
-> **Cybersecurity Monitoring, Detection, Explainable Risk, SOAR Incident Response & Active IPS Defense Platform**  
-> Native execution on Windows 11 or Ubuntu 24.04 — *Strict No-Docker Architecture*
->
-> **Status:** phases P0 to P8 are done (see [`improvement/PROGRESS.md`](improvement/PROGRESS.md)). The vulnerable demo bank ([`demobank/README.md`](demobank/README.md)) and its attack scripts ([`attacks/README.md`](attacks/README.md)) were run live in an isolated VM, four of the campaigns also with the finished rules ([`live_p7.md`](attacks/results/live_p7.md)). Most results come from an event-level lab, where the author wrote both the attacks and the rules. Three tests use data by other people: [false alarms](improvement/WEB_FALSE_ALARMS.md), [grouping](improvement/AIT_ADS_FIT.md) and [order of alerts](improvement/AIT_ADS_RISK.md).
+> **A software-only security monitoring platform for a banking application: rules, grouping of alerts into incidents, accumulated risk, an analyst console and a tamper-evident audit log.**
+> M.Tech thesis project. Runs on Windows 11 or Ubuntu 24.04, without Docker.
 
-BankShield is an enterprise-grade cybersecurity operations platform designed for financial technology environments. It provides complete end-to-end visibility across application telemetry, heuristic intrusion detection, multi-factor risk scoring, automated SOAR incident escalation, GRC audit logging, perimeter active defense (IPS firewall), and an interactive React SOC analyst console.
+BankShield receives security events of a bank application, checks them with explainable rules, joins the alerts of one attack into one incident, and adds up small risks for each user, address and account until somebody has to look. The thesis measures whether these two ideas, **temporal correlation** and **risk-based alerting**, are better than simple methods.
+
+**Where to start:** [short tour](docs/how-it-works.html) ([PDF](docs/how-it-works.pdf)) · [thesis](docs/thesis/thesis.pdf) · [10-minute demo script](docs/17-demo-script.md) · [traceability matrix](docs/15-traceability.md) · [decisions](docs/16-decisions.md)
+
+## Results in short
+
+The numbers, intervals and tests are in [Chapter 5 of the thesis](docs/thesis/05-evaluation.md). Every number there is compared with its result file by a test.
+
+- **Fewer items to look at.** At normal load the grouping turns the alerts of a run into far fewer incidents.
+- **Version 1 of the grouping was not better than simply grouping by source address.** Version 2, with knowledge about banking, was clearly better on six new attacks.
+- **Accumulated risk finds slow attacks that single alerts miss.** A simple count of the same weak signals comes close.
+- **Data by other people:** [false alarms on web traffic](improvement/WEB_FALSE_ALARMS.md), [grouping](improvement/AIT_ADS_FIT.md) and [order of alerts](improvement/AIT_ADS_RISK.md) of recorded attacks. The last one is not statistically significant.
+
+## Limitations
+
+- **The lab only generates events.** It is not an attack on a real bank application, and the same author wrote its attacks and the rules.
+- The rules find clearly fewer of the public attack texts than of the author's own. They must not be used on request bodies (too many false alarms).
+- After the evaluation the SQL rule was changed once more. The effect of that change on real traffic was not measured.
+- An attacker who knows the limits and works slowly still escapes often.
+- One server process, no encrypted connections, about 40 to 60 analysed events per second on one computer. Not ready for a real bank.
+- Live attacks were run only against the deliberately vulnerable demo bank in an isolated VM, one run for each setting ([results](attacks/results/live_p7.md)).
+
+The complete list is in [Chapter 6](docs/thesis/06-limitations.md).
 
 ---
 
@@ -130,10 +150,10 @@ At the first login the console shows a QR code (and the key as text) for an auth
                                              │
                                              ▼
 +-----------------------------------------------------------------------------------------+
-| [Phase 11] Perimeter IPS Firewall Middleware (FastAPI / Starlette)                       |
+| Block list check for every request (FastAPI middleware)                                  |
 |   • Block list in memory: about 0.7 ms per request (lab/results/p8_load.md)             |
-|   • Drops blacklisted IPs immediately with HTTP 403 Forbidden (SECURITY_QUARANTINE)     |
-|   • Whitelists operational probes (/health, /docs, /openapi.json)                       |
+|   • Refuses blocked addresses with HTTP 403 (SECURITY_QUARANTINE)                       |
+|   • Lets /health, /docs and /openapi.json through                                       |
 +-----------------------------------------------------------------------------------------+
              │                                                         │
              │ (Quarantined IP)                                        │ (Clean Traffic)
@@ -152,6 +172,7 @@ At the first login the console shows a QR code (and the key as text) for an auth
 |   • COMMAND_INJECTION_EXPLOIT: Shell metacharacters, RCE, reverse shell patterns        |
 |   • PATH_TRAVERSAL_INDICATOR: Directory traversal, LFI, and sensitive file probing      |
 |   • NETWORK_RECON_SCANNER: Vulnerability scanners (nmap, sqlmap) & fuzzing clusters     |
+|   • Password spraying, impossible travel, structuring, mule accounts, insider reading   |
 +-----------------------------------------------------------------------------------------+
                                              │
                                              ▼
@@ -236,6 +257,24 @@ backend\.venv-win\Scripts\python scripts\audit_tamper_demo.py
 
 ---
 
+### 4. Repeat the Experiments
+Runs the repeatable experiments again and compares every value with the stored results. New files go to `lab/out/reproduce`; no stored result is changed. The final runs on held-out data are left out on purpose, and the script lists them.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 reproduce
+```
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 reproduce-full
+```
+The first takes about 2 minutes, the second about 35 minutes. On Linux: `make reproduce` and `make reproduce-full`.
+
+### 5. Build the Thesis
+Checks all numbers against the result files and writes `docs/thesis/thesis.html` and `thesis.pdf` (needs Microsoft Edge):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 thesis
+```
+
+---
+
 ## 🧭 Where things live
 
 | Environment | Role |
@@ -249,7 +288,7 @@ The project plan and live status are in [`improvement/`](improvement/): [PLAN](i
 
 ## 📚 Technical Documentation Index
 
-Detailed engineering guides extracted from the build specification:
+Guides 01 to 11 began as the plan of the first build; where they differ from the thesis, the thesis is right.
 
 - [**01 — Architecture & System Overview**](docs/01-architecture-and-overview.md)
 - [**02 — Environment & System Setup Guide**](docs/02-environment-and-system-setup.md)
@@ -264,6 +303,10 @@ Detailed engineering guides extracted from the build specification:
 - [**12 — Failure Policy (fail open / fail closed)**](docs/12-failure-policy.md)
 - [**13 — Compliance Mapping**](docs/13-compliance-mapping.md)
 - [**14 — Threat Model (STRIDE)**](docs/14-threat-model.md)
+- [**15 — Traceability Matrix**](docs/15-traceability.md)
+- [**16 — Architecture Decision Records**](docs/16-decisions.md)
+- [**17 — Demo Script (10 minutes)**](docs/17-demo-script.md)
+- [**Thesis**](docs/thesis/thesis.pdf) (chapters in [`docs/thesis`](docs/thesis))
 
 ---
 

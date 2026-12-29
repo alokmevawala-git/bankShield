@@ -15,7 +15,7 @@ Priority: **M** = mandatory, **R** = recommended, **O** = optional. Effort is in
 | 8 | P6 Engineering hardening | R | 4 to 5 | P0 (some parts P2) | Fail policy, XFF fix, MFA, threat model (ingestion auth pulled into P2b) |
 | 9 | P7 Analyst console | R | 4 to 5 | P4 | Chain graph, timeline, feedback loop |
 | 10 | P8 Rigor and experiments | M | 4 to 5 | P5 | Seeds and CIs, adaptive attacker, load test |
-| 11 | P9 Documentation and delivery | M | 5 | all done | Thesis, paper draft, demo, repro script |
+| 11 | P9 Documentation and delivery | M | 5 | all done | Thesis, demo, repro script |
 
 **Mandatory path with live attacks: about 46 to 56 working days.** Without P2b (event-level only): about 38 to 46. With P6 and P7, add 8 to 10. Optional extras come after P8 if time remains.
 
@@ -131,14 +131,14 @@ Platform: develop on Windows 11 (PowerShell). The VM (Ubuntu 24.04 recommended) 
 - [x] 8.7 Second version of the correlation rules, with additions for banking, beside version 1 (user's wish). Done 2026-12-27: `lab/results/p8_correlation_v2_final.md`, `CORRELATION_DESIGN.md`.
 
 ### P9: Documentation and delivery
-- [ ] 9.1 Thesis chapters (problem, related work, design, implementation).
-- [ ] 9.2 Evaluation chapter built from result files.
-- [ ] 9.3 Limitations, threats to validity, ethics statement.
-- [ ] 9.4 Conference-style paper draft.
-- [ ] 9.5 Traceability matrix and decision records.
-- [ ] 9.6 Demo script and backup recording.
-- [ ] 9.7 One-command reproducibility script. Update README.
-- [ ] 9.8 Fresh-clone rehearsal. Tag `final-v1`.
+- [x] 9.1 Thesis chapters (problem, related work, design, implementation). (2026-12-30)
+- [x] 9.2 Evaluation chapter built from result files. (2026-12-30)
+- [x] 9.3 Limitations, threats to validity, ethics statement. (2026-12-30)
+- [x] 9.4 Conference-style paper draft: dropped, the user does not need it (2026-12-30).
+- [x] 9.5 Traceability matrix and decision records. (2026-12-30)
+- [x] 9.6 Demo script and backup recording. (2026-12-30)
+- [x] 9.7 One-command reproducibility script. Update README. (2026-12-30)
+- [x] 9.8 Fresh-clone rehearsal. Tag `final-v1`, the user agreed. (2026-12-30)
 
 ### Optional extras (after P8, if time remains)
 - [ ] X1 CRS/ModSecurity comparison (RQ3)

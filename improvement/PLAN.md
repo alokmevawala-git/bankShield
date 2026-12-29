@@ -23,7 +23,7 @@ BankShield's 7 detection rules work independently. The contribution is a **tempo
 | **3. Analyst console** | Attack-chain graph, incident timeline, true/false-positive feedback loop | P7 |
 | **4. Rigor** | Repeated runs with confidence intervals, adaptive-attacker experiment, significance tests | P8 |
 | Foundation | Baseline, CI, labeled payload corpus, metrics runner | P0, P1 |
-| Delivery | Thesis, paper draft, demo, reproducibility package | P9 |
+| Delivery | Thesis, demo, reproducibility package | P9 |
 
 ## 3. Facts about the current code that shape this plan
 Checked in the repository on 2026-12-26.
@@ -157,7 +157,7 @@ SECURITY.md      states that demobank is deliberately vulnerable
 - **Exit:** every claim in the thesis maps to a result file.
 
 ### P9: Documentation and delivery (5 days)
-- Thesis chapters, a conference-style paper draft, a traceability matrix (requirement to test to evidence), short architecture decision records.
+- Thesis chapters (no conference paper, user's decision of 2026-12-30), a traceability matrix (requirement to test to evidence), short architecture decision records.
 - A 10-minute demo script, a backup recording, and a one-command reproducibility script.
 - Updated README that matches what was built, including limitations.
 - **Exit:** a fresh-clone rehearsal passes.

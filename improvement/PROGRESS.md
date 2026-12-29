@@ -3,8 +3,8 @@
 > Update this file at the end of every working session.
 > Plan: [PLAN.md](PLAN.md) | Order: [ROADMAP.md](ROADMAP.md) | Sources: [RESEARCH_AND_ADDONS.md](RESEARCH_AND_ADDONS.md)
 
-**Last updated:** 2026-12-29
-**Overall progress:** 10 of 11 phases done (P0 to P8 with P2b). Only P9 is left.
+**Last updated:** 2026-12-30
+**Overall progress:** all 11 phases are built (P0 to P9 with P2b). Open: the blanks in the thesis.
 
 ---
 
@@ -12,7 +12,21 @@
 
 > Rewritten at the end of every session. **To save tokens, read only this section, then start.** Look up other sections by ID (G20, I11) with a search. In `ROADMAP.md`, read only the checklist of the current phase.
 
-**State (2026-12-29):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Everything is pushed (2026-12-29), including the steps after the review. Run `gh run list -L 1` for the last check on GitHub.
+**State (2026-12-30):** P9 is done. The conference paper (9.4) was dropped by the user. The user said yes to commit, push and the tag `final-v1` on 2026-12-30. The tag is set after the check on GitHub has passed; `git ls-remote --tags origin` shows it.
+
+| Question | Answer |
+|---|---|
+| Exact next step | Ask the user for the details of the title page, put them into `docs/thesis/00-1-title.md` and Chapter 7, run `.\tasks.ps1 thesis`, and renew `thesis.docx`. `final-v1` marks the version before the blanks: ask before moving it or setting a new tag |
+| What the user must provide | Title page: name, enrolment number, guide, school, date. Chapter 7: statement on AI tools in the form the college asks for. The college's own title page and declaration, if it has them |
+| Files of P9 | `docs/thesis/` (chapters, `thesis.html`, `thesis.pdf`, `thesis.docx`), `docs/15-traceability.md`, `docs/16-decisions.md`, `docs/17-demo-script.md`, `scripts/thesis.py`, `scripts/reproduce.py`, `eval/tests/test_documents.py`, `README.md`, `docs/README.md`, `tasks.ps1`, `Makefile` |
+| Not ours | `docs/jury-presentation.md`: leave it alone, do not commit it with P9 |
+| Backup recording | `run/demo-recording.mp4` (not in Git; copy it to a USB stick) |
+| After a change to a chapter | `.\tasks.ps1 thesis` checks the numbers and builds HTML and PDF again. Write a number as `{{name}}`; `python scripts/thesis.py names` lists them. **`thesis.docx` is a one-time copy of 2026-12-30** made with the Word program; the script does not renew it. Fill the blanks either in the chapters or in Word, not in both |
+| Repeat the experiments | `.\tasks.ps1 reproduce` (about 2 minutes) or `reproduce-full` (about 35 minutes). The known difference in the choice of the correlation settings is G47 |
+
+**Rehearsal of 9.8 (2026-12-30):** a clone plus the uncommitted files, own ports and own database: setup, all tests, attack C1 played to the running server, quick repeat, tamper demo, all eight console pages as manager and as analyst. Passed.
+
+**Results and state before P9 (2026-12-29):** P0 to **P8 are done**. P7 (analyst console) was finished on 2026-12-27. Left: P9 (thesis and delivery). Everything is pushed (2026-12-29), including the steps after the review. Run `gh run list -L 1` for the last check on GitHub.
 
 **Results of P8** (event-level lab; the author wrote the attacks and the rules):
 
@@ -46,9 +60,9 @@ The 23 old files of the first build (`plan/`, old `scripts/*.sh`, `docs/09` and 
 
 **Demo page for viewers (2026-12-29):** a copy of the console with sample data as one private web page on claude.ai, no server and no login; the user shares it. It does not follow later changes by itself. Build files are in the notes folder of the sessions (`console-demo-page`), not in the project. A temporary web link to the real demo was discussed, not built: before that, check whether `admin` has a phone set up.
 
-**Next step:** open, the user continues later on 2026-12-29 and says what comes next. The blue look is pushed (`e13a083`) and the check on GitHub passed. Nothing is half-finished. The effect of the SQL change is not measured (user's decision, 2026-12-29; do not ask again). Still open: the console on a real phone; the user deletes the test copy `E:\bsreview` (checked on 2026-12-29: nothing in it is missing here; Claude's deletion is blocked by a safety check).
+Before P9: The blue look is pushed (`e13a083`) and the check on GitHub passed. Nothing is half-finished. The effect of the SQL change is not measured (user's decision, 2026-12-29; do not ask again). Still open: the console on a real phone; the user deletes the test copy `E:\bsreview` (checked on 2026-12-29: nothing in it is missing here; Claude's deletion is blocked by a safety check).
 
-Standing wish: no new features. The thesis (P9) waits until the user says so; do not bring it up, and do not ask for the deadline.
+Standing wish: no new features, and do not ask for the deadline.
 
 **New on 2026-12-29:** `BankShield-Demo.cmd` (double-click, Windows; script `deploy/windows/demo.ps1`) starts everything and plays C1 on Enter. The start scripts use version 2 of the grouping rules; the default in the code is still 1. The server writes the version into its log at the start. `stop.ps1` no longer stops a foreign program that got an old process number. Short tour for the user: `docs/how-it-works.html` and PDF (made with headless Edge from the HTML). Tried for real: two runs gave two incidents of their own (15 and 16 alerts) and one false alert. The local database was upgraded to 0007 on 2026-12-29 (backup in `run/before-0007.dump`, not in git). The login with a phone works (2026-12-29, `analyst` and `manager`). `start.sh` was run in the VM on 2026-12-29 and works.
 
@@ -152,7 +166,7 @@ Status values: Not started, In progress, Blocked, Done, Skipped (give a reason).
 | P6 Engineering hardening | R | Done | 2026-12-27 | 2026-12-27 | 6.1 to 6.8, plus G41, G45, G49, G51 and G58. Each item has a test, and the threat model is `docs/14`. G11 is kept as a written limit. Not run in the VM. |
 | P7 Analyst console | R | Done | 2026-12-27 | 2026-12-27 | 7.1 to 7.7. Exit check passed: a lab attack (C1, live replay) appears as a chain in the console. Also resolved: G37, G42, G62, G67, I41. **Checked in the VM on 2026-12-28:** fresh clone and setup, all tests, live attacks, console, upgrade of an old installation (`attacks/results/live_p7.md`). |
 | P8 Rigor and experiments | M | Done | 2026-12-27 | 2026-12-27 | 8.1 to 8.7 with result files. RQ2 holds. RQ1: version 1 is no better than grouping by address; version 2 is clearly better on new attacks by the same author. Found and fixed: I36 to I40, G57. Open: G18, G24, G66, G67 |
-| P9 Documentation and delivery | M | Not started | | | |
+| P9 Documentation and delivery | M | Done | 2026-12-30 | 2026-12-30 | Thesis with numbers checked against the result files, traceability, decision records, demo script and recording, repeat command, rehearsal from a fresh copy. 9.4 dropped. The user agreed to the tag `final-v1` |
 
 ---
 
@@ -291,7 +305,7 @@ Status values: Open, Workaround, Resolved.
 | G12 | ~~NIST mapping uses CSF 1.1 names (`PR.AC`)~~ Resolved 2026-12-27 (6.6) | Reported | P6 | Done |
 | G13 | ~~Audit log described as "immutable"~~ Resolved 2026-12-27: the log is tamper-evident (X2), and the console, README and `docs/` say so. `plan/` keeps its old text with a note, because it is a historical document | Checked | X2 | Done |
 | G14 | ~~No benchmarks (throughput, latency)~~ Resolved 2026-12-27: `lab/results/p8_load.md` | Checked | P8.5 | Medium |
-| G15 | Limitations and threats to validity not documented | Checked | P9 | Medium |
+| G15 | ~~Limitations and threats to validity not documented~~ Written 2026-12-30: `docs/thesis/06-limitations.md` | Done | P9 | Medium |
 | G16 | ~~No setup scripts for a fresh VM (one clone, one script, then run)~~ Resolved 2026-12-26 (2b.6/2b.7): `deploy/linux/setup.sh` and `deploy/windows/setup.ps1` do one-clone setup incl. the demo bank | Checked | P2b | Done |
 | G17 | ~~Old `.sh` scripts hard-code `/home/alok/Project` and assume WSL~~ Resolved 2026-12-26 (2b.6): `deploy/linux/*.sh` are repo-relative, no WSL, private cluster. Old scripts left in place but unused | Checked | P2b | Done |
 | G18 | ~~All ordinary samples are by the author, so every false-alarm figure rests on author text~~ Measured 2026-12-28 on 1,040,242 public requests: 43 false alarms per 10,000 (26 to 63), nearly all from the SQL rule (`WEB_FALSE_ALARMS.md`). Left as a limit: websites, not bank interfaces | Resolved | P9 (limitation) | High |
@@ -323,7 +337,7 @@ Status values: Open, Workaround, Resolved.
 | G44 | S3 and C6 both misuse the same `analyst` account, so the engine puts them into one incident and the evaluation counts that as mixing two attacks. This lowers the P4 precision since the S3 fix and comes from how the lab was built | Checked | P8, P9 | Medium |
 | G45 | ~~Some backend tests write to the real local database and leave events, alerts, incidents, blocked addresses and audit rows behind~~ Resolved 2026-12-27: each run uses a schema of its own and connections to the real tables are refused. Older test rows are still there; the user decides about `reset.ps1` | Checked | P6 | Done |
 | G46 | ~~Uvicorn rewrites the client address from `X-Forwarded-For` for connections from 127.0.0.1. The demo bank says it does not trust that header, but on one machine an attacker could still choose the address it reports (found by reading, not run)~~ Resolved 2026-12-27 (6.5): the bank ignores the header | Reported | P6 (`proxy_headers=False` in `demobank/__main__.py`) | Done |
-| G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again | Checked | P9 (say so) | Low |
+| G47 | The settings of P4 and P5 were tuned before the S3 fix and were not tuned again. Repeated 2026-12-30: P5 is identical; for P4 all values are slightly lower, 2 shared entities stay best, 48 h and 72 h are equal (0.7345 and 0.7344) | Checked | P9 (say so) | Low |
 | G48 | The digest file and the signing key are on the same machine as the database. Someone who controls that machine can forge the log, and someone who can change both database and file can cut off the newest rows. Copying `audit-digests/` elsewhere is a manual step | Checked | P9 (limitation) | Medium |
 | G49 | ~~Nobody is alerted when the audit log is broken~~ Resolved 2026-12-27: the server checks the log every 10 minutes and warns managers in the console and in the server log. Limits: no email, up to 10 minutes late, a full read each time (rarer as the log grows) | Checked | P6 | Done |
 | G50 | ~~Audit rows are written one at a time. To be included in the load test~~ Done 2026-12-27: included in all figures of P8.5, and the log was intact after 12,000 events. See G36 | Checked | P8.5 | Low |
@@ -400,6 +414,8 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-30 | Every number of the thesis comes from a result file through `scripts/thesis.py`; a test fails if they differ. The appendices are `docs/15` and `docs/16` themselves. | No copy can go out of date. |
+| 2026-12-30 | P9 starts. The conference paper draft (9.4) is dropped. | User: not needed. |
 | 2026-12-29 | The console is light, with a side menu. | User's choice of three drawn designs. Easier to read on a projector and in print. |
 | 2026-12-29 | The SQL rule leaves out the privacy code of advertising services; transfers without a user name are not counted as one person. No stored result was run again. | User's decision. The code is one exact, published format, so almost no attack is lost. |
 | 2026-12-29 | The running system uses version 2 of the grouping rules, set in the start scripts. The default in the code stays 1, for tests and experiments. | User's choice. Version 2 was 93 to 97% against 60 to 78% on new lab attacks, and stored results stay repeatable. |
@@ -475,6 +491,7 @@ Status values: Open, Workaround, Resolved.
 
 | Date | Phase and steps | What was done | Time spent |
 |---|---|---|---|
+| 2026-12-30 | P9 9.1 to 9.3, 9.5 to 9.8 | Thesis (8 chapters, 30 checked references, 2 appendices), repeat command, README, demo script, recording, rehearsal from a fresh copy. All tests pass. The full repeat gives the stored results in 10 of 11 parts, except for the choice of the P4 settings (G47). The user agreed to commit, push and tag, and wants everything else done in the next session. | |
 | 2026-12-29 | Demo page for viewers | Console with sample data as one web page, all pages checked. No project code changed. | |
 | 2026-12-29 | Blue bank look | Navy and blue, IBM Plex, new sign, grouped menu. Committed and pushed together with the light look. | |
 | 2026-12-29 | New look of the console | Light design after the rules of the skill Impeccable (read, not installed), all pages and the login, checked in the VM with test data. | |
